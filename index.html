@@ -1,142 +1,521 @@
-
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <meta name="theme-color" content="#092d70">
   <meta name="description" content="RAZA DIGITAL EMPIRE - Building a Smarter Digital World">
+
   <title>RAZA DIGITAL EMPIRE | RDE</title>
+
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
 </head>
+
 <body>
 
-<header class="header">
-  <a class="brand" href="index.html">
-    <div class="brand-logo">
-      <span class="crown">♛</span>
-      <strong>RDE</strong>
+  <!-- HEADER -->
+  <header class="header" id="home">
+
+    <a class="brand" href="index.html" aria-label="RAZA DIGITAL EMPIRE Home">
+
+      <div class="brand-logo">
+        <svg class="crown-icon" viewBox="0 0 64 48"
+             role="img" aria-label="RDE Crown">
+          <path d="M5 13 L17 24 L26 5 L37 24 L50 9 L58 34 L7 34 Z"
+                fill="#d9ad45" stroke="#f5d987" stroke-width="2"/>
+          <path d="M9 39 H55" stroke="#f5d987" stroke-width="4"
+                stroke-linecap="round"/>
+          <circle cx="5" cy="11" r="3" fill="#f5d987"/>
+          <circle cx="26" cy="4" r="3" fill="#f5d987"/>
+          <circle cx="50" cy="8" r="3" fill="#f5d987"/>
+        </svg>
+        <strong>RDE</strong>
+      </div>
+
+      <div class="brand-text">
+        <h1>RAZA DIGITAL EMPIRE</h1>
+        <p>Building a Smarter Digital World</p>
+      </div>
+
+    </a>
+
+    <!-- THREE DOT MENU -->
+    <div class="header-actions">
+      <button
+        id="menuButton"
+        class="menu-button"
+        type="button"
+        aria-label="Open menu"
+        aria-expanded="false"
+        aria-controls="menuPanel">
+        ⋮
+      </button>
     </div>
-    <div class="brand-text">
-      <h1>RAZA DIGITAL EMPIRE</h1>
-      <p>Building a Smarter Digital World</p>
+
+    <!-- MENU PANEL -->
+    <div id="menuPanel" class="menu-panel" hidden>
+
+      <button id="languageButton" type="button">
+        Language: English
+      </button>
+
+      <button id="soundButton" type="button">
+        Sound: ON
+      </button>
+
+      <button id="vibrationButton" type="button">
+        Vibration: ON
+      </button>
+
+      <a href="about.html">About Us</a>
+
+      <a href="privacy.html">Privacy Policy</a>
+
+      <button id="shareButton" type="button">
+        Share Website
+      </button>
+
+      <a href="about.html#contact">Contact Us</a>
+
     </div>
-  </a>
 
-  <div class="header-actions">
-    <input id="searchInput" type="search" placeholder="Search...">
-    <button id="menuButton" aria-label="Open menu">⋮</button>
-  </div>
+  </header>
 
-  <div id="menuPanel" class="menu-panel" hidden>
-    <button id="languageButton">Language: English</button>
-    <button id="soundButton">Sound: ON</button>
-    <button id="vibrationButton">Vibration: ON</button>
-    <a href="about.html">About Us</a>
-    <a href="privacy.html">Privacy Policy</a>
-    <button id="shareButton">Share Website</button>
-    <a href="about.html#contact">Contact Us</a>
-  </div>
-</header>
 
-<nav class="navigation">
-  <a href="index.html">Home</a>
-  <a href="#categories">Games</a>
-  <a href="#categories">Apps</a>
-  <a href="#categories">Wallpapers</a>
-  <a href="islamic.html">Islamic</a>
-</nav>
+  <!-- SEPARATE SEARCH BAR -->
+  <section class="search-section" aria-label="Website Search">
 
-<main>
-  <section class="hero">
-    <div class="hero-content">
-      <p class="hero-label">WELCOME TO RDE</p>
-      <h2>Explore a Smarter Digital World</h2>
-      <p>Apps, Games, Wallpapers, Software, Digital Tools and Islamic Resources.</p>
-      <a class="gold-button" href="#categories">Explore Now</a>
+    <form id="searchForm" class="search-form" role="search">
+
+      <label class="visually-hidden" for="searchInput">
+        Search website content
+      </label>
+
+      <span class="search-icon" aria-hidden="true">⌕</span>
+
+      <input
+        id="searchInput"
+        type="search"
+        placeholder="Search anything..."
+        autocomplete="off">
+
+      <button id="searchButton" type="submit">
+        Search
+      </button>
+
+    </form>
+
+    <div
+      id="searchResults"
+      class="search-results"
+      hidden
+      aria-live="polite">
     </div>
-    <div class="hero-art" aria-label="Digital world hero artwork">
-      <span>🎮</span>
-      <span class="earth">🌍</span>
-      <span>🕌</span>
-    </div>
-  </section>
 
-  <section class="categories-section" id="categories">
-    <h2 class="section-title">Explore Categories</h2>
-
-    <div class="category-grid">
-      <button class="category-card" data-category="Online Apps">
-        <span class="category-icon">▣ ☁</span>
-        <span>Online Apps</span>
-      </button>
-
-      <button class="category-card" data-category="Offline Apps">
-        <span class="category-icon">▣ ↓</span>
-        <span>Offline Apps</span>
-      </button>
-
-      <button class="category-card" data-category="Online Games">
-        <span class="category-icon">🎮 ◉</span>
-        <span>Online Games</span>
-      </button>
-
-      <button class="category-card" data-category="Offline Games">
-        <span class="category-icon">🎮</span>
-        <span>Offline Games</span>
-      </button>
-
-      <button class="category-card" data-category="Wallpapers">
-        <span class="category-icon">▧</span>
-        <span>Wallpapers</span>
-      </button>
-
-      <button class="category-card" data-category="Software">
-        <span class="category-icon">▣ ⚙</span>
-        <span>Software</span>
-      </button>
-
-      <button class="category-card" data-category="Digital Tools">
-        <span class="category-icon">⚒</span>
-        <span>Digital Tools</span>
-      </button>
-
-      <a class="category-card" href="islamic.html">
-        <span class="category-icon">☾ 🕌</span>
-        <span>Islamic Section</span>
-      </a>
-    </div>
     <p id="searchMessage" aria-live="polite"></p>
+
   </section>
 
-  <section class="content-panel">
-    <h2>Featured Items</h2>
-    <p>No featured items yet.</p>
-  </section>
 
-  <section class="content-panel">
-    <h2>Latest Updates</h2>
-    <p>No updates yet.</p>
-  </section>
-</main>
+  <!-- NAVIGATION: FIVE ITEMS ON ONE LINE -->
+  <nav class="navigation" aria-label="Main Navigation">
 
-<footer class="footer">
-  <div class="brand-footer">
-    <strong>♛ RDE</strong>
-    <h2>RAZA DIGITAL EMPIRE</h2>
-    <p>Building a Smarter Digital World</p>
-  </div>
+    <a href="index.html" data-nav="home">
+      Home
+    </a>
 
-  <div class="footer-links">
-    <a href="about.html">About Us</a>
-    <a href="privacy.html">Privacy Policy</a>
-    <button id="footerShareButton">Share Website</button>
-    <a href="about.html#contact">Contact Us</a>
-  </div>
+    <a href="#category-online-games" data-nav="games">
+      Games
+    </a>
 
-  <p>© 2026 RAZA DIGITAL EMPIRE. All Rights Reserved.</p>
-</footer>
+    <a href="#category-online-apps" data-nav="apps">
+      Apps
+    </a>
+
+    <a href="#category-wallpapers" data-nav="wallpapers">
+      Wallpapers
+    </a>
+
+    <a href="islamic.html" data-nav="islamic">
+      Islamic Section
+    </a>
+
+  </nav>
+
+
+  <main id="mainContent">
+
+    <!-- HERO BANNER -->
+    <section class="hero">
+
+      <div class="hero-content">
+
+        <p class="hero-label">
+          WELCOME TO RDE
+        </p>
+
+        <h2>
+          Explore a Smarter Digital World
+        </h2>
+
+        <p class="hero-description">
+          Apps, Games, Wallpapers, Desktop Applications,
+          Digital Tools and Islamic Resources.
+        </p>
+
+        <a class="gold-button" href="#categories">
+          Explore Now
+        </a>
+
+      </div>
+
+      <!-- Hero artwork will be added as the approved image asset -->
+      <div
+        class="hero-image"
+        role="img"
+        aria-label="Digital world, gaming, applications, wallpapers and Islamic themes">
+      </div>
+
+    </section>
+
+
+    <!-- MAIN CATEGORIES: EXACTLY EIGHT -->
+    <section
+      class="categories-section"
+      id="categories">
+
+      <h2 class="section-title">
+        Explore Categories
+      </h2>
+
+      <div class="category-grid">
+
+
+        <!-- 1. ONLINE APPS -->
+        <button
+          class="category-card"
+          id="category-online-apps"
+          type="button"
+          data-category="Online Apps">
+
+          <svg class="category-icon" viewBox="0 0 64 64"
+               aria-hidden="true">
+            <rect x="10" y="12" width="44" height="32"
+                  rx="5" fill="none" stroke="currentColor"
+                  stroke-width="4"/>
+            <path d="M23 53 H41 M32 44 V53"
+                  fill="none" stroke="currentColor"
+                  stroke-width="4" stroke-linecap="round"/>
+            <circle cx="32" cy="28" r="7"
+                    fill="none" stroke="currentColor"
+                    stroke-width="3"/>
+          </svg>
+
+          <span data-category-label="online-apps">
+            Online Apps
+          </span>
+
+        </button>
+
+
+        <!-- 2. OFFLINE APPS -->
+        <button
+          class="category-card"
+          id="category-offline-apps"
+          type="button"
+          data-category="Offline Apps">
+
+          <svg class="category-icon" viewBox="0 0 64 64"
+               aria-hidden="true">
+            <rect x="15" y="7" width="34" height="50"
+                  rx="6" fill="none" stroke="currentColor"
+                  stroke-width="4"/>
+            <path d="M32 17 V39 M23 30 L32 39 L41 30"
+                  fill="none" stroke="currentColor"
+                  stroke-width="4" stroke-linecap="round"
+                  stroke-linejoin="round"/>
+          </svg>
+
+          <span data-category-label="offline-apps">
+            Offline Apps
+          </span>
+
+        </button>
+
+
+        <!-- 3. ONLINE GAMES -->
+        <button
+          class="category-card"
+          id="category-online-games"
+          type="button"
+          data-category="Online Games">
+
+          <svg class="category-icon" viewBox="0 0 64 64"
+               aria-hidden="true">
+            <path d="M17 22 H47 C53 22 57 28 55 35
+                     L51 47 C49 53 44 54 39 49
+                     L33 43 H31 L25 49
+                     C20 54 15 53 13 47
+                     L9 35 C7 28 11 22 17 22 Z"
+                  fill="none" stroke="currentColor"
+                  stroke-width="4" stroke-linejoin="round"/>
+            <path d="M21 30 V40 M16 35 H26"
+                  stroke="currentColor" stroke-width="4"
+                  stroke-linecap="round"/>
+            <circle cx="42" cy="32" r="2.5"
+                    fill="currentColor"/>
+            <circle cx="47" cy="39" r="2.5"
+                    fill="currentColor"/>
+          </svg>
+
+          <span data-category-label="online-games">
+            Online Games
+          </span>
+
+        </button>
+
+
+        <!-- 4. OFFLINE GAMES -->
+        <button
+          class="category-card"
+          id="category-offline-games"
+          type="button"
+          data-category="Offline Games">
+
+          <svg class="category-icon" viewBox="0 0 64 64"
+               aria-hidden="true">
+            <rect x="9" y="13" width="46" height="36"
+                  rx="8" fill="none" stroke="currentColor"
+                  stroke-width="4"/>
+            <path d="M20 25 V37 M14 31 H26"
+                  stroke="currentColor" stroke-width="4"
+                  stroke-linecap="round"/>
+            <circle cx="40" cy="27" r="3"
+                    fill="currentColor"/>
+            <circle cx="46" cy="35" r="3"
+                    fill="currentColor"/>
+          </svg>
+
+          <span data-category-label="offline-games">
+            Offline Games
+          </span>
+
+        </button>
+
+
+        <!-- 5. WALLPAPERS -->
+        <button
+          class="category-card"
+          id="category-wallpapers"
+          type="button"
+          data-category="Wallpapers">
+
+          <svg class="category-icon" viewBox="0 0 64 64"
+               aria-hidden="true">
+            <rect x="9" y="8" width="46" height="48"
+                  rx="5" fill="none" stroke="currentColor"
+                  stroke-width="4"/>
+            <circle cx="42" cy="21" r="5"
+                    fill="currentColor"/>
+            <path d="M13 47 L26 32 L35 41 L41 35
+                     L52 48"
+                  fill="none" stroke="currentColor"
+                  stroke-width="4" stroke-linejoin="round"/>
+          </svg>
+
+          <span data-category-label="wallpapers">
+            Wallpapers
+          </span>
+
+        </button>
+
+
+        <!-- 6. DESKTOP APPLICATIONS -->
+        <button
+          class="category-card"
+          id="category-desktop-applications"
+          type="button"
+          data-category="Desktop Applications">
+
+          <svg class="category-icon" viewBox="0 0 64 64"
+               aria-hidden="true">
+            <rect x="7" y="9" width="50" height="36"
+                  rx="4" fill="none" stroke="currentColor"
+                  stroke-width="4"/>
+            <path d="M24 55 H40 M32 45 V55"
+                  fill="none" stroke="currentColor"
+                  stroke-width="4" stroke-linecap="round"/>
+          </svg>
+
+          <span data-category-label="desktop-applications">
+            Desktop Applications
+          </span>
+
+        </button>
+
+
+        <!-- 7. DIGITAL TOOLS -->
+        <button
+          class="category-card"
+          id="category-digital-tools"
+          type="button"
+          data-category="Digital Tools">
+
+          <svg class="category-icon" viewBox="0 0 64 64"
+               aria-hidden="true">
+            <path d="M13 18 H51 M13 32 H51 M13 46 H51"
+                  stroke="currentColor" stroke-width="4"
+                  stroke-linecap="round"/>
+            <circle cx="25" cy="18" r="6"
+                    fill="#092f78" stroke="currentColor"
+                    stroke-width="4"/>
+            <circle cx="42" cy="32" r="6"
+                    fill="#092f78" stroke="currentColor"
+                    stroke-width="4"/>
+            <circle cx="29" cy="46" r="6"
+                    fill="#092f78" stroke="currentColor"
+                    stroke-width="4"/>
+          </svg>
+
+          <span data-category-label="digital-tools">
+            Digital Tools
+          </span>
+
+        </button>
+
+
+        <!-- 8. ISLAMIC SECTION -->
+        <a
+          class="category-card"
+          id="category-islamic-section"
+          href="islamic.html"
+          data-category="Islamic Section">
+
+          <svg class="category-icon" viewBox="0 0 64 64"
+               aria-hidden="true">
+            <path d="M40 8
+                     C25 8 16 19 16 32
+                     C16 45 26 55 39 55
+                     C29 48 25 39 27 28
+                     C28 19 33 12 40 8 Z"
+                  fill="none" stroke="currentColor"
+                  stroke-width="4" stroke-linejoin="round"/>
+            <path d="M44 13 L46 18 L51 20 L46 22
+                     L44 27 L42 22 L37 20 L42 18 Z"
+                  fill="currentColor"/>
+          </svg>
+
+          <span data-category-label="islamic-section">
+            Islamic Section
+          </span>
+
+        </a>
+
+      </div>
+
+    </section>
+
+
+    <!-- FEATURED ITEMS -->
+    <section
+      class="content-panel"
+      id="featuredItems">
+
+      <details class="information-details">
+
+        <summary>
+          Featured Items
+        </summary>
+
+        <p class="information-message"
+           data-message="featured">
+          Games, Apps, Wallpapers, Software and Islamic
+          Information will be added soon.
+        </p>
+
+      </details>
+
+    </section>
+
+
+    <!-- LATEST UPDATES -->
+    <section
+      class="content-panel"
+      id="latestUpdates">
+
+      <details class="information-details">
+
+        <summary>
+          Latest Updates
+        </summary>
+
+        <p class="information-message"
+           data-message="latest">
+          Games, Apps, Wallpapers, Software and Islamic
+          Information will be added soon.
+        </p>
+
+      </details>
+
+    </section>
+
+  </main>
+
+
+  <!-- FOOTER -->
+  <footer class="footer">
+
+    <div class="brand-footer">
+
+      <div class="footer-logo">
+        <svg viewBox="0 0 64 48"
+             role="img" aria-label="RDE Crown">
+          <path d="M5 13 L17 24 L26 5 L37 24 L50 9
+                   L58 34 L7 34 Z"
+                fill="#d9ad45" stroke="#f5d987"
+                stroke-width="2"/>
+          <path d="M9 39 H55"
+                stroke="#f5d987" stroke-width="4"
+                stroke-linecap="round"/>
+        </svg>
+        <strong>RDE</strong>
+      </div>
+
+      <h2>RAZA DIGITAL EMPIRE</h2>
+
+      <p>Building a Smarter Digital World</p>
+
+    </div>
+
+
+    <div class="footer-links">
+
+      <a href="about.html" data-footer="about">
+        About Us
+      </a>
+
+      <a href="privacy.html" data-footer="privacy">
+        Privacy Policy
+      </a>
+
+      <button id="footerShareButton" type="button">
+        Share Website
+      </button>
+
+      <a href="about.html#contact" data-footer="contact">
+        Contact Us
+      </a>
+
+    </div>
+
+
+    <p class="copyright">
+      © 2026 RAZA DIGITAL EMPIRE. All Rights Reserved.
+    </p>
+
+  </footer>
 
 </body>
-</html>
+      </html>
