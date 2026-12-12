@@ -98,7 +98,7 @@ button {
   justify-content: center;
   flex: 0 0 auto;
   gap: 0;
-  color: var(--gold-light);
+  color: var(--gold);
 }
 
 .crown-icon,
@@ -116,7 +116,7 @@ button {
   line-height: 1;
   font-weight: 900;
   letter-spacing: 1px;
-  color: var(--gold-light);
+  color: var(--gold);
   text-shadow: 0 2px 5px rgba(0, 0, 0, .4);
 }
 
@@ -130,14 +130,14 @@ button {
   line-height: 1.2;
   font-weight: 800;
   letter-spacing: .35px;
-  color: var(--white);
+  color: var(--gold);
 }
 
 .brand-text p {
   margin: 4px 0 0;
   font-size: 15px;
   line-height: 1.25;
-  color: #f5d98c;
+  color: #ffffff;
 }
 
 .header-actions {
@@ -208,7 +208,7 @@ button {
 
 .search-section {
   padding: 14px clamp(12px, 3vw, 36px);
-  background: #fff;
+  background: var(--blue);
 }
 
 .search-form {
@@ -219,15 +219,15 @@ button {
   min-height: 48px;
   margin: 0 auto;
   padding: 4px 5px 4px 13px;
-  border: 1px solid #cbd5e5;
+  border: 2px solid var(--gold-light);
   border-radius: 10px;
-  background: #fff;
-  box-shadow: 0 2px 8px rgba(10, 40, 90, .06);
+  background: linear-gradient(135deg, #f6d77f, #e8bd55);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .15);
 }
 
 .search-icon {
   flex: 0 0 auto;
-  color: var(--blue);
+  color: #08265f;
   font-size: 26px;
   line-height: 1;
 }
@@ -239,13 +239,13 @@ button {
   padding: 0 5px;
   border: 0;
   outline: 0;
-  color: var(--text);
+  color: #17233c;
   background: transparent;
   font-size: 15px;
 }
 
 .search-form input::placeholder {
-  color: #8791a4;
+  color: #39445a;
 }
 
 .search-form button {
@@ -254,10 +254,14 @@ button {
   padding: 0 17px;
   border: 0;
   border-radius: 7px;
-  color: #14213b;
-  background: linear-gradient(135deg, #f6d77f, #dca83d);
+  color: #ffffff;
+  background: #08265f;
   font-size: 14px;
   font-weight: 700;
+}
+
+.search-form button:hover {
+  background: #164b9c;
 }
 
 .search-results {
@@ -276,7 +280,7 @@ button {
 #searchMessage {
   width: min(850px, 100%);
   margin: 6px auto 0;
-  color: var(--muted);
+  color: #ffffff;
   font-size: 13px;
 }
 
@@ -293,9 +297,9 @@ button {
   padding: 5px clamp(5px, 2vw, 22px);
   overflow: hidden;
   direction: ltr;
-  background: linear-gradient(90deg, #09265f, #10418c, #09265f);
-  border-top: 1px solid rgba(255, 255, 255, .12);
-  border-bottom: 2px solid var(--gold);
+  background: linear-gradient(90deg, #f0c45e, #e8bd55, #f0c45e);
+  border-top: 1px solid #d6a43b;
+  border-bottom: 2px solid #a87920;
 }
 
 .navigation a {
@@ -306,7 +310,7 @@ button {
   min-width: 0;
   padding: 7px 3px;
   border-radius: 7px;
-  color: #fff;
+  color: #000000;
   text-align: center;
   white-space: nowrap;
   font-size: 19px;
@@ -316,8 +320,8 @@ button {
 
 .navigation a:hover,
 .navigation a:focus-visible {
-  color: var(--gold-light);
-  background: rgba(255, 255, 255, .12);
+  color: #000000;
+  background: rgba(255, 255, 255, .35);
   outline: none;
 }
 
@@ -555,7 +559,7 @@ button {
 
 .brand-footer h2 {
   margin: 4px 0 0;
-  color: #fff;
+  color: var(--gold);
   font-size: 21px;
   line-height: 1.25;
 }
@@ -894,5 +898,5 @@ body,
   direction: rtl;
   unicode-bidi: isolate;
   font-family: Arial, "Noto Naskh Arabic", sans-serif;
-  }
+    }
   
