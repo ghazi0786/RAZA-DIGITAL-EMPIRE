@@ -1,0 +1,147 @@
+
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#092f78">
+<title>About Us | RAZA DIGITAL EMPIRE</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="header">
+<a class="brand" href="index.html">
+<div class="brand-logo">
+<span class="crown">♛</span>
+<strong>RDE</strong>
+</div>
+<div class="brand-text">
+<h1>RAZA DIGITAL EMPIRE</h1>
+<p>Building a Smarter Digital World</p>
+</div>
+</a>
+</header>
+
+<nav class="navigation">
+<a href="index.html">Home</a>
+<a href="index.html#categories">Games</a>
+<a href="index.html#categories">Apps</a>
+<a href="index.html#categories">Wallpapers</a>
+<a href="islamic.html">Islamic</a>
+</nav>
+
+<main>
+<section class="islamic-head">
+<h1 id="pageTitle">About Us</h1>
+<p>RAZA DIGITAL EMPIRE</p>
+</section>
+
+<div class="content-panel">
+<h2 id="s1">1. Introduction</h2>
+<p id="p1">RAZA DIGITAL EMPIRE (RDE) is a modern digital platform bringing applications, games, software, wallpapers, digital tools and beneficial Islamic information together.</p>
+</div>
+
+<div class="content-panel">
+<h2 id="s2">2. Our Mission</h2>
+<p id="p2">Our mission is to provide useful digital resources and beneficial Islamic information through an accessible and user-friendly platform.</p>
+</div>
+
+<div class="content-panel">
+<h2 id="s3">3. Our Vision</h2>
+<p id="p3">Our vision is to become a trusted, professional and useful digital platform for visitors around the world.</p>
+</div>
+
+<div class="content-panel">
+<h2 id="s4">4. What We Offer</h2>
+<p id="p4">We bring digital applications, games, wallpapers, software, digital tools and Islamic resources together in one place.</p>
+</div>
+
+<div class="content-panel">
+<h2 id="s5">5. Our Categories</h2>
+<p id="p5">Online Apps, Offline Apps, Online Games, Offline Games, Wallpapers, Software, Digital Tools and Islamic Section.</p>
+</div>
+
+<div class="content-panel">
+<h2 id="s6">6. Our Commitment</h2>
+<p id="p6">We are committed to respecting user privacy, sharing trustworthy resources, using genuine download sources, providing clear information, using accurate Islamic references, avoiding deceptive content and avoiding unnecessary personal-data collection.</p>
+</div>
+
+<div class="content-panel" id="contact">
+<h2 id="s7">7. Contact Us</h2>
+<p id="p7">For contact and communication, reach us through WhatsApp.</p>
+<a class="gold-button"
+href="https://wa.me/923066222699"
+target="_blank"
+rel="noopener noreferrer"
+aria-label="Contact RAZA DIGITAL EMPIRE on WhatsApp">
+WhatsApp
+</a>
+</div>
+</main>
+
+<footer class="footer">
+<div class="brand-footer">
+<strong>♛ RDE</strong>
+<h2>RAZA DIGITAL EMPIRE</h2>
+<p>Building a Smarter Digital World</p>
+</div>
+<div class="footer-links">
+<a href="about.html">About Us</a>
+<a href="privacy.html">Privacy Policy</a>
+<a href="about.html#contact">Contact Us</a>
+<a href="index.html">Home</a>
+</div>
+<p>© 2026 RAZA DIGITAL EMPIRE. All Rights Reserved.</p>
+</footer>
+
+<script>
+const english = [
+["About Us","Introduction","Our Mission","Our Vision","What We Offer","Our Categories","Our Commitment","Contact Us"],
+[
+"RAZA DIGITAL EMPIRE (RDE) is a modern digital platform bringing applications, games, software, wallpapers, digital tools and beneficial Islamic information together.",
+"Our mission is to provide useful digital resources and beneficial Islamic information through an accessible and user-friendly platform.",
+"Our vision is to become a trusted, professional and useful digital platform for visitors around the world.",
+"We bring digital applications, games, wallpapers, software, digital tools and Islamic resources together in one place.",
+"Online Apps, Offline Apps, Online Games, Offline Games, Wallpapers, Software, Digital Tools and Islamic Section.",
+"We are committed to respecting user privacy, sharing trustworthy resources, using genuine download sources, providing clear information, using accurate Islamic references, avoiding deceptive content and avoiding unnecessary personal-data collection.",
+"For contact and communication, reach us through WhatsApp."
+]
+];
+
+const urdu = [
+"ہمارے بارے میں",
+"تعارف",
+"ہمارا مشن",
+"ہمارا وژن",
+"ہم کیا پیش کرتے ہیں",
+"ہماری کیٹیگریز",
+"ہمارا عزم",
+"رابطہ کریں"
+];
+
+function setLanguage(lang){
+const isUrdu = lang === "ur";
+document.documentElement.lang = lang;
+document.documentElement.dir = isUrdu ? "rtl" : "ltr";
+document.getElementById("pageTitle").textContent = isUrdu ? urdu[0] : english[0][0];
+
+for(let i=1;i<=7;i++){
+document.getElementById("s"+i).textContent =
+i+". "+(isUrdu ? urdu[i] : english[0][i]);
+document.getElementById("p"+i).textContent =
+isUrdu ? [
+"رضا ڈیجیٹل ایمپائر ایک جدید ڈیجیٹل پلیٹ فارم ہے جہاں ایپس، گیمز، سافٹ ویئر، وال پیپرز، ڈیجیٹل ٹولز اور مفید اسلامی معلومات یکجا ہیں۔",
+"ہمارا مشن مفید ڈیجیٹل وسائل اور فائدہ مند اسلامی معلومات آسان اور قابلِ رسائی انداز میں فراہم کرنا ہے۔",
+"ہمارا وژن دنیا بھر کے صارفین کے لیے ایک قابلِ اعتماد اور پیشہ ورانہ ڈیجیٹل پلیٹ فارم بننا ہے۔",
+"ہم ایپس، گیمز، وال پیپرز، سافٹ ویئر، ڈیجیٹل ٹولز اور اسلامی وسائل ایک جگہ فراہم کرتے ہیں۔",
+"آن لائن ایپس، آف لائن ایپس، آن لائن گیمز، آف لائن گیمز، وال پیپرز، سافٹ ویئر، ڈیجیٹل ٹولز اور اسلامی سیکشن۔",
+"ہم صارفین کی رازداری، قابلِ اعتماد وسائل، حقیقی ڈاؤن لوڈ ذرائع، واضح معلومات اور درست اسلامی حوالوں کا خیال رکھنے کا عزم رکھتے ہیں۔",
+"رابطے کے لیے واٹس ایپ کے ذریعے ہم سے رابطہ کریں۔"
+][i-1] : english[1][i-1];
+}
+}
+setLanguage(localStorage.getItem("rde-language") || "en");
+</script>
+</body>
+</html>
