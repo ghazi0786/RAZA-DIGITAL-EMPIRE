@@ -725,3 +725,42 @@ a {
     min-height: 165px;
   }
   }
+
+/* FIX: KEEP WEBSITE LAYOUT FIXED IN BOTH LANGUAGES */
+
+html,
+body {
+  direction: ltr !important;
+}
+
+.header,
+.brand,
+.header-actions,
+.search-form,
+.navigation,
+.category-grid,
+.footer-links {
+  direction: ltr !important;
+  flex-direction: row !important;
+}
+
+.menu-panel {
+  right: 5% !important;
+  left: auto !important;
+}
+
+.search-form {
+  direction: ltr !important;
+}
+
+#searchInput {
+  direction: ltr !important;
+  text-align: left !important;
+}
+
+/* Urdu direction applies to text only */
+.urdu-text,
+[lang="ur"] {
+  direction: rtl;
+  unicode-bidi: isolate;
+}
