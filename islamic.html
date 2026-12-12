@@ -1,0 +1,159 @@
+
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#092f78">
+<title>Islamic Section | RAZA DIGITAL EMPIRE</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.islamic-head{text-align:center;padding:35px 15px;background:linear-gradient(135deg,#092f78,#061e50);border-bottom:2px solid #d9ad45}
+.islamic-head h1{color:#f5d987;font-family:Georgia,serif}
+.islamic-head p{color:white}
+.islamic-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;padding:25px 5%}
+.islamic-card{min-height:125px;padding:15px 8px;background:linear-gradient(145deg,#10458e,#061e50);border:1px solid #d9ad45;border-radius:14px;color:white;font-weight:bold;cursor:pointer}
+.islamic-card .symbol{display:block;color:#f5d987;font-size:32px;margin-bottom:8px}
+.islamic-card:hover{color:#f5d987;transform:translateY(-3px)}
+#coming{display:none;text-align:center;padding:60px 15px}
+#coming h2{color:#f5d987;margin-bottom:20px}
+#coming button,.back-home{padding:12px 22px;border:1px solid #d9ad45;border-radius:25px;background:#d9ad45;color:#092f78;font-weight:bold}
+.page-top{display:flex;justify-content:space-between;align-items:center;padding:12px 5%;background:#061e50}
+.page-top a{color:#f5d987;font-weight:bold}
+#dots{background:#092f78;color:#f5d987;border:1px solid #d9ad45;border-radius:8px;padding:8px 14px;font-size:24px}
+#options{position:absolute;right:5%;top:65px;z-index:5;background:#09285f;border:1px solid #d9ad45;border-radius:10px;padding:10px}
+#options[hidden]{display:none}
+#options button,#options a{display:block;width:100%;padding:10px;color:white;background:none;border:0;text-align:left;text-decoration:none}
+@media(max-width:600px){.islamic-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.islamic-card{font-size:13px;min-height:115px}}
+</style>
+</head>
+<body>
+
+<div class="page-top">
+<a href="index.html">← RAZA DIGITAL EMPIRE</a>
+<button id="dots" aria-label="Menu">⋮</button>
+<div id="options" hidden>
+<button id="language">Language: English</button>
+<button id="sound">Sound: ON</button>
+<button id="vibration">Vibration: ON</button>
+<a href="about.html">About Us</a>
+<a href="privacy.html">Privacy Policy</a>
+<button id="share">Share Website</button>
+<a href="about.html#contact">Contact Us</a>
+</div>
+</div>
+
+<header class="islamic-head">
+<h1 id="heading">Islamic Section</h1>
+<p id="subtitle">Beneficial Islamic Resources</p>
+</header>
+
+<main>
+<section id="categories" class="islamic-grid">
+
+<button class="islamic-card"><span class="symbol">📖</span><span>Holy Quran</span></button>
+<button class="islamic-card"><span class="symbol">✨</span><span>99 Names of Allah</span></button>
+<button class="islamic-card"><span class="symbol">🕌</span><span>Kalimas</span></button>
+<button class="islamic-card"><span class="symbol">📚</span><span>Hadith</span></button>
+<button class="islamic-card"><span class="symbol">🟢</span><span>Seerah of Prophet ﷺ</span></button>
+<button class="islamic-card"><span class="symbol">۞</span><span>Durood Sharif</span></button>
+<button class="islamic-card"><span class="symbol">🤲</span><span>Supplications</span></button>
+<button class="islamic-card"><span class="symbol">▤</span><span>Prayer Method</span></button>
+<button class="islamic-card"><span class="symbol">☾</span><span>Virtues of Friday</span></button>
+<button class="islamic-card"><span class="symbol">🌙</span><span>Fasting</span></button>
+<button class="islamic-card"><span class="symbol">🤝</span><span>Zakat</span></button>
+<button class="islamic-card"><span class="symbol">🕋</span><span>Hajj & Umrah</span></button>
+<button class="islamic-card"><span class="symbol">📿</span><span>Wazaif</span></button>
+<button class="islamic-card"><span class="symbol">🌟</span><span>Islamic Events</span></button>
+<button class="islamic-card"><span class="symbol">💛</span><span>Donation</span></button>
+
+</section>
+
+<section id="coming">
+<h2 id="comingText">Coming Soon</h2>
+<button id="backHome">Back to Home</button>
+</section>
+</main>
+
+<footer class="footer">
+<div class="brand-footer">
+<strong>♛ RDE</strong>
+<h2>RAZA DIGITAL EMPIRE</h2>
+<p>Building a Smarter Digital World</p>
+</div>
+<p>© 2026 RAZA DIGITAL EMPIRE. All Rights Reserved.</p>
+</footer>
+
+<script>
+const names = [
+["Holy Quran","قرآن پاک","📖"],
+["99 Names of Allah","اللہ کے 99 نام","✨"],
+["Kalimas","کلمے","🕌"],
+["Hadith","احادیث","📚"],
+["Seerah of Prophet ﷺ","سیرت النبی ﷺ","🟢"],
+["Durood Sharif","درود شریف","۞"],
+["Supplications","دعائیں","🤲"],
+["Prayer Method","نماز کا طریقہ","▤"],
+["Virtues of Friday","جمعہ کی فضیلت","☾"],
+["Fasting","روزہ","🌙"],
+["Zakat","زکوٰۃ","🤝"],
+["Hajj & Umrah","حج و عمرہ","🕋"],
+["Wazaif","وظائف","📿"],
+["Islamic Events","اسلامی واقعات","🌟"],
+["Donation","عطیہ","💛"]
+];
+
+let lang=localStorage.getItem("rde-language")||"en";
+let sound=localStorage.getItem("rde-sound")!=="off";
+let vibration=localStorage.getItem("rde-vibration")!=="off";
+
+const cards=[...document.querySelectorAll(".islamic-card")];
+const menu=document.getElementById("options");
+
+function translate(){
+ document.documentElement.lang=lang;
+ document.documentElement.dir=lang==="ur"?"rtl":"ltr";
+ document.getElementById("heading").textContent=lang==="ur"?"اسلامی سیکشن":"Islamic Section";
+ document.getElementById("subtitle").textContent=lang==="ur"?"مفید اسلامی وسائل":"Beneficial Islamic Resources";
+ cards.forEach((card,i)=>card.querySelector("span:last-child").textContent=lang==="ur"?names[i][1]:names[i][0]);
+ document.getElementById("language").textContent=lang==="ur"?"زبان: اردو":"Language: English";
+ document.getElementById("sound").textContent=(lang==="ur"?"آواز: ":"Sound: ")+(sound?"ON":"OFF");
+ document.getElementById("vibration").textContent=(lang==="ur"?"وائبریشن: ":"Vibration: ")+(vibration?"ON":"OFF");
+ document.getElementById("share").textContent=lang==="ur"?"ویب سائٹ شیئر کریں":"Share Website";
+ document.getElementById("comingText").textContent=lang==="ur"?"جلد آرہا ہے":"Coming Soon";
+ document.getElementById("backHome").textContent=lang==="ur"?"ہوم پر واپس جائیں":"Back to Home";
+}
+cards.forEach(card=>card.addEventListener("click",()=>{
+ document.getElementById("categories").style.display="none";
+ document.getElementById("coming").style.display="block";
+}));
+document.getElementById("backHome").addEventListener("click",()=>{
+ document.getElementById("coming").style.display="none";
+ document.getElementById("categories").style.display="grid";
+});
+document.getElementById("dots").onclick=()=>menu.hidden=!menu.hidden;
+document.addEventListener("click",e=>{
+ if(!menu.contains(e.target)&&e.target.id!=="dots")menu.hidden=true;
+});
+document.getElementById("language").onclick=()=>{
+ lang=lang==="en"?"ur":"en";
+ localStorage.setItem("rde-language",lang);translate();
+};
+document.getElementById("sound").onclick=()=>{
+ sound=!sound;localStorage.setItem("rde-sound",sound?"on":"off");translate();
+};
+document.getElementById("vibration").onclick=()=>{
+ vibration=!vibration;localStorage.setItem("rde-vibration",vibration?"on":"off");translate();
+ if(vibration&&navigator.vibrate)navigator.vibrate(80);
+};
+document.getElementById("share").onclick=async()=>{
+ try{
+ if(navigator.share)await navigator.share({title:"RAZA DIGITAL EMPIRE",url:location.href});
+ else{await navigator.clipboard.writeText(location.href);alert(lang==="ur"?"لنک کاپی ہوگیا":"Link copied");}
+ }catch(e){}
+};
+translate();
+</script>
+</body>
+  </html>
+  
