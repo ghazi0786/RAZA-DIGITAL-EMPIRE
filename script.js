@@ -1,686 +1,614 @@
-"use strict";
 
-/* =====================================
-   RAZA DIGITAL EMPIRE - MAIN SCRIPT
-===================================== */
+(() => {
+  "use strict";
 
-const $ = (id) => document.getElementById(id);
+  const $ = (selector, parent = document) =>
+    parent.querySelector(selector);
 
-const menu = $("menuPanel");
-const menuButton = $("menuButton");
-const main = $("mainContent");
-const searchInput = $("searchInput");
-const searchForm = $("searchForm");
-const searchResults = $("searchResults");
-const searchMessage = $("searchMessage");
+  const $$ = (selector, parent = document) =>
+    [...parent.querySelectorAll(selector)];
 
-const HOME_CONTENT = main.innerHTML;
+  const main = $("#mainContent");
+  if (!main) return;
 
-let language = localStorage.getItem("rde-language") || "en";
-let sound = localStorage.getItem("rde-sound") !== "off";
-let vibration = localStorage.getItem("rde-vibration") !== "off";
+  const STORAGE = {
+    language: "rde-language",
+    sound: "rde-sound",
+    vibration: "rde-vibration"
+  };
 
-const translations = {
-  en: {
-    home: "Home",
-    games: "Games",
-    apps: "Apps",
-    wallpapers: "Wallpapers",
-    islamic: "Islamic Section",
+  const readSetting = (key, fallback) => {
+    try {
+      const value = localStorage.getItem(key);
+      return value === null ? fallback : value;
+    } catch {
+      return fallback;
+    }
+  };
 
-    search: "Search anything...",
-    searchButton: "Search",
-    explore: "Explore Categories",
+  const saveSetting = (key, value) => {
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      // Website continues if storage is unavailable.
+    }
+  };
 
-    featured: "Featured Items",
-    latest: "Latest Updates",
+  let language = readSetting(STORAGE.language, "en");
+  let soundEnabled = readSetting(STORAGE.sound, "on") === "on";
+  let vibrationEnabled =
+    readSetting(STORAGE.vibration, "on") === "on";
 
-    futureMessage:
-      "Games, Apps, Wallpapers, Software and Islamic Information will be added soon.",
+  if (language !== "ur") language = "en";
 
-    welcome: "WELCOME TO RDE",
-    hero: "Explore a Smarter Digital World",
-    description:
-      "Apps, Games, Wallpapers, Desktop Applications, Digital Tools and Islamic Resources.",
-    exploreNow: "Explore Now",
+  const translations = {
+    en: {
+      searchPlaceholder: "Search anything...",
+      searchButton: "Search",
+      searchEmpty: "Please enter something to search.",
+      searchNoResults: "No matching content found.",
+      searchResults: "Search Results",
+      home: "Home",
+      games: "Games",
+      apps: "Apps",
+      wallpapers: "Wallpapers",
+      islamic: "Islamic",
+      welcome: "WELCOME TO RDE",
+      heroTitle: "Explore a Smarter Digital World",
+      heroDescription: "Apps, Games, Wallpapers and Digital Resources.",
+      categories: "Explore Categories",
+      onlineApps: "Online Apps",
+      offlineApps: "Offline Apps",
+      onlineGames: "Online Games",
+      offlineGames: "Offline Games",
+      desktop: "Desktop Applications",
+      tools: "Digital Tools",
+      islamicSection: "Islamic Section",
+      latest: "Latest Updates",
+      latestMessage:
+        "Games, Apps, Wallpapers, Software and Islamic Information will be added soon.",
+      language: "Language",
+      sound: "Sound",
+      vibration: "Vibration",
+      about: "About Us",
+      privacy: "Privacy Policy",
+      share: "Share Website",
+      contact: "Contact Us",
+      on: "ON",
+      off: "OFF",
+      back: "Back",
+      comingSoon: "Coming Soon",
+      categoryMessage:
+        "Content in this section will be added soon.",
+      shareError: "Sharing is not available on this device.",
+      copyright:
+        "© 2026 RAZA DIGITAL EMPIRE. All Rights Reserved."
+    },
 
-    menuLanguage: "Language: English",
-    sound: "Sound: ",
-    vibration: "Vibration: ",
+    ur: {
+      searchPlaceholder: "کچھ بھی تلاش کریں...",
+      searchButton: "تلاش",
+      searchEmpty: "براہ کرم تلاش کے لیے کچھ لکھیں۔",
+      searchNoResults: "کوئی متعلقہ مواد نہیں ملا۔",
+      searchResults: "تلاش کے نتائج",
+      home: "ہوم",
+      games: "گیمز",
+      apps: "ایپس",
+      wallpapers: "وال پیپرز",
+      islamic: "اسلامی",
+      welcome: "RDE میں خوش آمدید",
+      heroTitle: "ایک بہتر ڈیجیٹل دنیا دریافت کریں",
+      heroDescription: "ایپس، گیمز، وال پیپرز اور ڈیجیٹل سہولیات۔",
+      categories: "کیٹیگریز دیکھیں",
+      onlineApps: "آن لائن ایپس",
+      offlineApps: "آف لائن ایپس",
+      onlineGames: "آن لائن گیمز",
+      offlineGames: "آف لائن گیمز",
+      desktop: "کمپیوٹر ایپلی کیشنز",
+      tools: "ڈیجیٹل ٹولز",
+      islamicSection: "اسلامی سیکشن",
+      latest: "تازہ ترین اپ ڈیٹس",
+      latestMessage:
+        "گیمز، ایپس، وال پیپرز، سافٹ ویئر اور اسلامی معلومات جلد شامل کی جائیں گی۔",
+      language: "زبان",
+      sound: "آواز",
+      vibration: "وائبریشن",
+      about: "ہمارے بارے میں",
+      privacy: "پرائیویسی پالیسی",
+      share: "ویب سائٹ شیئر کریں",
+      contact: "رابطہ کریں",
+      on: "آن",
+      off: "آف",
+      back: "واپس",
+      comingSoon: "جلد دستیاب ہوگا",
+      categoryMessage: "اس سیکشن کا مواد جلد شامل کیا جائے گا۔",
+      shareError: "اس ڈیوائس پر شیئر کی سہولت دستیاب نہیں۔",
+      copyright:
+        "© 2026 رضا ڈیجیٹل ایمپائر۔ جملہ حقوق محفوظ ہیں۔"
+    }
+  };
 
-    about: "About Us",
-    privacy: "Privacy Policy",
-    share: "Share Website",
-    contact: "Contact Us",
+  const categoryData = [
+    {
+      id: "online-apps",
+      key: "onlineApps",
+      name: "Online Apps",
+      keywords: ["online apps", "apps", "آن لائن ایپس"]
+    },
+    {
+      id: "offline-apps",
+      key: "offlineApps",
+      name: "Offline Apps",
+      keywords: ["offline apps", "آف لائن ایپس"]
+    },
+    {
+      id: "online-games",
+      key: "onlineGames",
+      name: "Online Games",
+      keywords: ["online games", "games", "آن لائن گیمز"]
+    },
+    {
+      id: "offline-games",
+      key: "offlineGames",
+      name: "Offline Games",
+      keywords: ["offline games", "آف لائن گیمز"]
+    },
+    {
+      id: "wallpapers",
+      key: "wallpapers",
+      name: "Wallpapers",
+      keywords: ["wallpapers", "وال پیپرز"]
+    },
+    {
+      id: "desktop-applications",
+      key: "desktop",
+      name: "Desktop Applications",
+      keywords: ["desktop applications", "software", "سافٹ ویئر"]
+    },
+    {
+      id: "digital-tools",
+      key: "tools",
+      name: "Digital Tools",
+      keywords: ["digital tools", "tools", "ڈیجیٹل ٹولز"]
+    },
+    {
+      id: "islamic-section",
+      key: "islamicSection",
+      name: "Islamic Section",
+      keywords: ["islamic", "islamic section", "اسلامی"]
+    }
+  ];
 
-    searchNoResults: "No matching categories found.",
-    coming: "Coming Soon",
-    back: "Back",
+  const originalHome = main.innerHTML;
+  let currentCategory = null;
 
-    copied: "Website link copied!",
-    copyFailed: "Unable to copy automatically. Please copy the link.",
-
-    onlineApps: "Online Apps",
-    offlineApps: "Offline Apps",
-    onlineGames: "Online Games",
-    offlineGames: "Offline Games",
-    digitalTools: "Digital Tools",
-    desktopApplications: "Desktop Applications",
-    islamicSection: "Islamic Section"
-  },
-
-  ur: {
-    home: "ہوم",
-    games: "گیمز",
-    apps: "ایپس",
-    wallpapers: "وال پیپرز",
-    islamic: "اسلامی سیکشن",
-
-    search: "کچھ بھی تلاش کریں...",
-    searchButton: "تلاش",
-    explore: "کیٹیگریز دیکھیں",
-
-    featured: "نمایاں چیزیں",
-    latest: "تازہ ترین اپڈیٹس",
-
-    futureMessage:
-      "گیمز، ایپس، وال پیپرز، سافٹ ویئر اور اسلامی معلومات جلد شامل کی جائیں گی۔",
-
-    welcome: "RDE میں خوش آمدید",
-    hero: "ایک بہتر ڈیجیٹل دنیا دریافت کریں",
-    description:
-      "ایپس، گیمز، وال پیپرز، ڈیسک ٹاپ ایپلی کیشنز، ڈیجیٹل ٹولز اور اسلامی معلومات۔",
-    exploreNow: "ابھی دیکھیں",
-
-    menuLanguage: "زبان: اردو",
-    sound: "آواز: ",
-    vibration: "وائبریشن: ",
-
-    about: "ہمارے بارے میں",
-    privacy: "پرائیویسی پالیسی",
-    share: "ویب سائٹ شیئر کریں",
-    contact: "رابطہ کریں",
-
-    searchNoResults: "کوئی متعلقہ کیٹیگری نہیں ملی۔",
-    coming: "جلد آرہا ہے",
-    back: "واپس جائیں",
-
-    copied: "ویب سائٹ کا لنک کاپی ہوگیا!",
-    copyFailed: "لنک خودکار طور پر کاپی نہیں ہوسکا۔",
-
-    onlineApps: "آن لائن ایپس",
-    offlineApps: "آف لائن ایپس",
-    onlineGames: "آن لائن گیمز",
-    offlineGames: "آف لائن گیمز",
-    digitalTools: "ڈیجیٹل ٹولز",
-    desktopApplications: "ڈیسک ٹاپ ایپلی کیشنز",
-    islamicSection: "اسلامی سیکشن"
-  }
-};
-
-
-/* =====================================
-   CATEGORY DATA
-===================================== */
-
-const categories = [
-  {
-    name: "Online Apps",
-    key: "onlineApps",
-    aliases: ["آن لائن ایپس"],
-    id: "category-online-apps"
-  },
-  {
-    name: "Offline Apps",
-    key: "offlineApps",
-    aliases: ["آف لائن ایپس"],
-    id: "category-offline-apps"
-  },
-  {
-    name: "Online Games",
-    key: "onlineGames",
-    aliases: ["آن لائن گیمز"],
-    id: "category-online-games"
-  },
-  {
-    name: "Offline Games",
-    key: "offlineGames",
-    aliases: ["آف لائن گیمز"],
-    id: "category-offline-games"
-  },
-  {
-    name: "Wallpapers",
-    key: "wallpapers",
-    aliases: ["وال پیپرز", "وال پیپر"],
-    id: "category-wallpapers"
-  },
-  {
-    name: "Desktop Applications",
-    key: "desktopApplications",
-    aliases: ["ڈیسک ٹاپ ایپلی کیشنز", "سافٹ ویئر"],
-    id: "category-desktop-applications"
-  },
-  {
-    name: "Digital Tools",
-    key: "digitalTools",
-    aliases: ["ڈیجیٹل ٹولز"],
-    id: "category-digital-tools"
-  },
-  {
-    name: "Islamic Section",
-    key: "islamicSection",
-    aliases: ["اسلامی سیکشن", "اسلامی"],
-    id: "category-islamic-section",
-    url: "islamic.html"
-  }
-];
-
-
-/* =====================================
-   LANGUAGE HELPERS
-===================================== */
-
-function setText(element, text) {
-  if (!element) return;
-
-  element.textContent = text;
-
-  if (language === "ur") {
-    element.lang = "ur";
-    element.dir = "rtl";
-    element.classList.add("urdu-text");
-  } else {
-    element.lang = "en";
-    element.dir = "ltr";
-    element.classList.remove("urdu-text");
-  }
-}
-
-function applyLanguage() {
-  const t = translations[language];
-
-  document.documentElement.lang = language;
-  document.documentElement.dir = "ltr";
-
-  const navItems = document.querySelectorAll(
-    ".navigation [data-nav]"
-  );
-
-  navItems.forEach((item) => {
-    const key = item.dataset.nav;
-    setText(item, t[key]);
-  });
-
-  if (searchInput) {
-    searchInput.placeholder = t.search;
-    searchInput.lang = language;
-    searchInput.dir = language === "ur" ? "rtl" : "ltr";
+  function text(key) {
+    return translations[language][key] || key;
   }
 
-  const searchButton = $("searchButton");
-  setText(searchButton, t.searchButton);
+  function setText(selector, value) {
+    const element = $(selector);
+    if (element) element.textContent = value;
+  }
 
-  setText(
-    document.querySelector(".section-title"),
-    t.explore
-  );
+  function setLanguageText(element, value) {
+    if (!element) return;
 
-  setText(
-    document.querySelector(".hero-label"),
-    t.welcome
-  );
+    element.textContent = value;
 
-  setText(
-    document.querySelector(".hero-content h2"),
-    t.hero
-  );
-
-  setText(
-    document.querySelector(".hero-description"),
-    t.description
-  );
-
-  setText(
-    document.querySelector(".hero-content .gold-button"),
-    t.exploreNow
-  );
-
-  setText(
-    document.querySelector("#featuredItems summary"),
-    t.featured
-  );
-
-  setText(
-    document.querySelector("#latestUpdates summary"),
-    t.latest
-  );
-
-  document.querySelectorAll("[data-message]").forEach((item) => {
-    setText(item, t.futureMessage);
-  });
-
-  categories.forEach((category) => {
-    const label = document.querySelector(
-      `[data-category-label="${category.key.replace(
-        /([A-Z])/g,
-        "-$1"
-      ).toLowerCase()}"]`
-    );
-
-    setText(label, t[category.key]);
-  });
-
-  setText($("languageButton"), t.menuLanguage);
-
-  setText(
-    $("soundButton"),
-    t.sound + (sound ? "ON" : "OFF")
-  );
-
-  setText(
-    $("vibrationButton"),
-    t.vibration + (vibration ? "ON" : "OFF")
-  );
-
-  setText($("shareButton"), t.share);
-  setText($("footerShareButton"), t.share);
-
-  document.querySelectorAll("[data-footer]").forEach((item) => {
-    setText(item, t[item.dataset.footer]);
-  });
-
-  if (main.dataset.currentCategory) {
-    const current = categories.find(
-      (item) => item.name === main.dataset.currentCategory
-    );
-
-    if (current) {
-      renderComingSoon(current);
+    if (language === "ur") {
+      element.lang = "ur";
+      element.dir = "rtl";
+    } else {
+      element.lang = "en";
+      element.dir = "ltr";
     }
   }
 
-  if (searchInput && searchInput.value.trim()) {
-    performSearch(searchInput.value);
+  function applyLanguage() {
+    const t = translations[language];
+
+    document.documentElement.lang = language;
+    document.documentElement.dir = "ltr";
+    document.body.dir = "ltr";
+
+    const searchInput = $("#searchInput");
+    if (searchInput) {
+      searchInput.placeholder = t.searchPlaceholder;
+      searchInput.lang = language;
+    }
+
+    setText("#searchButton", t.searchButton);
+
+    $$("[data-nav]").forEach(element => {
+      const key = element.dataset.nav;
+      if (t[key]) setLanguageText(element, t[key]);
+    });
+
+    setText(".hero-label", t.welcome);
+    setText(".hero-content h2", t.heroTitle);
+    setText(".hero-description", t.heroDescription);
+    setText(".section-title", t.categories);
+    setText(".updates-title", t.latest);
+    setText(".information-message", t.latestMessage);
+
+    const categoryKeys = {
+      "online-apps": "onlineApps",
+      "offline-apps": "offlineApps",
+      "online-games": "onlineGames",
+      "offline-games": "offlineGames",
+      "wallpapers": "wallpapers",
+      "desktop-applications": "desktop",
+      "digital-tools": "tools",
+      "islamic-section": "islamicSection"
+    };
+
+    $$("[data-category-label]").forEach(element => {
+      const key = categoryKeys[element.dataset.categoryLabel];
+      if (key) setLanguageText(element, t[key]);
+    });
+
+    $$("[data-footer]").forEach(element => {
+      const key = element.dataset.footer;
+      if (t[key]) setLanguageText(element, t[key]);
+    });
+
+    setText("#shareButton", `${t.share}`);
+    setText("#footerShareButton", t.share);
+    setText("#copyrightText", t.copyright);
+
+    updateMenuLabels();
+
+    if (currentCategory) {
+      renderCategory(currentCategory, false);
+    }
+
+    saveSetting(STORAGE.language, language);
   }
-}
 
+  function updateMenuLabels() {
+    const t = translations[language];
 
-/* =====================================
-   MENU
-===================================== */
+    setText(
+      "#languageButton",
+      `${t.language}: ${language === "en" ? "English" : "اردو"}`
+    );
 
-function closeMenu() {
-  if (!menu || !menuButton) return;
+    setText(
+      "#soundButton",
+      `${t.sound}: ${soundEnabled ? t.on : t.off}`
+    );
 
-  menu.hidden = true;
-  menuButton.setAttribute("aria-expanded", "false");
-}
-
-function toggleMenu() {
-  if (!menu || !menuButton) return;
-
-  menu.hidden = !menu.hidden;
-
-  menuButton.setAttribute(
-    "aria-expanded",
-    String(!menu.hidden)
-  );
-}
-
-menuButton.addEventListener("click", (event) => {
-  event.stopPropagation();
-  toggleMenu();
-});
-
-document.addEventListener("click", (event) => {
-  if (
-    menu &&
-    !menu.contains(event.target) &&
-    !menuButton.contains(event.target)
-  ) {
-    closeMenu();
+    setText(
+      "#vibrationButton",
+      `${t.vibration}: ${vibrationEnabled ? t.on : t.off}`
+    );
   }
-});
 
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") {
-    closeMenu();
-    closeSearchResults();
-  }
-});
+  function playFeedback() {
+    if (vibrationEnabled && navigator.vibrate) {
+      navigator.vibrate(25);
+    }
 
+    if (!soundEnabled) return;
 
-/* =====================================
-   LANGUAGE SETTING
-===================================== */
-
-$("languageButton").addEventListener("click", () => {
-  language = language === "en" ? "ur" : "en";
-
-  localStorage.setItem("rde-language", language);
-
-  applyLanguage();
-});
-
-
-/* =====================================
-   SOUND SETTING
-===================================== */
-
-$("soundButton").addEventListener("click", () => {
-  sound = !sound;
-
-  localStorage.setItem(
-    "rde-sound",
-    sound ? "on" : "off"
-  );
-
-  applyLanguage();
-});
-
-
-/* =====================================
-   VIBRATION SETTING
-===================================== */
-
-$("vibrationButton").addEventListener("click", () => {
-  vibration = !vibration;
-
-  localStorage.setItem(
-    "rde-vibration",
-    vibration ? "on" : "off"
-  );
-
-  applyLanguage();
-
-  if (vibration && navigator.vibrate) {
-    navigator.vibrate(80);
-  }
-});
-
-
-/* =====================================
-   SHARE WEBSITE
-===================================== */
-
-async function shareWebsite() {
-  const url = window.location.origin +
-    window.location.pathname;
-
-  const t = translations[language];
-
-  if (navigator.share) {
     try {
-      await navigator.share({
-        title: "RAZA DIGITAL EMPIRE",
-        text: "Building a Smarter Digital World",
-        url
-      });
+      const AudioContext =
+        window.AudioContext || window.webkitAudioContext;
+
+      if (!AudioContext) return;
+
+      const context = new AudioContext();
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+
+      oscillator.frequency.value = 600;
+      gain.gain.value = 0.035;
+
+      oscillator.connect(gain);
+      gain.connect(context.destination);
+
+      oscillator.start();
+      oscillator.stop(context.currentTime + 0.045);
+
+      oscillator.onended = () => context.close();
+    } catch {
+      // Sound is optional.
+    }
+  }
+
+  /* MENU */
+
+  const menuButton = $("#menuButton");
+  const menuPanel = $("#menuPanel");
+
+  function closeMenu() {
+    if (!menuPanel || !menuButton) return;
+    menuPanel.hidden = true;
+    menuButton.setAttribute("aria-expanded", "false");
+  }
+
+  if (menuButton && menuPanel) {
+    menuButton.addEventListener("click", () => {
+      const opening = menuPanel.hidden;
+      menuPanel.hidden = !opening;
+      menuButton.setAttribute("aria-expanded", String(opening));
+      playFeedback();
+    });
+
+    document.addEventListener("click", event => {
+      if (
+        !menuPanel.hidden &&
+        !menuPanel.contains(event.target) &&
+        !menuButton.contains(event.target)
+      ) {
+        closeMenu();
+      }
+    });
+  }
+
+  /* LANGUAGE */
+
+  $("#languageButton")?.addEventListener("click", () => {
+    language = language === "en" ? "ur" : "en";
+    applyLanguage();
+    closeMenu();
+    playFeedback();
+  });
+
+  /* SOUND AND VIBRATION */
+
+  $("#soundButton")?.addEventListener("click", () => {
+    soundEnabled = !soundEnabled;
+    saveSetting(STORAGE.sound, soundEnabled ? "on" : "off");
+    updateMenuLabels();
+    closeMenu();
+    playFeedback();
+  });
+
+  $("#vibrationButton")?.addEventListener("click", () => {
+    vibrationEnabled = !vibrationEnabled;
+    saveSetting(
+      STORAGE.vibration,
+      vibrationEnabled ? "on" : "off"
+    );
+    updateMenuLabels();
+    closeMenu();
+    playFeedback();
+  });
+
+  /* SHARE */
+
+  async function shareWebsite() {
+    const shareData = {
+      title: "RAZA DIGITAL EMPIRE",
+      text: "Explore a Smarter Digital World",
+      url: window.location.origin +
+        window.location.pathname
+    };
+
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+      } else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareData.url);
+        alert("Website link copied.");
+      } else {
+        window.prompt("Copy website link:", shareData.url);
+      }
     } catch (error) {
       if (error.name !== "AbortError") {
-        console.error("Share failed:", error);
+        alert(text("shareError"));
+      }
+    }
+  }
+
+  $("#shareButton")?.addEventListener("click", () => {
+    closeMenu();
+    shareWebsite();
+  });
+
+  $("#footerShareButton")?.addEventListener("click", shareWebsite);
+
+  /* CATEGORY PAGES AND BACK NAVIGATION */
+
+  function renderCategory(category, scroll = true) {
+    currentCategory = category;
+
+    const title = text(category.key);
+
+    main.innerHTML = `
+      <section class="content-panel category-coming-soon">
+        <button class="back-button" type="button" data-action="back">
+          ← ${text("back")}
+        </button>
+        <h2 class="updates-title"></h2>
+        <p class="information-message"></p>
+        <p class="coming-soon-label"></p>
+      </section>
+    `;
+
+    const heading = $(".updates-title", main);
+    const message = $(".information-message", main);
+    const status = $(".coming-soon-label", main);
+
+    setLanguageText(heading, title);
+    setLanguageText(message, text("categoryMessage"));
+    setLanguageText(status, text("comingSoon"));
+
+    if (scroll) {
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+  }
+
+  function openCategory(category) {
+    if (!category) return;
+
+    playFeedback();
+    closeMenu();
+
+    history.pushState(
+      { rdePage: "category", categoryId: category.id },
+      "",
+      `#category-${category.id}`
+    );
+
+    renderCategory(category);
+  }
+
+  function restoreHome(scroll = true) {
+    currentCategory = null;
+    main.innerHTML = originalHome;
+    applyLanguage();
+
+    if (scroll) {
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+  }
+
+  function findCategory(id) {
+    return categoryData.find(category => category.id === id);
+  }
+
+  main.addEventListener("click", event => {
+    const backButton = event.target.closest('[data-action="back"]');
+
+    if (backButton) {
+      playFeedback();
+
+      if (history.state?.rdePage === "category") {
+        history.back();
+      } else {
+        restoreHome();
+      }
+      return;
+    }
+
+    const card = event.target.closest("[data-category]");
+
+    if (card && card.tagName === "BUTTON") {
+      const category = categoryData.find(
+        item => item.name === card.dataset.category
+      );
+
+      if (category) openCategory(category);
+    }
+  });
+
+  window.addEventListener("popstate", event => {
+    if (event.state?.rdePage === "category") {
+      const category = findCategory(event.state.categoryId);
+      if (category) {
+        renderCategory(category);
+        return;
       }
     }
 
-    return;
-  }
-
-  try {
-    await navigator.clipboard.writeText(url);
-    alert(t.copied);
-  } catch (error) {
-    window.prompt(t.copyFailed, url);
-  }
-}
-
-$("shareButton").addEventListener("click", shareWebsite);
-
-$("footerShareButton").addEventListener(
-  "click",
-  shareWebsite
-);
-
-
-/* =====================================
-   SEARCH
-===================================== */
-
-function normalize(value) {
-  return value
-    .toLocaleLowerCase()
-    .trim();
-}
-
-function closeSearchResults() {
-  if (!searchResults) return;
-
-  searchResults.hidden = true;
-  searchResults.innerHTML = "";
-}
-
-function performSearch(value) {
-  const query = normalize(value);
-
-  searchResults.innerHTML = "";
-  searchMessage.textContent = "";
-
-  if (!query) {
-    closeSearchResults();
-    return;
-  }
-
-  const matches = categories.filter((category) => {
-    const names = [
-      category.name,
-      translations.en[category.key],
-      translations.ur[category.key],
-      ...category.aliases
-    ];
-
-    return names.some((name) =>
-      normalize(name).includes(query)
-    );
+    restoreHome();
   });
 
-  if (matches.length === 0) {
-    searchResults.hidden = true;
-    searchMessage.textContent =
-      translations[language].searchNoResults;
-    return;
+  /* SEARCH - ONLY REAL WEBSITE CONTENT */
+
+  const searchForm = $("#searchForm");
+  const searchInput = $("#searchInput");
+  const searchResults = $("#searchResults");
+  const searchMessage = $("#searchMessage");
+
+  function normalize(value) {
+    return value
+      .toLocaleLowerCase()
+      .trim()
+      .replace(/\s+/g, " ");
   }
 
-  matches.forEach((category) => {
-    const button = document.createElement("button");
+  function performSearch(query) {
+    const q = normalize(query);
 
-    button.type = "button";
-    button.className = "search-result";
-    button.dataset.searchCategory = category.name;
+    if (!q) {
+      searchResults.hidden = true;
+      searchMessage.textContent = text("searchEmpty");
+      return;
+    }
 
-    setText(
-      button,
-      translations[language][category.key]
-    );
+    const matches = categoryData.filter(category => {
+      const searchable = [
+        category.name,
+        text(category.key),
+        ...category.keywords
+      ].map(normalize);
 
-    searchResults.appendChild(button);
+      return searchable.some(item => item.includes(q) || q.includes(item));
+    });
+
+    searchResults.innerHTML = "";
+    searchMessage.textContent = "";
+
+    if (!matches.length) {
+      searchResults.hidden = false;
+      searchMessage.textContent = text("searchNoResults");
+      return;
+    }
+
+    const heading = document.createElement("strong");
+    heading.textContent = text("searchResults");
+    searchResults.appendChild(heading);
+
+    matches.forEach(category => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "search-result-item";
+      button.textContent = text(category.key);
+
+      button.addEventListener("click", () => {
+        searchResults.hidden = true;
+        searchInput.value = "";
+        openCategory(category);
+      });
+
+      searchResults.appendChild(button);
+    });
+
+    searchResults.hidden = false;
+  }
+
+  searchForm?.addEventListener("submit", event => {
+    event.preventDefault();
+    performSearch(searchInput.value);
+    playFeedback();
   });
 
-  searchResults.hidden = false;
-}
-
-searchInput.addEventListener("input", () => {
-  performSearch(searchInput.value);
-});
-
-searchForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  performSearch(searchInput.value);
-});
-
-document.addEventListener("click", (event) => {
-  if (!event.target.closest(".search-section")) {
-    closeSearchResults();
-  }
-});
-
-
-/* =====================================
-   CATEGORY NAVIGATION
-===================================== */
-
-function renderComingSoon(category) {
-  const t = translations[language];
-
-  main.innerHTML = `
-    <section class="category-page">
-      <h2 id="categoryPageTitle"></h2>
-      <button
-        class="gold-button"
-        id="backToParent"
-        type="button">
-      </button>
-    </section>
-  `;
-
-  const title = $("categoryPageTitle");
-  const backButton = $("backToParent");
-
-  setText(title, t[category.key]);
-  setText(backButton, t.back);
-
-  main.dataset.currentCategory = category.name;
-}
-
-function openCategory(category) {
-  if (category.url) {
-    window.location.href = category.url;
-    return;
-  }
-
-  if (main.dataset.currentCategory === category.name) {
-    return;
-  }
-
-  closeMenu();
-  closeSearchResults();
-
-  history.pushState(
-    {
-      rdePage: "category",
-      category: category.name
-    },
-    "",
-    "#category-" +
-      category.name.toLowerCase().replace(/\s+/g, "-")
-  );
-
-  renderComingSoon(category);
-
-  window.scrollTo({
-    top: 0,
-    behavior: "instant"
+  searchInput?.addEventListener("input", () => {
+    if (!searchInput.value.trim()) {
+      searchResults.hidden = true;
+      searchMessage.textContent = "";
+    }
   });
-}
 
-function returnHome() {
-  if (main.dataset.currentCategory) {
-    history.back();
-  } else {
-    window.location.href = "index.html";
-  }
-}
+  /* NAVIGATION */
 
+  $$(".navigation a").forEach(link => {
+    link.addEventListener("click", event => {
+      const href = link.getAttribute("href") || "";
 
-/* =====================================
-   EVENT DELEGATION
-===================================== */
+      if (href.startsWith("#category-")) {
+        event.preventDefault();
 
-document.addEventListener("click", (event) => {
-  const categoryCard = event.target.closest(
-    ".category-card[data-category]"
-  );
+        const id = href.replace("#category-", "");
+        const category = findCategory(id);
 
-  if (categoryCard) {
-    const category = categories.find(
-      (item) =>
-        item.name === categoryCard.dataset.category
-    );
+        if (category) {
+          openCategory(category);
+        }
+      }
 
-    if (category) {
-      openCategory(category);
-    }
+      closeMenu();
+    });
+  });
 
-    return;
-  }
-
-  const searchResult = event.target.closest(
-    "[data-search-category]"
-  );
-
-  if (searchResult) {
-    const category = categories.find(
-      (item) =>
-        item.name === searchResult.dataset.searchCategory
-    );
-
-    closeSearchResults();
-
-    if (category) {
-      openCategory(category);
-    }
-
-    return;
-  }
-
-  if (event.target.closest("#backToParent")) {
-    returnHome();
-  }
-});
-
-
-/* =====================================
-   BROWSER BACK / FORWARD HANDLING
-===================================== */
-
-window.addEventListener("popstate", (event) => {
-  closeMenu();
-  closeSearchResults();
-
-  if (
-    event.state &&
-    event.state.rdePage === "category"
-  ) {
-    const category = categories.find(
-      (item) => item.name === event.state.category
-    );
-
-    if (category) {
-      renderComingSoon(category);
-    }
-
-    return;
-  }
-
-  main.innerHTML = HOME_CONTENT;
-  delete main.dataset.currentCategory;
+  /* INITIAL SETTINGS */
 
   applyLanguage();
+  updateMenuLabels();
 
-  window.scrollTo({
-    top: 0,
-    behavior: "instant"
-  });
-});
-
-
-/* =====================================
-   INITIAL PAGE SETUP
-===================================== */
-
-if (!["en", "ur"].includes(language)) {
-  language = "en";
-}
-
-applyLanguage();
-
-closeMenu();
-closeSearchResults();
+})();
+       
