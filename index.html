@@ -9,11 +9,56 @@
   <title>RAZA DIGITAL EMPIRE | RDE</title>
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
+
+  <!-- Only the requested Hero and Latest Updates adjustments -->
+  <style>
+    /* Hero banner: larger width on desktop */
+    .hero-image {
+      flex: 2 1 60%;
+    }
+
+    /* Double the existing mobile banner height */
+    @media (max-width: 600px) {
+      .hero-image {
+        width: 100%;
+        min-height: 210px;
+      }
+    }
+
+    /* Latest Updates: show only a small round button */
+    #latestUpdates {
+      text-align: center;
+    }
+
+    #latestUpdates .updates-title {
+      display: none;
+    }
+
+    #latestToggle {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border: 2px solid #e8bd55;
+      border-radius: 50%;
+      background: #092f78;
+      color: #fff;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    #latestMessage {
+      margin-top: 12px;
+      text-align: center;
+    }
+  </style>
 </head>
+
 <body>
 
   <header class="header" id="home">
+
     <a class="brand" href="index.html" aria-label="RAZA DIGITAL EMPIRE Home">
+
       <div class="brand-logo">
         <svg class="crown-icon" viewBox="0 0 100 76" aria-hidden="true">
           <defs>
@@ -23,82 +68,126 @@
               <stop offset="1" stop-color="#9d6817"/>
             </linearGradient>
           </defs>
+
           <path d="M8 20 L27 39 L39 8 L52 39 L76 13 L91 55 L12 55 Z"
-                fill="url(#crownGold)" stroke="#fff0ae" stroke-width="3"
-                stroke-linejoin="round"/>
+            fill="url(#crownGold)" stroke="#fff0ae" stroke-width="3"
+            stroke-linejoin="round"/>
+
           <path d="M13 62 Q50 69 88 62 L84 70 Q50 76 17 70 Z"
-                fill="url(#crownGold)" stroke="#f8df91" stroke-width="2"/>
+            fill="url(#crownGold)" stroke="#f8df91" stroke-width="2"/>
+
           <circle cx="8" cy="17" r="5" fill="#fff0ae"/>
           <circle cx="39" cy="7" r="5" fill="#fff0ae"/>
           <circle cx="76" cy="12" r="5" fill="#fff0ae"/>
-          <path d="M26 45 L50 54 L75 43" fill="none" stroke="#fff0ae" stroke-width="2"/>
+
+          <path d="M26 45 L50 54 L75 43"
+            fill="none" stroke="#fff0ae" stroke-width="2"/>
         </svg>
+
         <strong>RDE</strong>
       </div>
+
       <div class="brand-text">
         <h1>RAZA DIGITAL EMPIRE</h1>
         <p>Building a Smarter Digital World</p>
       </div>
+
     </a>
 
+    <!-- Corrected: Only ONE header-actions and ONE menu button -->
     <div class="header-actions">
-      <button id="menuButton" class="menu-button" type="button"
-      <div class="header-actions">
-  <button id="menuButton" class="menu-button" type="button"
-    aria-label="Open menu" aria-expanded="false">
-    ⋮
-  </button>
 
-  <div id="menuPanel" class="menu-panel" hidden>
-    <button id="languageButton" type="button">Language: English</button>
-    <a href="about.html">About Us</a>
-    <a href="privacy.html">Privacy Policy</a>
-    <button id="shareButton" type="button">Share Website</button>
-    <a href="about.html#contact">Contact Us</a>
-  </div>
+      <button id="menuButton" class="menu-button" type="button"
+        aria-label="Open menu" aria-expanded="false">
+        ⋮
+      </button>
+
+      <div id="menuPanel" class="menu-panel" hidden>
+
+        <button id="languageButton" type="button">
+          Language: English
+        </button>
+
+        <a href="about.html">About Us</a>
+        <a href="privacy.html">Privacy Policy</a>
+
+        <button id="shareButton" type="button">
+          Share Website
+        </button>
+
+        <a href="about.html#contact">Contact Us</a>
+
+      </div>
+
     </div>
+
   </header>
 
   <section class="search-section" aria-label="Website Search">
+
     <form id="searchForm" class="search-form" role="search">
-      <label class="visually-hidden" for="searchInput">Search website content</label>
+
+      <label class="visually-hidden" for="searchInput">
+        Search website content
+      </label>
+
       <span class="search-icon" aria-hidden="true">⌕</span>
-      <input id="searchInput" type="search" placeholder="Search anything..." autocomplete="off">
+
+      <input id="searchInput" type="search"
+        placeholder="Search anything..." autocomplete="off">
+
       <button id="searchButton" type="submit">Search</button>
+
     </form>
-    <div id="searchResults" class="search-results" hidden aria-live="polite"></div>
+
+    <div id="searchResults" class="search-results"
+      hidden aria-live="polite"></div>
+
     <p id="searchMessage" aria-live="polite"></p>
+
   </section>
 
   <nav class="navigation" aria-label="Main Navigation">
+
     <a href="index.html" data-nav="home">Home</a>
     <a href="#category-online-games" data-nav="games">Games</a>
     <a href="#category-online-apps" data-nav="apps">Apps</a>
     <a href="#category-wallpapers" data-nav="wallpapers">Wallpapers</a>
     <a href="islamic.html" data-nav="islamic">Islamic</a>
+
   </nav>
 
   <main id="mainContent">
 
     <section class="hero">
+
       <div class="hero-content">
+
         <p class="hero-label">WELCOME TO RDE</p>
+
         <h2>Explore a Smarter Digital World</h2>
+
         <p class="hero-description">
           Apps, Games, Wallpapers and Digital Resources.
         </p>
+
       </div>
+
       <div class="hero-image" role="img"
-        aria-label="Digital world, applications, games and wallpapers"></div>
+        aria-label="Digital world, applications, games and wallpapers">
+      </div>
+
     </section>
 
     <section class="categories-section" id="categories">
+
       <h2 class="section-title">Explore Categories</h2>
 
       <div class="category-grid">
 
         <button class="category-card" id="category-online-apps"
           type="button" data-category="Online Apps">
+
           <svg class="category-icon" viewBox="0 0 64 64" aria-hidden="true">
             <rect x="10" y="12" width="44" height="32" rx="5"
               fill="none" stroke="currentColor" stroke-width="4"/>
@@ -107,11 +196,13 @@
             <circle cx="32" cy="28" r="7" fill="none"
               stroke="currentColor" stroke-width="3"/>
           </svg>
+
           <span data-category-label="online-apps">Online Apps</span>
         </button>
 
         <button class="category-card" id="category-offline-apps"
           type="button" data-category="Offline Apps">
+
           <svg class="category-icon" viewBox="0 0 64 64" aria-hidden="true">
             <rect x="15" y="7" width="34" height="50" rx="6"
               fill="none" stroke="currentColor" stroke-width="4"/>
@@ -119,11 +210,13 @@
               fill="none" stroke="currentColor" stroke-width="4"
               stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
+
           <span data-category-label="offline-apps">Offline Apps</span>
         </button>
 
         <button class="category-card" id="category-online-games"
           type="button" data-category="Online Games">
+
           <svg class="category-icon" viewBox="0 0 64 64" aria-hidden="true">
             <path d="M17 22 H47 C53 22 57 28 55 35 L51 47
               C49 53 44 54 39 49 L33 43 H31 L25 49
@@ -135,11 +228,13 @@
             <circle cx="42" cy="32" r="2.5" fill="currentColor"/>
             <circle cx="47" cy="39" r="2.5" fill="currentColor"/>
           </svg>
+
           <span data-category-label="online-games">Online Games</span>
         </button>
 
         <button class="category-card" id="category-offline-games"
           type="button" data-category="Offline Games">
+
           <svg class="category-icon" viewBox="0 0 64 64" aria-hidden="true">
             <rect x="9" y="13" width="46" height="36" rx="8"
               fill="none" stroke="currentColor" stroke-width="4"/>
@@ -148,11 +243,13 @@
             <circle cx="40" cy="27" r="3" fill="currentColor"/>
             <circle cx="46" cy="35" r="3" fill="currentColor"/>
           </svg>
+
           <span data-category-label="offline-games">Offline Games</span>
         </button>
 
         <button class="category-card" id="category-wallpapers"
           type="button" data-category="Wallpapers">
+
           <svg class="category-icon" viewBox="0 0 64 64" aria-hidden="true">
             <rect x="9" y="8" width="46" height="48" rx="5"
               fill="none" stroke="currentColor" stroke-width="4"/>
@@ -161,22 +258,28 @@
               fill="none" stroke="currentColor" stroke-width="4"
               stroke-linejoin="round"/>
           </svg>
+
           <span data-category-label="wallpapers">Wallpapers</span>
         </button>
 
         <button class="category-card" id="category-desktop-applications"
           type="button" data-category="Desktop Applications">
+
           <svg class="category-icon" viewBox="0 0 64 64" aria-hidden="true">
             <rect x="7" y="9" width="50" height="36" rx="4"
               fill="none" stroke="currentColor" stroke-width="4"/>
             <path d="M24 55 H40 M32 45 V55" fill="none"
               stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
           </svg>
-          <span data-category-label="desktop-applications">Desktop Applications</span>
+
+          <span data-category-label="desktop-applications">
+            Desktop Applications
+          </span>
         </button>
 
         <button class="category-card" id="category-digital-tools"
           type="button" data-category="Digital Tools">
+
           <svg class="category-icon" viewBox="0 0 64 64" aria-hidden="true">
             <path d="M13 18 H51 M13 32 H51 M13 46 H51"
               stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
@@ -187,11 +290,13 @@
             <circle cx="29" cy="46" r="6" fill="#092f78"
               stroke="currentColor" stroke-width="4"/>
           </svg>
+
           <span data-category-label="digital-tools">Digital Tools</span>
         </button>
 
         <a class="category-card" id="category-islamic-section"
           href="islamic.html" data-category="Islamic Section">
+
           <svg class="category-icon" viewBox="0 0 64 64" aria-hidden="true">
             <path d="M40 8 C25 8 16 19 16 32 C16 45 26 55 39 55
               C29 48 25 39 27 28 C28 19 33 12 40 8 Z"
@@ -200,24 +305,41 @@
             <path d="M44 13 L46 18 L51 20 L46 22 L44 27
               L42 22 L37 20 L42 18 Z" fill="currentColor"/>
           </svg>
+
           <span data-category-label="islamic-section">Islamic Section</span>
+
         </a>
 
       </div>
     </section>
 
+    <!-- Latest Updates: small button opens message here -->
     <section class="content-panel" id="latestUpdates">
+
       <h2 class="updates-title">Latest Updates</h2>
-      <p class="information-message" data-message="latest">
+
+      <button id="latestToggle" type="button"
+        aria-label="Show Latest Updates"
+        aria-expanded="false"
+        aria-controls="latestMessage">
+        🔘
+      </button>
+
+      <p class="information-message" id="latestMessage"
+        data-message="latest" hidden>
         Games, Apps, Wallpapers, Software and Islamic Information will be added soon.
       </p>
+
     </section>
 
   </main>
 
   <footer class="footer">
+
     <div class="brand-footer">
+
       <div class="footer-logo">
+
         <svg viewBox="0 0 100 76" aria-hidden="true">
           <defs>
             <linearGradient id="footerCrownGold" x1="0" y1="0" x2="0" y2="1">
@@ -226,31 +348,67 @@
               <stop offset="1" stop-color="#9d6817"/>
             </linearGradient>
           </defs>
+
           <path d="M8 20 L27 39 L39 8 L52 39 L76 13 L91 55 L12 55 Z"
             fill="url(#footerCrownGold)" stroke="#fff0ae" stroke-width="3"
             stroke-linejoin="round"/>
+
           <path d="M13 62 Q50 69 88 62 L84 70 Q50 76 17 70 Z"
             fill="url(#footerCrownGold)" stroke="#f8df91" stroke-width="2"/>
+
           <circle cx="8" cy="17" r="5" fill="#fff0ae"/>
           <circle cx="39" cy="7" r="5" fill="#fff0ae"/>
           <circle cx="76" cy="12" r="5" fill="#fff0ae"/>
         </svg>
+
         <strong>RDE</strong>
       </div>
+
       <h2>RAZA DIGITAL EMPIRE</h2>
       <p>Building a Smarter Digital World</p>
+
     </div>
 
     <div class="footer-links">
+
       <a href="about.html" data-footer="about">About Us</a>
       <a href="privacy.html" data-footer="privacy">Privacy Policy</a>
-      <button id="footerShareButton" type="button">Share Website</button>
+
+      <button id="footerShareButton" type="button">
+        Share Website
+      </button>
+
       <a href="about.html#contact" data-footer="contact">Contact Us</a>
+
     </div>
 
-    <p class="copyright">© 2026 RAZA DIGITAL EMPIRE. All Rights Reserved.</p>
+    <p class="copyright">
+      © 2026 RAZA DIGITAL EMPIRE. All Rights Reserved.
+    </p>
+
   </footer>
+
+  <!-- Latest Updates toggle: no new screen or navigation -->
+  <script>
+    (function () {
+      const toggle = document.getElementById("latestToggle");
+      const message = document.getElementById("latestMessage");
+
+      if (!toggle || !message) return;
+
+      toggle.addEventListener("click", function () {
+        const isOpening = message.hidden;
+
+        message.hidden = !isOpening;
+        toggle.setAttribute("aria-expanded", String(isOpening));
+        toggle.setAttribute(
+          "aria-label",
+          isOpening ? "Hide Latest Updates" : "Show Latest Updates"
+        );
+      });
+    })();
+  </script>
 
 </body>
   </html>
-        
+      
