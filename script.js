@@ -537,4 +537,13 @@
   updateMenuLabels();
 
 })();
-  
+
+const latestToggle = document.getElementById("latestToggle");
+const latestMessage = document.getElementById("latestMessage");
+
+latestToggle?.addEventListener("click", () => {
+  const isOpen = !latestMessage.hidden;
+
+  latestMessage.hidden = isOpen;
+  latestToggle.setAttribute("aria-expanded", String(!isOpen));
+});
