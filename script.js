@@ -12,9 +12,7 @@
   if (!main) return;
 
   const STORAGE = {
-    language: "rde-language",
-    sound: "rde-sound",
-    vibration: "rde-vibration"
+    language: "rde-language"
   };
 
   const readSetting = (key, fallback) => {
@@ -35,9 +33,6 @@
   };
 
   let language = readSetting(STORAGE.language, "en");
-  let soundEnabled = readSetting(STORAGE.sound, "on") === "on";
-  let vibrationEnabled =
-    readSetting(STORAGE.vibration, "on") === "on";
 
   if (language !== "ur") language = "en";
 
@@ -68,14 +63,10 @@
       latestMessage:
         "Games, Apps, Wallpapers, Software and Islamic Information will be added soon.",
       language: "Language",
-      sound: "Sound",
-      vibration: "Vibration",
       about: "About Us",
       privacy: "Privacy Policy",
       share: "Share Website",
       contact: "Contact Us",
-      on: "ON",
-      off: "OFF",
       back: "Back",
       comingSoon: "Coming Soon",
       categoryMessage:
@@ -111,14 +102,10 @@
       latestMessage:
         "گیمز، ایپس، وال پیپرز، سافٹ ویئر اور اسلامی معلومات جلد شامل کی جائیں گی۔",
       language: "زبان",
-      sound: "آواز",
-      vibration: "وائبریشن",
       about: "ہمارے بارے میں",
       privacy: "پرائیویسی پالیسی",
       share: "ویب سائٹ شیئر کریں",
       contact: "رابطہ کریں",
-      on: "آن",
-      off: "آف",
       back: "واپس",
       comingSoon: "جلد دستیاب ہوگا",
       categoryMessage: "اس سیکشن کا مواد جلد شامل کیا جائے گا۔",
@@ -181,6 +168,13 @@
 
   const originalHome = main.innerHTML;
   let currentCategory = null;
+
+  // Establish Home as the starting page in browser history.
+  history.replaceState(
+    { rdePage: "home" },
+    "",
+    location.href
+  );
 
   function text(key) {
     return translations[language][key] || key;
@@ -273,48 +267,6 @@
       "#languageButton",
       `${t.language}: ${language === "en" ? "English" : "اردو"}`
     );
-
-    setText(
-      "#soundButton",
-      `${t.sound}: ${soundEnabled ? t.on : t.off}`
-    );
-
-    setText(
-      "#vibrationButton",
-      `${t.vibration}: ${vibrationEnabled ? t.on : t.off}`
-    );
-  }
-
-  function playFeedback() {
-    if (vibrationEnabled && navigator.vibrate) {
-      navigator.vibrate(25);
-    }
-
-    if (!soundEnabled) return;
-
-    try {
-      const AudioContext =
-        window.AudioContext || window.webkitAudioContext;
-
-      if (!AudioContext) return;
-
-      const context = new AudioContext();
-      const oscillator = context.createOscillator();
-      const gain = context.createGain();
-
-      oscillator.frequency.value = 600;
-      gain.gain.value = 0.035;
-
-      oscillator.connect(gain);
-      gain.connect(context.destination);
-
-      oscillator.start();
-      oscillator.stop(context.currentTime + 0.045);
-
-      oscillator.onended = () => context.close();
-    } catch {
-      // Sound is optional.
-    }
   }
 
   /* MENU */
@@ -333,7 +285,6 @@
       const opening = menuPanel.hidden;
       menuPanel.hidden = !opening;
       menuButton.setAttribute("aria-expanded", String(opening));
-      playFeedback();
     });
 
     document.addEventListener("click", event => {
@@ -353,28 +304,6 @@
     language = language === "en" ? "ur" : "en";
     applyLanguage();
     closeMenu();
-    playFeedback();
-  });
-
-  /* SOUND AND VIBRATION */
-
-  $("#soundButton")?.addEventListener("click", () => {
-    soundEnabled = !soundEnabled;
-    saveSetting(STORAGE.sound, soundEnabled ? "on" : "off");
-    updateMenuLabels();
-    closeMenu();
-    playFeedback();
-  });
-
-  $("#vibrationButton")?.addEventListener("click", () => {
-    vibrationEnabled = !vibrationEnabled;
-    saveSetting(
-      STORAGE.vibration,
-      vibrationEnabled ? "on" : "off"
-    );
-    updateMenuLabels();
-    closeMenu();
-    playFeedback();
   });
 
   /* SHARE */
@@ -444,7 +373,6 @@
   function openCategory(category) {
     if (!category) return;
 
-    playFeedback();
     closeMenu();
 
     history.pushState(
@@ -474,8 +402,6 @@
     const backButton = event.target.closest('[data-action="back"]');
 
     if (backButton) {
-      playFeedback();
-
       if (history.state?.rdePage === "category") {
         history.back();
       } else {
@@ -498,6 +424,7 @@
   window.addEventListener("popstate", event => {
     if (event.state?.rdePage === "category") {
       const category = findCategory(event.state.categoryId);
+
       if (category) {
         renderCategory(category);
         return;
@@ -574,7 +501,6 @@
   searchForm?.addEventListener("submit", event => {
     event.preventDefault();
     performSearch(searchInput.value);
-    playFeedback();
   });
 
   searchInput?.addEventListener("input", () => {
@@ -611,4 +537,4 @@
   updateMenuLabels();
 
 })();
-       
+  
