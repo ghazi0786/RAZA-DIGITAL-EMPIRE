@@ -11,22 +11,49 @@
   <script src="script.js" defer></script>
 
   <style>
-    /* HERO BANNER: 50% LARGER */
+    /* HERO BANNER */
+    .hero {
+      width: 100% !important;
+      max-width: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      display: block !important;
+      overflow: hidden !important;
+      border-radius: 0 !important;
+    }
+
+    .hero-content {
+      display: none !important;
+    }
+
     .hero-image {
-      flex: 2 1 60%;
-      min-height: 390px;
+      display: block !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      height: 390px;
+      min-height: 0 !important;
+      flex: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border-radius: 0 !important;
+      background-size: cover !important;
+      background-position: center center !important;
+      background-repeat: no-repeat !important;
     }
 
     @media (max-width: 800px) {
       .hero-image {
-        min-height: 330px;
+        height: 330px;
       }
     }
 
     @media (max-width: 600px) {
       .hero-image {
-        width: 100%;
-        min-height: 315px;
+        width: 100% !important;
+        height: 70vh !important;
+        height: 70svh !important;
+        min-height: 0 !important;
+        border-radius: 0 !important;
       }
     }
 
@@ -178,19 +205,8 @@
 
   <main id="mainContent">
 
+    <!-- HERO BANNER -->
     <section class="hero">
-
-      <div class="hero-content">
-
-        <p class="hero-label">WELCOME TO RDE</p>
-
-        <h2>Explore a Smarter Digital World</h2>
-
-        <p class="hero-description">
-          Apps, Games, Wallpapers and Digital Resources.
-        </p>
-
-      </div>
 
       <div class="hero-image" role="img"
         aria-label="Digital world, applications, games and wallpapers">
@@ -410,4 +426,4 @@
 
 </body>
   </html>
-    
+  
