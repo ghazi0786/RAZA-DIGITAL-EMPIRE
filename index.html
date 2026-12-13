@@ -25,38 +25,19 @@
     .hero-content {
       display: none !important;
     }
-
-    .hero-image {
-      display: block !important;
-      width: 100% !important;
-      max-width: 100% !important;
-      height: 390px;
-      min-height: 0 !important;
-      flex: none !important;
-      margin: 0 !important;
-      padding: 0 !important;
-      border-radius: 0 !important;
-      background-size: cover !important;
-      background-position: center center !important;
-      background-repeat: no-repeat !important;
-    }
-
-    @media (max-width: 800px) {
-      .hero-image {
-        height: 330px;
-      }
-    }
-
-    @media (max-width: 600px) {
-      .hero-image {
-        width: 100% !important;
-        height: 70vh !important;
-        height: 70svh !important;
-        min-height: 0 !important;
-        border-radius: 0 !important;
-      }
-    }
-
+    
+.hero-image {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 16 / 9;
+  object-fit: contain !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+}
+    
     /* LATEST UPDATES */
     #latestUpdates {
       text-align: left;
@@ -208,10 +189,10 @@
     <!-- HERO BANNER -->
     <section class="hero">
 
-      <div class="hero-image" role="img"
-        aria-label="Digital world, applications, games and wallpapers">
-      </div>
-
+      <img class="hero-image"
+  src="hero-banner.png"
+  alt="RAZA DIGITAL EMPIRE - Explore a Smarter Digital World">
+      
     </section>
 
     <section class="categories-section" id="categories">
