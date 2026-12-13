@@ -10,31 +10,50 @@
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
 
-  <!-- Only the requested Hero and Latest Updates adjustments -->
   <style>
-    /* Hero banner: larger width on desktop */
+    /* HERO BANNER: 50% LARGER */
     .hero-image {
       flex: 2 1 60%;
+      min-height: 390px;
     }
 
-    /* Double the existing mobile banner height */
-    @media (max-width: 600px) {
+    @media (max-width: 800px) {
       .hero-image {
-        width: 100%;
-        min-height: 210px;
+        min-height: 330px;
       }
     }
 
-    /* Latest Updates: show only a small round button */
+    @media (max-width: 600px) {
+      .hero-image {
+        width: 100%;
+        min-height: 315px;
+      }
+    }
+
+    /* LATEST UPDATES */
     #latestUpdates {
-      text-align: center;
+      text-align: left;
+    }
+
+    #latestUpdates .latest-heading {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 10px;
     }
 
     #latestUpdates .updates-title {
-      display: none;
+      display: block !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      color: #e8bd55 !important;
+      font-size: 23px;
+      font-weight: 800;
+      margin: 0;
     }
 
     #latestToggle {
+      flex: 0 0 auto;
       width: 34px;
       height: 34px;
       padding: 0;
@@ -48,7 +67,8 @@
 
     #latestMessage {
       margin-top: 12px;
-      text-align: center;
+      text-align: left;
+      color: #ffffff !important;
     }
   </style>
 </head>
@@ -94,7 +114,6 @@
 
     </a>
 
-    <!-- Corrected: Only ONE header-actions and ONE menu button -->
     <div class="header-actions">
 
       <button id="menuButton" class="menu-button" type="button"
@@ -208,7 +227,7 @@
               fill="none" stroke="currentColor" stroke-width="4"/>
             <path d="M32 17 V39 M23 30 L32 39 L41 30"
               fill="none" stroke="currentColor" stroke-width="4"
-              stroke-linecap="round" stroke-linejoin="round"/>
+              stroke-linecap="round"/>
           </svg>
 
           <span data-category-label="offline-apps">Offline Apps</span>
@@ -313,22 +332,25 @@
       </div>
     </section>
 
-    <!-- Latest Updates: small button opens message here -->
-    
-<section class="content-panel" id="latestUpdates">
-  <div class="latest-heading">
-    <button id="latestToggle" type="button"
-      aria-label="Show Latest Updates"
-      aria-expanded="false"
-      aria-controls="latestMessage">🔻</button>
+    <!-- LATEST UPDATES -->
+    <section class="content-panel" id="latestUpdates">
 
-    <h2 class="updates-title">Latest Updates</h2>
-  </div>
+      <div class="latest-heading">
 
-  <p class="information-message" id="latestMessage" hidden>
-    Games, Apps, Wallpapers, Software and Islamic Information will be added soon.
-  </p>
-</section>
+        <button id="latestToggle" type="button"
+          aria-label="Show Latest Updates"
+          aria-expanded="false"
+          aria-controls="latestMessage">🔻</button>
+
+        <h2 class="updates-title">Latest Updates</h2>
+
+      </div>
+
+      <p class="information-message" id="latestMessage" hidden>
+        Games, Apps, Wallpapers, Software and Islamic Information will be added soon.
+      </p>
+
+    </section>
 
   </main>
 
@@ -386,27 +408,6 @@
 
   </footer>
 
-  <!-- Latest Updates toggle: no new screen or navigation -->
-  <script>
-    (function () {
-      const toggle = document.getElementById("latestToggle");
-      const message = document.getElementById("latestMessage");
-
-      if (!toggle || !message) return;
-
-      toggle.addEventListener("click", function () {
-        const isOpening = message.hidden;
-
-        message.hidden = !isOpening;
-        toggle.setAttribute("aria-expanded", String(isOpening));
-        toggle.setAttribute(
-          "aria-label",
-          isOpening ? "Hide Latest Updates" : "Show Latest Updates"
-        );
-      });
-    })();
-  </script>
-
 </body>
   </html>
-      
+    
