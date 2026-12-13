@@ -366,7 +366,7 @@ function showActiveCard(){
    :"Content will be added here.";
 }
 
-function openCard(card){
+function openCard(card,addHistory=true){
  activeCard=card;
 
  document.getElementById("islamicHeader").style.display="none";
@@ -374,7 +374,9 @@ function openCard(card){
  document.getElementById("detail").style.display="block";
 
  showActiveCard();
- history.replaceState(null,"","#"+card.id);
+ if(addHistory){
+  history.pushState({islamicCard:card.id},"","#"+card.id);
+ }
 }
 
 function translate(){
@@ -455,12 +457,31 @@ document.getElementById("share").onclick=async()=>{
  }catch(error){}
 };
 
+function showCategories(){
+ activeCard=null;
+ document.getElementById("detail").style.display="none";
+ document.getElementById("categories").style.display="grid";
+ document.getElementById("islamicHeader").style.display="block";
+ translate();
+}
+
+window.addEventListener("popstate",()=>{
+ const id=decodeURIComponent(location.hash.slice(1));
+ const target=document.getElementById(id);
+
+ if(target&&target.classList.contains("islamic-card")){
+  openCard(target,false);
+ }else{
+  showCategories();
+ }
+});
+
 function openSearchTarget(){
  const id=decodeURIComponent(location.hash.slice(1));
  const target=document.getElementById(id);
 
  if(target&&target.classList.contains("islamic-card")){
-  openCard(target);
+  openCard(target,false);
  }
 }
 
