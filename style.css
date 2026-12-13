@@ -1206,3 +1206,17 @@ body,
   unicode-bidi: isolate;
   font-family: Arial, "Noto Naskh Arabic", sans-serif;
   }
+
+/* LATEST UPDATES VISIBILITY FIX */
+#latestUpdates .updates-title {
+  color: #e8bd55 !important;
+  font-size: 23px;
+  font-weight: 800;
+  display: block;
+  visibility: visible;
+  opacity: 1;
+}
+
+#latestUpdates .information-message {
+  color: #ffffff !important;
+}
