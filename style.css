@@ -215,49 +215,50 @@ button {
 .search-form {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 7px;
   width: min(850px, 100%);
-  min-height: 48px;
+  min-height: 42px;
   margin: 0 auto;
-  padding: 4px 5px 4px 13px;
-  border: 2px solid var(--gold-light);
+  padding: 3px 4px;
+  border: 2px solid #e8bd55;
   border-radius: 10px;
-  background: linear-gradient(135deg, #f6d77f, #e8bd55);
+  background: #e8bd55;
   box-shadow: 0 3px 10px rgba(0, 0, 0, .15);
 }
 
 .search-icon {
   flex: 0 0 auto;
   color: #08265f;
-  font-size: 26px;
+  font-size: 24px;
   line-height: 1;
 }
 
 .search-form input {
   flex: 1 1 auto;
   min-width: 0;
-  height: 38px;
-  padding: 0 5px;
-  border: 0;
+  height: 34px;
+  padding: 0 9px;
+  border: 1px solid #e8bd55;
+  border-radius: 6px;
   outline: 0;
-  color: #17233c;
-  background: transparent;
+  color: #000000;
+  background: #ffffff;
   font-size: 15px;
 }
 
 .search-form input::placeholder {
-  color: #39445a;
+  color: #333333;
 }
 
 .search-form button {
   flex: 0 0 auto;
-  min-height: 38px;
-  padding: 0 17px;
+  min-height: 34px;
+  padding: 0 12px;
   border: 0;
   border-radius: 7px;
   color: #ffffff;
   background: #08265f;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
 }
 
