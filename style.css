@@ -1,3 +1,4 @@
+فائل کا نام: "style.css"
 
 :root {
   --navy: #08265f;
@@ -898,5 +899,310 @@ body,
   direction: rtl;
   unicode-bidi: isolate;
   font-family: Arial, "Noto Naskh Arabic", sans-serif;
-    }
-  
+}
+
+/* =====================================================
+   RAZA DIGITAL EMPIRE — COMPLETE WEBSITE COLOUR THEME
+   Colour-only overrides. No spacing or layout changes.
+   ===================================================== */
+
+/* Global colour variables */
+:root {
+  --navy: #061e50;
+  --blue: #092f78;
+  --blue-light: #164b9c;
+  --gold: #e8bd55;
+  --gold-light: #fff0b5;
+  --white: #ffffff;
+  --text: #ffffff;
+  --muted: #e0e8f7;
+  --panel: #08265f;
+  --page: #092f78;
+  --border: #d9ad45;
+  --shadow: 0 8px 24px rgba(0, 0, 0, .22);
+}
+
+/* Main page background and general text */
+html,
+body {
+  background-color: #092f78;
+  color: #ffffff;
+}
+
+/* Main website sections */
+.header,
+.footer {
+  color: #ffffff;
+  border-color: #e8bd55;
+}
+
+.search-section,
+.categories-section,
+.content-panel {
+  background-color: #092f78;
+  color: #ffffff;
+}
+
+/* Header branding */
+.brand-logo,
+.brand-logo strong,
+.footer-logo,
+.footer-logo strong,
+.brand-text h1,
+.brand-footer h2 {
+  color: #e8bd55;
+}
+
+.brand-text p,
+.brand-footer p {
+  color: #ffffff;
+}
+
+/* Menu panel */
+.menu-panel {
+  background: #061e50;
+  color: #ffffff;
+  border-color: #e8bd55;
+}
+
+.menu-panel a,
+.menu-panel button {
+  background-color: #08265f;
+  color: #ffffff;
+}
+
+.menu-panel a:hover,
+.menu-panel button:hover {
+  background-color: #164b9c;
+  color: #fff0b5;
+}
+
+/* Search results */
+.search-results {
+  background: #08265f;
+  color: #ffffff;
+  border-color: #e8bd55;
+}
+
+.search-results *,
+#searchMessage {
+  color: #ffffff;
+}
+
+/* Search input remains gold with dark readable text */
+.search-form {
+  background: linear-gradient(135deg, #fff0b5, #e8bd55);
+  border-color: #fff0b5;
+}
+
+.search-form input {
+  color: #061e50;
+}
+
+.search-form input::placeholder {
+  color: #33415d;
+}
+
+.search-icon {
+  color: #061e50;
+}
+
+.search-form button {
+  background: #061e50;
+  color: #ffffff;
+}
+
+.search-form button:hover {
+  background: #164b9c;
+  color: #fff0b5;
+}
+
+/* Navigation */
+.navigation {
+  background: linear-gradient(90deg, #f0c45e, #e8bd55, #f0c45e);
+  border-color: #a87920;
+}
+
+.navigation a {
+  color: #061e50;
+}
+
+.navigation a:hover,
+.navigation a:focus-visible {
+  color: #061e50;
+}
+
+/* Hero */
+.hero {
+  color: #ffffff;
+  border-color: #e8bd55;
+}
+
+.hero-label {
+  color: #fff0b5;
+  border-color: #e8bd55;
+}
+
+.hero-content h2 {
+  color: #ffffff;
+}
+
+.hero-description {
+  color: #e0e8f7;
+}
+
+.hero-image {
+  border-color: rgba(232, 189, 85, .55);
+}
+
+/* Category cards */
+.category-card {
+  color: #ffffff;
+  background: linear-gradient(145deg, #164b9c, #061e50);
+  border-color: #e8bd55;
+  border-bottom-color: #e8bd55;
+}
+
+.category-card span {
+  color: #ffffff;
+}
+
+.category-icon {
+  color: #e8bd55;
+}
+
+.category-card:hover {
+  background: linear-gradient(145deg, #1b56a8, #08265f);
+}
+
+.category-card:focus-visible {
+  outline-color: #fff0b5;
+}
+
+/* Section titles and content panels */
+.section-title,
+.updates-title {
+  color: #fff0b5;
+}
+
+.content-panel {
+  background: #08265f;
+  color: #ffffff;
+  border-color: #e8bd55;
+  border-left-color: #e8bd55;
+}
+
+.information-message {
+  color: #ffffff;
+}
+
+/* Footer */
+.footer {
+  background: linear-gradient(110deg, #061c49, #0a347c);
+  color: #ffffff;
+  border-top-color: #e8bd55;
+}
+
+.footer-links a,
+.footer-links button {
+  color: #fff0b5;
+}
+
+.footer-links a:hover,
+.footer-links button:hover {
+  color: #ffffff;
+}
+
+.copyright {
+  color: #e0e8f7;
+  border-top-color: rgba(232, 189, 85, .35);
+}
+
+/* Common cards and folders across website sections */
+[class*="category-card"],
+[class*="islamic-card"],
+[class*="subcategory-card"],
+[class*="folder-card"],
+[class*="tool-card"],
+[class*="app-card"],
+[class*="game-card"],
+[class*="wallpaper-card"] {
+  background-color: #08265f;
+  color: #ffffff;
+  border-color: #e8bd55;
+}
+
+/* Common icon colour across website sections */
+[class*="icon"],
+[class*="-icon"] {
+  color: #e8bd55;
+}
+
+/* Text inside common category and folder cards */
+[class*="category-card"] *,
+[class*="islamic-card"] *,
+[class*="subcategory-card"] *,
+[class*="folder-card"] *,
+[class*="tool-card"] *,
+[class*="app-card"] *,
+[class*="game-card"] *,
+[class*="wallpaper-card"] * {
+  border-color: #e8bd55;
+}
+
+/* Common inner panels */
+[class*="content-panel"],
+[class*="information-panel"],
+[class*="empty-panel"],
+[class*="message-panel"] {
+  background-color: #08265f;
+  color: #ffffff;
+  border-color: #e8bd55;
+}
+
+/* Headings in inner sections */
+[class*="section-title"],
+[class*="page-title"],
+[class*="panel-title"] {
+  color: #fff0b5;
+}
+
+/* Links and buttons in inner sections */
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline-color: #e8bd55;
+}
+
+/* Preserve the fixed LTR layout and Urdu text behavior */
+html,
+body,
+.header,
+.brand,
+.search-section,
+.search-form,
+.navigation,
+.hero,
+.hero-content,
+.categories-section,
+.category-grid,
+.category-card,
+.content-panel,
+.footer,
+.footer-links {
+  direction: ltr;
+}
+
+[dir="rtl"] {
+  unicode-bidi: isolate;
+}
+
+[lang="ur"] {
+  direction: rtl;
+  unicode-bidi: isolate;
+  font-family: Arial, "Noto Naskh Arabic", sans-serif;
+  }
