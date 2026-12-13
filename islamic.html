@@ -9,112 +9,211 @@
 <link rel="stylesheet" href="style.css">
 
 <style>
-.islamic-head{
- text-align:center;
- padding:35px 15px;
- background:linear-gradient(135deg,#092f78,#061e50);
- border-bottom:2px solid #d9ad45;
+/* Islamic page colours matching homepage */
+html,body{
+ margin:0!important;
+ min-height:100%;
+ background:#092f78!important;
+ color:#ffffff!important;
 }
-.islamic-head h1{color:#f5d987;font-family:Georgia,serif}
-.islamic-head p{color:white}
 
-.islamic-grid{
- display:grid;
- grid-template-columns:repeat(3,minmax(0,1fr));
- gap:15px;
- padding:25px 5%;
+body main,
+body main section{
+ background:#092f78!important;
 }
-.islamic-card{
- min-height:125px;
- padding:15px 8px;
- background:linear-gradient(145deg,#10458e,#061e50);
- border:1px solid #d9ad45;
- border-radius:14px;
- color:white;
- font-weight:bold;
- cursor:pointer;
-}
-.islamic-card .symbol{
- display:block;
- color:#f5d987;
- font-size:32px;
- margin-bottom:8px;
-}
-.islamic-card:hover{
- color:#f5d987;
- transform:translateY(-3px);
-}
-#coming{
- display:none;
- text-align:center;
- padding:60px 15px;
-}
-#coming h2{color:#f5d987;margin-bottom:20px}
-#coming button,.back-home{
- padding:12px 22px;
- border:1px solid #d9ad45;
- border-radius:25px;
- background:#d9ad45;
- color:#092f78;
- font-weight:bold;
-}
+
+/* Top menu */
 .page-top{
  position:relative;
  display:flex;
  justify-content:space-between;
  align-items:center;
  padding:12px 5%;
- background:#061e50;
+ background:#061e50!important;
  direction:ltr;
 }
+
 .page-top a{
- color:#f5d987;
+ color:#e8bd55!important;
  font-weight:bold;
+ text-decoration:none;
 }
+
 #dots{
- background:#092f78;
- color:#f5d987;
- border:1px solid #d9ad45;
+ background:#092f78!important;
+ color:#fff0b5!important;
+ border:1px solid #e8bd55;
  border-radius:8px;
  padding:8px 14px;
  font-size:24px;
 }
+
+/* Menu panel */
 #options{
  position:absolute;
  right:5%;
  top:100%;
- z-index:10;
+ z-index:20;
  min-width:190px;
- background:#09285f;
- border:1px solid #d9ad45;
+ background:#061e50!important;
+ border:1px solid #e8bd55;
  border-radius:10px;
  padding:10px;
- direction:ltr;
 }
-#options[hidden]{display:none}
-#options button,#options a{
+
+#options[hidden]{
+ display:none;
+}
+
+#options button,
+#options a{
  display:block;
  width:100%;
  padding:10px;
- color:white;
- background:none;
+ color:#ffffff!important;
+ background:#061e50!important;
  border:0;
  text-align:left;
  text-decoration:none;
  cursor:pointer;
 }
+
+/* Islamic heading */
+.islamic-head{
+ text-align:center;
+ padding:30px 15px;
+ background:linear-gradient(110deg,#061e50,#092f78)!important;
+ border-bottom:2px solid #e8bd55;
+}
+
+.islamic-head h1{
+ color:#e8bd55!important;
+ font-family:Georgia,serif;
+}
+
+.islamic-head p{
+ color:#ffffff!important;
+}
+
+/* Category surrounding area */
+.islamic-grid{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:15px;
+ padding:25px 5%;
+ background:#092f78!important;
+}
+
+/* Category cards matching homepage */
+.islamic-card{
+ min-height:125px;
+ padding:15px 8px;
+ background:linear-gradient(145deg,#164b9c,#061e50)!important;
+ border:1px solid #e8bd55;
+ border-radius:13px;
+ color:#ffffff!important;
+ font-weight:bold;
+ cursor:pointer;
+ box-shadow:0 5px 14px rgba(0,0,0,.18);
+}
+
+.islamic-card:hover{
+ background:linear-gradient(145deg,#1b56a8,#08265f)!important;
+}
+
+/* Icons: original appearance, no circles or filters */
+.islamic-card .symbol{
+ display:block;
+ color:#e8bd55;
+ font-size:32px;
+ margin-bottom:8px;
+}
+
+.islamic-card span:last-child{
+ display:block;
+ color:#ffffff!important;
+}
+
+/* Open category page */
+#detail{
+ display:none;
+ min-height:65vh;
+ padding:25px 5%;
+ background:#092f78!important;
+ text-align:center;
+}
+
+#backHome{
+ display:block;
+ margin:0 0 20px;
+ padding:10px 18px;
+ background:#061e50!important;
+ color:#e8bd55!important;
+ border:1px solid #e8bd55;
+ border-radius:8px;
+ font-size:16px;
+}
+
+#detailTitle{
+ color:#e8bd55!important;
+ font-size:25px;
+ margin:15px 0 25px;
+}
+
+/* Content area */
+#contentArea{
+ min-height:300px;
+ padding:25px 15px;
+ background:#08265f!important;
+ border:1px solid #e8bd55;
+ border-radius:12px;
+ color:#ffffff!important;
+ text-align:center;
+}
+
+#contentMessage{
+ color:#ffffff!important;
+}
+
+/* Urdu text */
 .urdu-text{
  direction:rtl;
  unicode-bidi:plaintext;
 }
+
+/* Footer */
+.footer{
+ background:linear-gradient(110deg,#061c49,#0a347c)!important;
+ color:#ffffff!important;
+ text-align:center;
+ padding:25px 10px;
+ border-top:3px solid #e8bd55;
+}
+
+.footer h2,
+.footer strong{
+ color:#e8bd55!important;
+}
+
+.footer p{
+ color:#ffffff!important;
+}
+
+/* Mobile */
 @media(max-width:600px){
  .islamic-grid{
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:10px;
+  padding:18px 12px;
  }
+
  .islamic-card{
-  font-size:13px;
   min-height:115px;
+  font-size:13px;
+ }
+
+ .islamic-card .symbol{
+  font-size:30px;
  }
 }
 </style>
@@ -129,7 +228,6 @@
 
  <div id="options" hidden>
   <button id="language">Language: English</button>
-  <button id="vibration">Vibration: ON</button>
   <a href="about.html" data-en="About Us" data-ur="ہمارے بارے میں">About Us</a>
   <a href="privacy.html" data-en="Privacy Policy" data-ur="رازداری کی پالیسی">Privacy Policy</a>
   <button id="share">Share Website</button>
@@ -137,7 +235,7 @@
  </div>
 </div>
 
-<header class="islamic-head">
+<header class="islamic-head" id="islamicHeader">
  <h1 id="heading">Islamic Section</h1>
  <p id="subtitle">Beneficial Islamic Resources</p>
 </header>
@@ -223,20 +321,23 @@
 
 </section>
 
-<section id="coming">
-  <button id="backHome" type="button"
-    style="display:block; margin:0 0 10px 0; padding:6px 12px; background:white; color:black; border:1px solid #888; border-radius:4px; font-size:18px;">
-    ← Back
-  </button>
+<section id="detail">
 
-  <h2 id="comingText">Coming Soon</h2>
+ <button id="backHome" type="button">← Back</button>
+
+ <h2 id="detailTitle">Holy Quran</h2>
+
+ <div id="contentArea">
+  <p id="contentMessage">Quran content will be added here.</p>
+ </div>
+
 </section>
 
 </main>
 
 <footer class="footer">
  <div class="brand-footer">
-  <strong>♛ RDE</strong>
+  <strong>RDE</strong>
   <h2>RAZA DIGITAL EMPIRE</h2>
   <p id="footerTagline">Building a Smarter Digital World</p>
  </div>
@@ -245,105 +346,85 @@
 
 <script>
 let lang=localStorage.getItem("rde-language")||"en";
-let vibration=localStorage.getItem("rde-vibration")!=="off";
 
 const cards=[...document.querySelectorAll(".islamic-card")];
 const menu=document.getElementById("options");
 let activeCard=null;
 
-function setText(id,en,ur){
- const element=document.getElementById(id);
- element.textContent=lang==="ur"?ur:en;
- element.classList.toggle("urdu-text",lang==="ur");
-}
-
 function showActiveCard(){
  if(!activeCard)return;
 
  const label=activeCard.querySelector("[data-en][data-ur]");
- if(label){
-  const title=document.getElementById("comingText");
-  title.textContent=lang==="ur"
-   ?label.dataset.ur
-   :label.dataset.en;
-  title.classList.toggle("urdu-text",lang==="ur");
- }
+ const title=document.getElementById("detailTitle");
+
+ title.textContent=lang==="ur"?label.dataset.ur:label.dataset.en;
+ title.classList.toggle("urdu-text",lang==="ur");
+
+ document.getElementById("contentMessage").textContent=
+  lang==="ur"
+   ?"اس حصے کا مواد جلد شامل کیا جائے گا۔"
+   :"Content will be added here.";
 }
 
 function openCard(card){
  activeCard=card;
 
+ document.getElementById("islamicHeader").style.display="none";
  document.getElementById("categories").style.display="none";
- document.getElementById("coming").style.display="block";
+ document.getElementById("detail").style.display="block";
 
  showActiveCard();
-
- // سرچ کے لنک کو اسی کیٹیگری تک پہنچائیں
  history.replaceState(null,"","#"+card.id);
 }
 
 function translate(){
-
  document.documentElement.lang=lang;
  document.documentElement.dir="ltr";
- document.body.dir="ltr";
 
- setText("heading","Islamic Section","اسلامی سیکشن");
- setText("subtitle","Beneficial Islamic Resources","مفید اسلامی وسائل");
+ document.getElementById("heading").textContent=
+  lang==="ur"?"اسلامی سیکشن":"Islamic Section";
 
- setText("language","Language: English","زبان: اردو");
+ document.getElementById("subtitle").textContent=
+  lang==="ur"?"مفید اسلامی وسائل":"Beneficial Islamic Resources";
 
- setText(
-  "vibration",
-  "Vibration: "+(vibration?"ON":"OFF"),
-  "وائبریشن: "+(vibration?"آن":"آف")
- );
+ document.getElementById("language").textContent=
+  lang==="ur"?"زبان: اردو":"Language: English";
 
- setText("share","Share Website","ویب سائٹ شیئر کریں");
- setText("comingText","Coming Soon","جلد آرہا ہے");
- setText("backHome","← Back","← واپس");
- setText(
-  "footerTagline",
-  "Building a Smarter Digital World",
-  "ایک بہتر ڈیجیٹل دنیا کی تعمیر"
- );
+ document.getElementById("share").textContent=
+  lang==="ur"?"ویب سائٹ شیئر کریں":"Share Website";
 
- document.querySelectorAll("[data-en][data-ur]").forEach(element=>{
-  element.textContent=lang==="ur"
-   ?element.dataset.ur
-   :element.dataset.en;
+ document.getElementById("backHome").textContent=
+  lang==="ur"?"← واپس":"← Back";
 
-  element.classList.toggle("urdu-text",lang==="ur");
+ document.getElementById("footerTagline").textContent=
+  lang==="ur"
+   ?"ایک بہتر ڈیجیٹل دنیا کی تعمیر"
+   :"Building a Smarter Digital World";
+
+ document.querySelectorAll("[data-en][data-ur]").forEach(el=>{
+  el.textContent=lang==="ur"?el.dataset.ur:el.dataset.en;
+  el.classList.toggle("urdu-text",lang==="ur");
  });
 
- // اگر کوئی کیٹیگری کھلی ہے تو اس کا نام برقرار رہے
  showActiveCard();
 }
 
-// تمام کیٹیگریز کے بٹن
 cards.forEach(card=>{
- card.addEventListener("click",()=>{
-  openCard(card);
- });
+ card.addEventListener("click",()=>openCard(card));
 });
 
-// واپس کیٹیگریز پر جانا
-document.getElementById("backHome").addEventListener("click",()=>{
+document.getElementById("backHome").onclick=()=>{
  activeCard=null;
 
- history.replaceState(
-  null,
-  "",
-  location.pathname+location.search
- );
+ history.replaceState(null,"",location.pathname+location.search);
 
- document.getElementById("coming").style.display="none";
+ document.getElementById("detail").style.display="none";
  document.getElementById("categories").style.display="grid";
+ document.getElementById("islamicHeader").style.display="block";
 
  translate();
-});
+};
 
-// مینو کھولنا اور بند کرنا
 document.getElementById("dots").onclick=()=>{
  menu.hidden=!menu.hidden;
 };
@@ -354,26 +435,12 @@ document.addEventListener("click",event=>{
  }
 });
 
-// زبان تبدیل کرنا
 document.getElementById("language").onclick=()=>{
  lang=lang==="en"?"ur":"en";
  localStorage.setItem("rde-language",lang);
  translate();
 };
 
-// وائبریشن
-document.getElementById("vibration").onclick=()=>{
- vibration=!vibration;
- localStorage.setItem("rde-vibration",vibration?"on":"off");
-
- translate();
-
- if(vibration&&navigator.vibrate){
-  navigator.vibrate(80);
- }
-};
-
-// ویب سائٹ شیئر کرنا
 document.getElementById("share").onclick=async()=>{
  try{
   if(navigator.share){
@@ -388,24 +455,17 @@ document.getElementById("share").onclick=async()=>{
  }catch(error){}
 };
 
-// سرچ سے آنے والا متعلقہ کارڈ خود کھولنا
 function openSearchTarget(){
-
- const targetId=decodeURIComponent(location.hash.slice(1));
-
- if(!targetId)return;
-
- const target=document.getElementById(targetId);
+ const id=decodeURIComponent(location.hash.slice(1));
+ const target=document.getElementById(id);
 
  if(target&&target.classList.contains("islamic-card")){
   openCard(target);
  }
 }
 
-// صفحہ کھلتے ہی سرچ کا مطلوبہ کارڈ چیک کریں
 translate();
 openSearchTarget();
-
 </script>
 
 </body>
