@@ -416,15 +416,7 @@ cards.forEach(card=>{
 });
 
 document.getElementById("backHome").onclick=()=>{
- activeCard=null;
-
- history.replaceState(null,"",location.pathname+location.search);
-
- document.getElementById("detail").style.display="none";
- document.getElementById("categories").style.display="grid";
- document.getElementById("islamicHeader").style.display="block";
-
- translate();
+ history.back();
 };
 
 document.getElementById("dots").onclick=()=>{
@@ -469,7 +461,7 @@ window.addEventListener("popstate",()=>{
  const id=decodeURIComponent(location.hash.slice(1));
  const target=document.getElementById(id);
 
- if(target&&target.classList.contains("islamic-card")){
+ if(target && target.classList.contains("islamic-card")){
   openCard(target,false);
  }else{
   showCategories();
