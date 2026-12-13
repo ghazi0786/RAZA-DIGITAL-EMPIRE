@@ -1,26 +1,25 @@
-
 (() => {
   "use strict";
 
-  const $ = (selector, parent = document) => parent.querySelector(selector);
-  const $$ = (selector, parent = document) => [...parent.querySelectorAll(selector)];
+  const $ = (s, p = document) => p.querySelector(s);
+  const $$ = (s, p = document) => [...p.querySelectorAll(s)];
+
   const main = $("#mainContent");
   if (!main) return;
 
-  const STORAGE = { language: "rde-language" };
+  const STORAGE_KEY = "rde-language";
 
-  const readSetting = (key, fallback) => {
-    try { return localStorage.getItem(key) ?? fallback; }
-    catch { return fallback; }
+  const readLanguage = () => {
+    try {
+      return localStorage.getItem(STORAGE_KEY) === "ur" ? "ur" : "en";
+    } catch {
+      return "en";
+    }
   };
 
-  const saveSetting = (key, value) => {
-    try { localStorage.setItem(key, value); }
-    catch {}
-  };
-
-  let language = readSetting(STORAGE.language, "en");
-  if (language !== "ur") language = "en";
+  let language = readLanguage();
+  const originalHome = main.innerHTML;
+  let currentCategory = null;
 
   const translations = {
     en: {
@@ -96,87 +95,51 @@
     }
   };
 
-  const categoryData = [
-    {
-      id: "online-apps",
-      key: "onlineApps",
-      name: "Online Apps",
-      keywords: ["online apps", "apps", "آن لائن ایپس"]
-    },
-    {
-      id: "offline-apps",
-      key: "offlineApps",
-      name: "Offline Apps",
-      keywords: ["offline apps", "آف لائن ایپس"]
-    },
-    {
-      id: "online-games",
-      key: "onlineGames",
-      name: "Online Games",
-      keywords: ["online games", "games", "آن لائن گیمز"]
-    },
-    {
-      id: "offline-games",
-      key: "offlineGames",
-      name: "Offline Games",
-      keywords: ["offline games", "آف لائن گیمز"]
-    },
-    {
-      id: "wallpapers",
-      key: "wallpapers",
-      name: "Wallpapers",
-      keywords: ["wallpapers", "وال پیپرز"]
-    },
-    {
-      id: "desktop-applications",
-      key: "desktop",
-      name: "Desktop Applications",
-      keywords: ["desktop applications", "software", "سافٹ ویئر"]
-    },
-    {
-      id: "digital-tools",
-      key: "tools",
-      name: "Digital Tools",
-      keywords: ["digital tools", "tools", "ڈیجیٹل ٹولز"]
-    },
-    {
-      id: "islamic-section",
-      key: "islamicSection",
-      name: "Islamic Section",
-      keywords: ["islamic", "islamic section", "اسلامی"]
-    }
+  const text = key => translations[language][key] || key;
+
+  const categories = [
+    { id: "online-apps", key: "onlineApps", name: "Online Apps", words: ["online apps", "apps", "آن لائن ایپس"] },
+    { id: "offline-apps", key: "offlineApps", name: "Offline Apps", words: ["offline apps", "آف لائن ایپس"] },
+    { id: "online-games", key: "onlineGames", name: "Online Games", words: ["online games", "games", "آن لائن گیمز"] },
+    { id: "offline-games", key: "offlineGames", name: "Offline Games", words: ["offline games", "گیمز", "آف لائن گیمز"] },
+    { id: "wallpapers", key: "wallpapers", name: "Wallpapers", words: ["wallpapers", "وال پیپرز"] },
+    { id: "desktop-applications", key: "desktop", name: "Desktop Applications", words: ["desktop applications", "software", "pc applications", "pc games", "سافٹ ویئر"] },
+    { id: "digital-tools", key: "tools", name: "Digital Tools", words: ["digital tools", "tools", "ڈیجیٹل ٹولز"] },
+    { id: "islamic-section", key: "islamicSection", name: "Islamic Section", words: ["islamic", "islamic section", "اسلامی"] }
   ];
 
-  const islamicData = [
-    ["Holy Quran", "قرآن پاک", ["quran", "quran pak", "holy quran", "قرآن", "قرآن پاک"]],
-    ["99 Names of Allah", "اللہ کے 99 نام", ["99 names", "names of allah", "asma ul husna", "اللہ کے نام"]],
-    ["Kalimas", "کلمے", ["kalima", "kalimas", "کلمہ", "کلمے"]],
-    ["Hadith", "احادیث", ["hadith", "hadees", "ahadith", "احادیث", "حدیث"]],
-    ["Seerah of Prophet ﷺ", "سیرت النبی ﷺ", ["seerah", "sirah", "prophet", "سیرت", "سیرت النبی"]],
-    ["Durood Sharif", "درود شریف", ["durood", "darood", "durood sharif", "درود", "درود شریف"]],
-    ["Supplications", "دعائیں", ["dua", "duas", "supplications", "دعائیں", "دعا"]],
-    ["Prayer Method", "نماز کا طریقہ", ["prayer", "namaz", "salah", "نماز", "نماز کا طریقہ"]],
-    ["Virtues of Friday", "جمعہ کی فضیلت", ["friday", "jummah", "juma", "جمعہ", "جمعہ کی فضیلت"]],
-    ["Fasting", "روزہ", ["fasting", "roza", "sawm", "روزہ", "روزے"]],
-    ["Zakat", "زکوٰۃ", ["zakat", "zakaat", "زکوٰۃ", "زکات"]],
-    ["Hajj & Umrah", "حج و عمرہ", ["hajj", "umrah", "حج", "عمرہ"]],
-    ["Wazaif", "وظائف", ["wazaif", "wazifa", "وظائف", "وظیفہ"]],
-    ["Islamic Events", "اسلامی واقعات", ["islamic events", "events", "واقعات", "اسلامی واقعات"]],
-    ["Donation", "عطیہ", ["donation", "charity", "sadqah", "عطیہ", "صدقہ", "خیرات"]]
-  ].map(([name, urdu, keywords]) => ({
+  const islamicItems = [
+    ["Holy Quran", "قرآن پاک", "holy-quran", ["quran", "quran pak", "holy quran", "قرآن", "قرآن پاک"]],
+    ["99 Names of Allah", "اللہ کے 99 نام", "99-names-of-allah", ["99 names", "names of allah", "asma ul husna", "اللہ کے نام"]],
+    ["Kalimas", "کلمے", "kalimas", ["kalima", "kalimas", "کلمہ", "کلمے"]],
+    ["Hadith", "احادیث", "hadith", ["hadith", "hadees", "ahadith", "احادیث", "حدیث"]],
+    ["Seerah of Prophet ﷺ", "سیرت النبی ﷺ", "seerah-of-prophet", ["seerah", "sirah", "prophet", "سیرت", "سیرت النبی"]],
+    ["Durood Sharif", "درود شریف", "durood-sharif", ["durood", "darood", "durood sharif", "درود", "درود شریف"]],
+    ["Supplications", "دعائیں", "supplications", ["dua", "duas", "supplications", "دعائیں", "دعا"]],
+    ["Prayer Method", "نماز کا طریقہ", "prayer-method", ["prayer", "namaz", "salah", "نماز", "نماز کا طریقہ"]],
+    ["Virtues of Friday", "جمعہ کی فضیلت", "virtues-of-friday", ["friday", "jummah", "juma", "جمعہ", "جمعہ کی فضیلت"]],
+    ["Fasting", "روزہ", "fasting", ["fasting", "roza", "sawm", "روزہ", "روزے"]],
+    ["Zakat", "زکوٰۃ", "zakat", ["zakat", "zakaat", "زکوٰۃ", "زکات"]],
+    ["Hajj & Umrah", "حج و عمرہ", "hajj-umrah", ["hajj", "umrah", "حج", "عمرہ"]],
+    ["Wazaif", "وظائف", "wazaif", ["wazaif", "wazifa", "وظائف", "وظیفہ"]],
+    ["Islamic Events", "اسلامی واقعات", "islamic-events", ["islamic events", "events", "واقعات", "اسلامی واقعات"]],
+    ["Donation", "عطیہ", "donation", ["donation", "charity", "sadqah", "عطیہ", "صدقہ", "خیرات"]]
+  ].map(([name, urdu, id, words]) => ({
     name,
     urdu,
-    keywords,
+    id,
+    words,
     type: "islamic",
-    url: `islamic.html?search=${encodeURIComponent(name)}`
+    url: `islamic.html#${id}`
   }));
 
-  const originalHome = main.innerHTML;
-  let currentCategory = null;
-
-  history.replaceState({ rdePage: "home" }, "", location.href);
-
-  const text = key => translations[language][key] || key;
+  function normalize(value) {
+    return String(value || "")
+      .toLocaleLowerCase()
+      .trim()
+      .replace(/[ً-ٰٟـ]/g, "")
+      .replace(/\s+/g, " ");
+  }
 
   function setText(selector, value) {
     const element = $(selector);
@@ -188,6 +151,30 @@
     element.textContent = value;
     element.lang = language;
     element.dir = language === "ur" ? "rtl" : "ltr";
+  }
+
+  function saveLanguage() {
+    try {
+      localStorage.setItem(STORAGE_KEY, language);
+    } catch {}
+  }
+
+  function updateMenu() {
+    setText(
+      "#languageButton",
+      `${text("language")}: ${language === "en" ? "English" : "اردو"}`
+    );
+
+    const menuLinks = {
+      "about.html": "about",
+      "privacy.html": "privacy",
+      "about.html#contact": "contact"
+    };
+
+    $$("#menuPanel a").forEach(link => {
+      const key = menuLinks[link.getAttribute("href")];
+      if (key) setLanguageText(link, text(key));
+    });
   }
 
   function applyLanguage() {
@@ -205,9 +192,9 @@
 
     setText("#searchButton", t.searchButton);
 
-    $$("[data-nav]").forEach(el => {
-      const key = el.dataset.nav;
-      if (t[key]) setLanguageText(el, t[key]);
+    $$("[data-nav]").forEach(element => {
+      const key = element.dataset.nav;
+      if (t[key]) setLanguageText(element, t[key]);
     });
 
     setText(".hero-label", t.welcome);
@@ -217,43 +204,30 @@
     setText(".updates-title", t.latest);
     setText(".information-message", t.latestMessage);
 
-    const categoryKeys = {
-      "online-apps": "onlineApps",
-      "offline-apps": "offlineApps",
-      "online-games": "onlineGames",
-      "offline-games": "offlineGames",
-      wallpapers: "wallpapers",
-      "desktop-applications": "desktop",
-      "digital-tools": "tools",
-      "islamic-section": "islamicSection"
-    };
-
-    $$("[data-category-label]").forEach(el => {
-      const key = categoryKeys[el.dataset.categoryLabel];
-      if (key) setLanguageText(el, t[key]);
+    $$("[data-category-label]").forEach(element => {
+      const item = categories.find(
+        category => category.id === element.dataset.categoryLabel
+      );
+      if (item) setLanguageText(element, text(item.key));
     });
 
-    $$("[data-footer]").forEach(el => {
-      const key = el.dataset.footer;
-      if (t[key]) setLanguageText(el, t[key]);
+    $$("[data-footer]").forEach(element => {
+      const key = element.dataset.footer;
+      if (t[key]) setLanguageText(element, t[key]);
     });
 
     setText("#shareButton", t.share);
     setText("#footerShareButton", t.share);
     setText("#copyrightText", t.copyright);
+    setText(".copyright", t.copyright);
 
-    updateMenuLabels();
+    updateMenu();
 
-    if (currentCategory) renderCategory(currentCategory, false);
+    if (currentCategory) {
+      renderCategory(currentCategory, false);
+    }
 
-    saveSetting(STORAGE.language, language);
-  }
-
-  function updateMenuLabels() {
-    setText(
-      "#languageButton",
-      `${text("language")}: ${language === "en" ? "English" : "اردو"}`
-    );
+    saveLanguage();
   }
 
   /* MENU */
@@ -263,7 +237,6 @@
 
   function closeMenu() {
     if (!menuPanel || !menuButton) return;
-
     menuPanel.hidden = true;
     menuButton.setAttribute("aria-expanded", "false");
   }
@@ -271,7 +244,6 @@
   if (menuButton && menuPanel) {
     menuButton.addEventListener("click", () => {
       const opening = menuPanel.hidden;
-
       menuPanel.hidden = !opening;
       menuButton.setAttribute("aria-expanded", String(opening));
     });
@@ -296,23 +268,25 @@
   /* SHARE */
 
   async function shareWebsite() {
-    const shareData = {
-      title: "RAZA DIGITAL EMPIRE",
-      text: "Explore a Smarter Digital World",
-      url: window.location.origin + window.location.pathname
-    };
+    const url = window.location.origin + window.location.pathname;
 
     try {
       if (navigator.share) {
-        await navigator.share(shareData);
+        await navigator.share({
+          title: "RAZA DIGITAL EMPIRE",
+          text: "Explore a Smarter Digital World",
+          url
+        });
       } else if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(shareData.url);
-        alert("Website link copied.");
+        await navigator.clipboard.writeText(url);
+        alert(language === "ur" ? "ویب سائٹ کا لنک کاپی ہوگیا۔" : "Website link copied.");
       } else {
-        window.prompt("Copy website link:", shareData.url);
+        window.prompt("Copy website link:", url);
       }
     } catch (error) {
-      if (error.name !== "AbortError") alert(text("shareError"));
+      if (error.name !== "AbortError") {
+        alert(text("shareError"));
+      }
     }
   }
 
@@ -323,7 +297,16 @@
 
   $("#footerShareButton")?.addEventListener("click", shareWebsite);
 
-  /* CATEGORY PAGES AND BACK NAVIGATION */
+  /* CATEGORY PAGES AND HISTORY */
+
+  function findCategory(id) {
+    return categories.find(item => item.id === id);
+  }
+
+  function categoryFromHash() {
+    const match = location.hash.match(/^#category-(.+)$/);
+    return match ? findCategory(match[1]) : null;
+  }
 
   function renderCategory(category, scroll = true) {
     currentCategory = category;
@@ -343,7 +326,9 @@
     setLanguageText($(".information-message", main), text("categoryMessage"));
     setLanguageText($(".coming-soon-label", main), text("comingSoon"));
 
-    if (scroll) window.scrollTo({ top: 0, behavior: "auto" });
+    if (scroll) {
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
   }
 
   function openCategory(category) {
@@ -365,11 +350,12 @@
     main.innerHTML = originalHome;
     applyLanguage();
 
-    if (scroll) window.scrollTo({ top: 0, behavior: "auto" });
+    if (scroll) {
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
   }
 
-  const findCategory = id =>
-    categoryData.find(category => category.id === id);
+  /* MAIN PAGE CLICK EVENTS */
 
   main.addEventListener("click", event => {
     const backButton = event.target.closest('[data-action="back"]');
@@ -383,60 +369,99 @@
       return;
     }
 
+    const latestButton = event.target.closest("#latestToggle");
+
+    if (latestButton) {
+      const message = $("#latestMessage");
+      if (!message) return;
+
+      const opening = message.hidden;
+      message.hidden = !opening;
+      latestButton.setAttribute("aria-expanded", String(opening));
+      latestButton.textContent = opening ? "🔺" : "🔻";
+      return;
+    }
+
     const card = event.target.closest("[data-category]");
 
     if (card && card.tagName === "BUTTON") {
-      const category = categoryData.find(
+      const category = categories.find(
         item => item.name === card.dataset.category
       );
 
-      if (category) {
-        if (category.id === "islamic-section") {
-          window.location.href = "islamic.html";
-        } else {
-          openCategory(category);
-        }
-      }
+      if (category) openCategory(category);
     }
   });
 
   window.addEventListener("popstate", event => {
-    if (event.state?.rdePage === "category") {
-      const category = findCategory(event.state.categoryId);
+    const category =
+      event.state?.rdePage === "category"
+        ? findCategory(event.state.categoryId)
+        : categoryFromHash();
 
-      if (category) {
-        renderCategory(category);
-        return;
-      }
+    if (category) {
+      renderCategory(category);
+    } else {
+      restoreHome();
     }
-
-    restoreHome();
   });
 
-  /* FULL WEBSITE SEARCH */
+  /* SEARCH */
 
   const searchForm = $("#searchForm");
   const searchInput = $("#searchInput");
   const searchResults = $("#searchResults");
   const searchMessage = $("#searchMessage");
 
-  const normalize = value =>
-    String(value || "")
-      .toLocaleLowerCase()
-      .trim()
-      .replace(/[ً-ٰٟـ]/g, "")
-      .replace(/\s+/g, " ");
-
   function getPageSearchItems() {
-    return $$("[data-search-item]").map(el => ({
-      name: el.dataset.searchTitle || el.textContent.trim(),
-      keywords: (el.dataset.searchKeywords || "")
+    return $$("[data-search-item]").map(element => ({
+      name: element.dataset.searchTitle || element.textContent.trim(),
+      words: (element.dataset.searchKeywords || "")
         .split(",")
-        .map(s => s.trim())
+        .map(word => word.trim())
         .filter(Boolean),
       type: "page",
-      url: el.dataset.searchUrl || el.getAttribute("href") || "#"
-    })).filter(item => item.name && item.url !== "#");
+      url: element.dataset.searchUrl || element.getAttribute("href") || ""
+    })).filter(item => item.name && item.url);
+  }
+
+  function getAllSearchItems() {
+    const categoryItems = categories.map(item => ({
+      ...item,
+      type: "category",
+      words: item.words,
+      url: item.id === "islamic-section"
+        ? "islamic.html"
+        : `#category-${item.id}`
+    }));
+
+    const pageItems = [
+      {
+        name: "About Us",
+        words: ["about", "about us", "ہمارے بارے میں"],
+        type: "page",
+        url: "about.html"
+      },
+      {
+        name: "Privacy Policy",
+        words: ["privacy", "privacy policy", "رازداری"],
+        type: "page",
+        url: "privacy.html"
+      },
+      {
+        name: "Contact Us",
+        words: ["contact", "contact us", "رابطہ"],
+        type: "page",
+        url: "about.html#contact"
+      }
+    ];
+
+    return [
+      ...categoryItems,
+      ...islamicItems,
+      ...pageItems,
+      ...getPageSearchItems()
+    ];
   }
 
   function performSearch(query) {
@@ -448,42 +473,28 @@
       return;
     }
 
-    const allItems = [
-      ...categoryData.map(item => ({
-        ...item,
-        type: "category",
-        url: item.id === "islamic-section"
-          ? "islamic.html"
-          : `#category-${item.id}`
-      })),
-      ...islamicData,
-      ...getPageSearchItems()
-    ];
-
-    const matches = allItems
+    const matches = getAllSearchItems()
       .map(item => {
         const fields = [
           item.name,
           item.urdu,
           item.key,
-          ...(item.keywords || [])
+          ...(item.words || [])
         ].filter(Boolean).map(normalize);
 
-        const score = fields.reduce((best, field) => {
-          if (field === q) return Math.max(best, 100);
-          if (field.startsWith(q)) return Math.max(best, 70);
-          if (field.includes(q) || q.includes(field)) {
-            return Math.max(best, 45);
+        let score = 0;
+
+        fields.forEach(field => {
+          if (field === q) score = Math.max(score, 100);
+          else if (field.startsWith(q)) score = Math.max(score, 70);
+          else if (field.includes(q)) score = Math.max(score, 45);
+          else {
+            const words = q.split(" ");
+            if (words.every(word => field.includes(word))) {
+              score = Math.max(score, 25);
+            }
           }
-
-          const words = q.split(" ");
-
-          if (words.every(word => field.includes(word))) {
-            return Math.max(best, 25);
-          }
-
-          return best;
-        }, 0);
+        });
 
         return { item, score };
       })
@@ -511,7 +522,6 @@
 
       button.type = "button";
       button.className = "search-result-item";
-
       button.textContent =
         language === "ur" && item.urdu
           ? item.urdu
@@ -521,10 +531,12 @@
         searchResults.hidden = true;
         searchInput.value = "";
 
-        if (item.type === "category" && item.id === "islamic-section") {
-          window.location.href = "islamic.html";
-        } else if (item.type === "category") {
-          openCategory(item);
+        if (item.type === "category") {
+          if (item.id === "islamic-section") {
+            window.location.href = "islamic.html";
+          } else {
+            openCategory(item);
+          }
         } else {
           window.location.href = item.url;
         }
@@ -568,23 +580,25 @@
     });
   });
 
-  /* INITIAL SETTINGS */
+  /* INITIAL PAGE RESTORE */
+
+  const startingCategory = categoryFromHash();
+
+  if (startingCategory) {
+    history.replaceState(
+      { rdePage: "category", categoryId: startingCategory.id },
+      "",
+      location.href
+    );
+    renderCategory(startingCategory, false);
+  } else {
+    history.replaceState(
+      { rdePage: "home" },
+      "",
+      location.href
+    );
+  }
 
   applyLanguage();
-  updateMenuLabels();
 })();
-
-/* LATEST UPDATES COLLAPSE */
-
-const latestToggle = document.getElementById("latestToggle");
-const latestMessage = document.getElementById("latestMessage");
-
-if (latestToggle && latestMessage) {
-  latestToggle.addEventListener("click", () => {
-    const isOpen = !latestMessage.hidden;
-
-    latestMessage.hidden = isOpen;
-    latestToggle.setAttribute("aria-expanded", String(!isOpen));
-  });
-                 }
-      
+        
