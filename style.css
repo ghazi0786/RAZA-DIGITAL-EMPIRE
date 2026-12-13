@@ -1221,3 +1221,42 @@ body,
 #latestUpdates .information-message {
   color: #ffffff !important;
 }
+
+/* SEARCH RESULT DISPLAY FIX */
+
+.search-results {
+  display: block;
+  padding: 12px;
+  background: #061e50 !important;
+  border: 2px solid #e8bd55 !important;
+  border-radius: 10px;
+  color: #ffffff !important;
+}
+
+.search-results strong {
+  display: block;
+  margin-bottom: 10px;
+  color: #e8bd55 !important;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.search-result-item {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+  padding: 12px 14px;
+  border: 2px solid #e8bd55;
+  border-radius: 8px;
+  background: #fff0b5;
+  color: #061e50 !important;
+  text-align: left;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.search-result-item:hover {
+  background: #e8bd55;
+  color: #061e50 !important;
+}
