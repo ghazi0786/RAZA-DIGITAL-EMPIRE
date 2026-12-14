@@ -588,7 +588,18 @@
 
   /* NAVIGATION */
 
-  $$(".navigation a").forEach(link => {
+  // Keep same-page Home links from reloading index.html and
+  // adding another browser-history entry each time they are tapped.
+  $('a[href="index.html"]').forEach(link => {
+    link.addEventListener("click", event => {
+      event.preventDefault();
+      history.replaceState({ rdePage: "home" }, "", location.pathname + location.search);
+      restoreHome();
+      closeMenu();
+    });
+  });
+
+  $(".navigation a").forEach(link => {
     link.addEventListener("click", event => {
       const href = link.getAttribute("href") || "";
 
