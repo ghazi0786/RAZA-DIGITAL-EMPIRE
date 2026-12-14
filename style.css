@@ -1507,7 +1507,7 @@ body,
   .navigation a {
     flex: 1 1 0;
     padding: 7px 1px;
-    font-size: clamp(8px, 2.45vw, 14px);
+    font-size: clamp(13px, 3.4vw, 15px);
     letter-spacing: -0.2px;
   }
 
@@ -1528,7 +1528,7 @@ body,
   .navigation a {
     padding-right: 0;
     padding-left: 0;
-    font-size: 8px;
+    font-size: 12px;
     letter-spacing: -0.35px;
   }
 }
