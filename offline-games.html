@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#092d70">
+  <title>Offline Games | RAZA DIGITAL EMPIRE</title>
+  <link rel="stylesheet" href="style.css?v=20261215-3">
+</head>
+<body>
+  <header class="header" id="home">
+    <a class="brand" href="index.html" aria-label="RAZA DIGITAL EMPIRE Home">
+      <div class="brand-logo"><strong>RDE</strong></div>
+      <div class="brand-text">
+        <h1>RAZA DIGITAL EMPIRE</h1>
+        <p>Building a Smarter Digital World</p>
+      </div>
+    </a>
+  </header>
+  <nav class="navigation" aria-label="Main Navigation">
+  <a href="index.html" data-en="Home" data-ur="ہوم">Home</a>
+  <a href="online-games.html" data-en="Games" data-ur="گیمز">Games</a>
+  <a href="online-apps.html" data-en="Apps" data-ur="ایپس">Apps</a>
+  <a href="wallpapers.html" data-en="Wallpapers" data-ur="وال پیپرز">Wallpapers</a>
+  <a href="digital-tools.html" data-en="Tools" data-ur="ٹولز">Tools</a>
+  <a href="islamic.html" data-en="Islamic" data-ur="اسلامی">Islamic</a>
+</nav>
+  <main id="mainContent">
+    <section class="content-panel category-coming-soon">
+      <a class="back-button" href="index.html" data-en="← Back to Home" data-ur="← ہوم پر واپس">← Back to Home</a>
+      <h2 class="updates-title" data-en="Offline Games" data-ur="آف لائن گیمز">Offline Games</h2>
+      <p class="information-message" data-en="This is the Offline Games category." data-ur="یہ آف لائن گیمز کیٹیگری ہے۔">This is the Offline Games category.</p>
+      <p class="coming-soon-label" data-en="Content will be added here soon." data-ur="اس کیٹیگری کا مواد یہاں جلد شامل کیا جائے گا۔">Content will be added here soon.</p>
+    </section>
+  </main>
+  <script>
+    (() => {
+      let language = "en";
+      try { language = localStorage.getItem("rde-language") === "ur" ? "ur" : "en"; } catch {}
+      document.documentElement.lang = language;
+      document.querySelectorAll("[data-en][data-ur]").forEach(el => {
+        el.textContent = el.dataset[language];
+        if (el.dataset.ur) {
+          el.lang = language;
+          el.dir = language === "ur" ? "rtl" : "ltr";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
