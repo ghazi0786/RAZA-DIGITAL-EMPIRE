@@ -1347,3 +1347,17 @@ body,
     padding-right: 20px;
   }
 }
+
+
+/* MOBILE NAVIGATION: slightly larger link text */
+@media (max-width: 600px) {
+  .navigation a {
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 360px) {
+  .navigation a {
+    font-size: 16px;
+  }
+}
