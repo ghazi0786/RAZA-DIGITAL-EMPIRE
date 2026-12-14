@@ -1432,3 +1432,10 @@ body,
     letter-spacing: -0.4px;
   }
 }
+
+/* Keep the first and last navigation labels centered in both languages */
+.navigation a:first-child,
+.navigation a:last-child {
+  justify-content: center;
+  text-align: center;
+}
