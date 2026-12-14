@@ -1266,3 +1266,29 @@ body,
   background: #e8bd55;
   color: #061e50 !important;
 }
+
+
+/* MOBILE NAVIGATION: keep all five links on one line */
+@media (max-width: 600px) {
+  .navigation {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 0;
+    overflow: hidden;
+  }
+
+  .navigation a {
+    flex: 0 1 auto;
+    min-width: 0;
+    padding: 7px 4px;
+    font-size: 17px;
+  }
+}
+
+@media (max-width: 360px) {
+  .navigation a {
+    padding-right: 3px;
+    padding-left: 3px;
+    font-size: 15px;
+  }
+}
