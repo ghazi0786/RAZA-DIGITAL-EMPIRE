@@ -409,6 +409,7 @@ function showActiveCard(){
 }
 
 function openCard(card,addHistory=true){
+ const alreadyOnCard=history.state?.islamicCard;
  activeCard=card;
 
  document.getElementById("islamicHeader").style.display="none";
@@ -417,7 +418,12 @@ function openCard(card,addHistory=true){
 
  showActiveCard();
  if(addHistory){
-  history.pushState({islamicCard:card.id},"","#"+card.id);
+  const nextState={islamicCard:card.id};
+  if(alreadyOnCard){
+   history.replaceState(nextState,"","#"+card.id);
+  }else{
+   history.pushState(nextState,"","#"+card.id);
+  }
  }
 }
 
