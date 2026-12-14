@@ -1331,3 +1331,19 @@ body,
     font-size: 15px;
   }
 }
+
+
+/* MOBILE NAVIGATION: equal side spacing only */
+@media (max-width: 600px) {
+  .navigation {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+}
+
+@media (max-width: 360px) {
+  .navigation {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+}
