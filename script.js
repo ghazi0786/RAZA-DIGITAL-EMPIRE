@@ -43,6 +43,7 @@
       offlineGames: "Offline Games",
       desktop: "Desktop Applications",
       tools: "Tools",
+      digitalTools: "Digital Tools",
       islamicSection: "Islamic Section",
       latest: "Latest Updates",
       latestMessage: "Games, Apps, Wallpapers, Software and Islamic Information will be added soon.",
@@ -79,6 +80,7 @@
       offlineGames: "آف لائن گیمز",
       desktop: "کمپیوٹر ایپلی کیشنز",
       tools: "ٹولز",
+      digitalTools: "ڈیجیٹل ٹولز",
       islamicSection: "اسلامی سیکشن",
       latest: "تازہ ترین اپ ڈیٹس",
       latestMessage: "گیمز، ایپس، وال پیپرز، سافٹ ویئر اور اسلامی معلومات جلد شامل کی جائیں گی۔",
@@ -104,7 +106,7 @@
     { id: "offline-games", key: "offlineGames", name: "Offline Games", words: ["offline games", "گیمز", "آف لائن گیمز"] },
     { id: "wallpapers", key: "wallpapers", name: "Wallpapers", words: ["wallpapers", "وال پیپرز"] },
     { id: "desktop-applications", key: "desktop", name: "Desktop Applications", words: ["desktop applications", "software", "pc applications", "pc games", "سافٹ ویئر"] },
-    { id: "digital-tools", key: "tools", name: "Digital Tools", words: ["digital tools", "tools", "ڈیجیٹل ٹولز"] },
+    { id: "digital-tools", key: "digitalTools", name: "Digital Tools", words: ["digital tools", "tools", "ڈیجیٹل ٹولز"] },
     { id: "islamic-section", key: "islamicSection", name: "Islamic Section", words: ["islamic", "islamic section", "اسلامی"] }
   ];
 
