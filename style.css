@@ -1446,7 +1446,7 @@ body,
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: stretch;
   gap: 0;
   width: 100%;
   min-height: 62px;
@@ -1466,11 +1466,11 @@ body,
 
 .navigation a {
   display: flex;
-  flex: 0 0 auto;
+  flex: 1 1 0;
+  min-width: 0;
   align-items: center;
   justify-content: center;
-  min-width: max-content;
-  padding: 10px 13px;
+  padding: 10px 4px;
   border: 2px solid #d99b19;
   border-radius: 12px;
   background: linear-gradient(180deg, #ffe477 0%, #f5bd28 48%, #ffdf62 100%);
@@ -1500,15 +1500,16 @@ body,
 
 @media (max-width: 600px) {
   .navigation {
-    justify-content: flex-start;
+    justify-content: stretch;
     gap: 0;
     min-height: 50px;
     padding: 4px 0;
   }
 
   .navigation a {
-    padding: 8px 4px;
-    font-size: clamp(13px, 3.9vw, 16px);
+    min-width: 0;
+    padding: 8px 2px;
+    font-size: clamp(11px, 2.8vw, 16px);
     border-radius: 10px;
   }
 }
@@ -1521,8 +1522,8 @@ body,
   }
 
   .navigation a {
-    padding-right: 3px;
-    padding-left: 3px;
-    font-size: 13px;
+    padding-right: 1px;
+    padding-left: 1px;
+    font-size: 11px;
   }
 }
