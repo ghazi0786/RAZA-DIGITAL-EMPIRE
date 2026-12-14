@@ -408,12 +408,15 @@
       return;
     }
 
-    const card = event.target.closest("[data-category]");
+    const card = event.target.closest(".category-card[data-category]");
 
     if (card && card.tagName === "BUTTON") {
-      const category = categories.find(
-        item => item.name === card.dataset.category
-      );
+      const categoryId = card.id.startsWith("category-")
+        ? card.id.slice("category-".length)
+        : "";
+
+      const category = findCategory(categoryId) ||
+        categories.find(item => item.name === card.dataset.category);
 
       if (category) openCategory(category);
     }
