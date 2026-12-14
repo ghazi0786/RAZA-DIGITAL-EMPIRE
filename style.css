@@ -690,18 +690,17 @@ button {
 
   .navigation {
     min-height: 46px;
-    flex-wrap: nowrap;
-    justify-content: space-between;
-    gap: 0;
-    padding: 4px 3px;
-    overflow: hidden;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1px;
+    padding: 4px 4px;
+    overflow: visible;
   }
 
   .navigation a {
-    flex: 1 1 0;
-    min-width: 0;
-    padding: 7px 1px;
-    font-size: clamp(11px, 3.5vw, 14px);
+    flex: 0 0 auto;
+    padding: 7px 9px;
+    font-size: 16px;
   }
 
   .hero {
@@ -836,20 +835,19 @@ button {
   }
 
   .navigation {
-    flex-wrap: nowrap;
-    justify-content: space-between;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: 0;
-    padding-right: 2px;
-    padding-left: 2px;
-    overflow: hidden;
+    padding-right: 3px;
+    padding-left: 3px;
+    overflow: visible;
   }
 
   .navigation a {
-    flex: 1 1 0;
-    min-width: 0;
-    padding-right: 1px;
-    padding-left: 1px;
-    font-size: 11px;
+    flex: 0 0 auto;
+    padding-right: 7px;
+    padding-left: 7px;
+    font-size: 14px;
   }
 
   .hero {
