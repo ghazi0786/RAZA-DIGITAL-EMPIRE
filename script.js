@@ -310,8 +310,25 @@
     return match ? findCategory(match[1]) : null;
   }
 
+  function updateSelectedNavigation(categoryId = null) {
+    const selectedHref = categoryId
+      ? `#category-${categoryId}`
+      : "index.html";
+
+    $(".navigation a").forEach(link => {
+      const selected = (link.getAttribute("href") || "") === selectedHref;
+      link.classList.toggle("is-selected", selected);
+      if (selected) {
+        link.setAttribute("aria-current", "page");
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    });
+  }
+
   function renderCategory(category, scroll = true) {
     currentCategory = category;
+    updateSelectedNavigation(category.id);
 
     main.innerHTML = `
       <section class="content-panel category-coming-soon">
@@ -355,6 +372,7 @@
 
   function restoreHome(scroll = true) {
     currentCategory = null;
+    updateSelectedNavigation();
     main.innerHTML = originalHome;
     applyLanguage();
 
