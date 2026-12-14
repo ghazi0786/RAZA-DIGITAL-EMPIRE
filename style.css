@@ -1446,11 +1446,11 @@ body,
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  justify-content: flex-start;
+  gap: 0;
   width: 100%;
   min-height: 62px;
-  padding: 7px 9px;
+  padding: 7px 0;
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: none;
@@ -1500,10 +1500,10 @@ body,
 
 @media (max-width: 600px) {
   .navigation {
-    justify-content: space-between;
-    gap: 3px;
+    justify-content: flex-start;
+    gap: 0;
     min-height: 50px;
-    padding: 4px 3px;
+    padding: 4px 0;
   }
 
   .navigation a {
@@ -1515,9 +1515,9 @@ body,
 
 @media (max-width: 360px) {
   .navigation {
-    gap: 1px;
-    padding-right: 2px;
-    padding-left: 2px;
+    gap: 0;
+    padding-right: 0;
+    padding-left: 0;
   }
 
   .navigation a {
