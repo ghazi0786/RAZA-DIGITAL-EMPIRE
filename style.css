@@ -1,5 +1,3 @@
-فائل کا نام: "style.css"
-
 :root {
   --navy: #08265f;
   --blue: #0b347e;
@@ -692,12 +690,16 @@ button {
 
   .navigation {
     min-height: 46px;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: 1px;
     padding: 4px 4px;
+    overflow: visible;
   }
 
   .navigation a {
-    padding: 7px 1px;
+    flex: 0 0 auto;
+    padding: 7px 9px;
     font-size: 16px;
   }
 
@@ -833,14 +835,18 @@ button {
   }
 
   .navigation {
+    flex-wrap: wrap;
+    justify-content: center;
     gap: 0;
     padding-right: 3px;
     padding-left: 3px;
+    overflow: visible;
   }
 
   .navigation a {
-    padding-right: 0;
-    padding-left: 0;
+    flex: 0 0 auto;
+    padding-right: 7px;
+    padding-left: 7px;
     font-size: 14px;
   }
 
