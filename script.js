@@ -338,11 +338,17 @@
 
     closeMenu();
 
-    history.pushState(
-      { rdePage: "category", categoryId: category.id },
-      "",
-      `#category-${category.id}`
-    );
+    const nextState = { rdePage: "category", categoryId: category.id };
+    const nextUrl = `#category-${category.id}`;
+
+    // Keep only one history entry for the in-page category view.
+    // Switching between categories replaces that entry instead of
+    // adding another Back step for every category opened.
+    if (currentCategory) {
+      history.replaceState(nextState, "", nextUrl);
+    } else {
+      history.pushState(nextState, "", nextUrl);
+    }
 
     renderCategory(category);
   }
