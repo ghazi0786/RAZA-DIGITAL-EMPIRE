@@ -315,7 +315,7 @@
       ? `#category-${categoryId}`
       : "index.html";
 
-    $(".navigation a").forEach(link => {
+    $$(".navigation a").forEach(link => {
       const selected = (link.getAttribute("href") || "") === selectedHref;
       link.classList.toggle("is-selected", selected);
       if (selected) {
@@ -602,7 +602,7 @@
     });
   });
 
-  $(".navigation a").forEach(link => {
+  $$(".navigation a").forEach(link => {
     link.addEventListener("click", event => {
       const href = link.getAttribute("href") || "";
 
