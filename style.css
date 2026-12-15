@@ -999,7 +999,7 @@ body {
 /* Search input remains gold with dark readable text */
 .search-form {
   background: linear-gradient(135deg, #fff0b5, #e8bd55);
-  border-color: #fff0b5;
+  border-color: #FFD700;
 }
 
 .search-form input {
