@@ -1536,3 +1536,11 @@ body,
     font-size: clamp(11px, 3.6vw, 13px);
   }
 }
+
+
+/* MOBILE CATEGORY GRID: show two cards per row */
+@media (max-width: 600px) {
+  .category-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
