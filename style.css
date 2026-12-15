@@ -1463,6 +1463,7 @@ body,
 
 .navigation a[data-nav="home"]::before { content: "⌂"; }
 .navigation a[data-nav="games"]::before { content: "🎮"; font-size: 21px; }
+.navigation a[data-nav="games"]::before { filter: brightness(0); }
 .navigation a[data-nav="apps"]::before { content: "▦"; }
 .navigation a[data-nav="wallpapers"]::before { content: "▧"; }
 .navigation a[data-nav="tools"]::before {
