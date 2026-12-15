@@ -688,21 +688,6 @@ button {
     font-size: 13px;
   }
 
-  .navigation {
-    min-height: 46px;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 1px;
-    padding: 4px 4px;
-    overflow: visible;
-  }
-
-  .navigation a {
-    flex: 0 0 auto;
-    padding: 7px 9px;
-    font-size: 16px;
-  }
-
   .hero {
     flex-direction: column;
     align-items: stretch;
@@ -832,22 +817,6 @@ button {
   .menu-button {
     width: 34px;
     height: 36px;
-  }
-
-  .navigation {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0;
-    padding-right: 3px;
-    padding-left: 3px;
-    overflow: visible;
-  }
-
-  .navigation a {
-    flex: 0 0 auto;
-    padding-right: 7px;
-    padding-left: 7px;
-    font-size: 14px;
   }
 
   .hero {
@@ -1267,100 +1236,6 @@ body,
   color: #061e50 !important;
 }
 
-
-/* MOBILE NAVIGATION: keep all five links on one line */
-@media (max-width: 600px) {
-  .navigation {
-    flex-wrap: nowrap;
-    justify-content: space-between;
-    gap: 0;
-    overflow: hidden;
-  }
-
-  .navigation a {
-    flex: 0 1 auto;
-    min-width: 0;
-    padding: 7px 4px;
-    font-size: 17px;
-  }
-}
-
-@media (max-width: 360px) {
-  .navigation a {
-    padding-right: 3px;
-    padding-left: 3px;
-    font-size: 15px;
-  }
-}
-
-
-/* MOBILE NAVIGATION: align first and last links to the edges */
-@media (max-width: 600px) {
-  .navigation {
-    flex-wrap: nowrap;
-    justify-content: space-between;
-    gap: 0;
-    padding-right: 12px;
-    padding-left: 12px;
-    overflow: hidden;
-  }
-
-  .navigation a {
-    flex: 1 1 0;
-    min-width: 0;
-    padding: 7px 0;
-    font-size: 17px;
-  }
-
-  .navigation a:first-child {
-    justify-content: flex-start;
-  }
-
-  .navigation a:last-child {
-    justify-content: flex-end;
-  }
-}
-
-@media (max-width: 360px) {
-  .navigation {
-    padding-right: 8px;
-    padding-left: 8px;
-  }
-
-  .navigation a {
-    font-size: 15px;
-  }
-}
-
-
-/* MOBILE NAVIGATION: equal side spacing only */
-@media (max-width: 600px) {
-  .navigation {
-    padding-left: 24px;
-    padding-right: 24px;
-  }
-}
-
-@media (max-width: 360px) {
-  .navigation {
-    padding-left: 20px;
-    padding-right: 20px;
-  }
-}
-
-
-/* MOBILE NAVIGATION: slightly larger link text */
-@media (max-width: 600px) {
-  .navigation a {
-    font-size: 18px;
-  }
-}
-
-@media (max-width: 360px) {
-  .navigation a {
-    font-size: 16px;
-  }
-}
 
 /* FINAL NAVIGATION DESIGN 1 — equal English and Urdu tabs */
 .navigation {
