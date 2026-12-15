@@ -630,9 +630,7 @@ button {
 }
 
 /* MOBILE */
-
-.brand-text h1 {
-    font-size: 22px;
+@media (max-width: 600px) {
   .header {
     min-height: 76px;
     gap: 6px;
@@ -654,13 +652,13 @@ button {
     font-size: calc(25px * 1.01);
   }
 
-   .brand-text h1 {
+  .brand-text h1 {
     font-size: 23px;
     line-height: 1.15;
     letter-spacing: 0;
   }
 
-   .brand-text p {
+  .brand-text p {
     margin-top: 3px;
     font-size: 15px;
   }
@@ -739,6 +737,7 @@ button {
   }
 
   .category-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 11px;
   }
 
