@@ -311,7 +311,7 @@
   }
 
   function updateSelectedNavigation(categoryId = null) {
-    const links = $(".navigation a");
+    const links = $$(".navigation a");
 
     links.forEach(link => {
       link.classList.remove("is-selected");
