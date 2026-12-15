@@ -135,6 +135,12 @@
       color: inherit !important;
       outline: none !important;
     }
+    .navigation a.is-selected:hover,
+    .navigation a.is-selected:focus-visible,
+    .navigation a[aria-current="page"]:hover,
+    .navigation a[aria-current="page"]:focus-visible {
+      color: #001F66 !important;
+    }
     @media (max-width: 380px) {
       .navigation { padding-left: 2px !important; padding-right: 2px !important; }
       .navigation a { font-size: 8px !important; }
