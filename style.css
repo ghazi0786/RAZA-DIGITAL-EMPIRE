@@ -1477,7 +1477,7 @@ body,
 }
 
 .navigation a[data-nav="tools"] {
-  --tools-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 5h18M3 12h18M3 19h18' stroke='%23000' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='9' cy='5' r='3' fill='%23000'/%3E%3Ccircle cx='15' cy='12' r='3' fill='%23000'/%3E%3Ccircle cx='8' cy='19' r='3' fill='%23000'/%3E%3C/svg%3E");
+  --tools-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.875 6.75H19.125M4.875 12H19.125M4.875 17.25H19.125' stroke='%23000' stroke-width='1.5' stroke-linecap='round'/%3E%3Ccircle cx='9.375' cy='6.75' r='2.25' fill='%23000'/%3E%3Ccircle cx='15.75' cy='12' r='2.25' fill='%23000'/%3E%3Ccircle cx='10.875' cy='17.25' r='2.25' fill='%23000'/%3E%3C/svg%3E");
 }
 
 .navigation a[data-nav="islamic"]::before { content: "☾"; }
