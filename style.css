@@ -1462,14 +1462,14 @@ body,
 }
 
 .navigation a[data-nav="home"]::before { content: "⌂"; }
-.navigation a[data-nav="games"]::before { content: "🎮"; font-size: 19px; }
+.navigation a[data-nav="games"]::before { content: "🎮"; font-size: 21px; }
 .navigation a[data-nav="apps"]::before { content: "▦"; }
 .navigation a[data-nav="wallpapers"]::before { content: "▧"; }
 .navigation a[data-nav="tools"]::before {
   content: "";
-  width: 1em;
-  height: 1em;
-  flex: 0 0 1em;
+  width: 21px;
+  height: 21px;
+  flex: 0 0 21px;
   background-color: currentColor;
   -webkit-mask: var(--tools-icon) center / contain no-repeat;
   mask: var(--tools-icon) center / contain no-repeat;
@@ -1519,7 +1519,7 @@ body,
   }
 
   .navigation a[data-nav="games"]::before {
-    font-size: 17px;
+    font-size: 21px;
   }
 }
 
