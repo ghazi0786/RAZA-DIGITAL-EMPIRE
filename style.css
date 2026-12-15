@@ -1480,10 +1480,6 @@ body,
   --tools-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 5h18M3 12h18M3 19h18' stroke='%23000' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='9' cy='5' r='3' fill='%23000'/%3E%3Ccircle cx='15' cy='12' r='3' fill='%23000'/%3E%3Ccircle cx='8' cy='19' r='3' fill='%23000'/%3E%3C/svg%3E");
 }
 
-/* Align only the Tools label with the other navigation labels */
-.navigation a[data-nav="tools"] {
-  gap: 5px;
-}
 .navigation a[data-nav="islamic"]::before { content: "☾"; }
 
 .navigation a[aria-current="page"],
