@@ -1522,17 +1522,17 @@ body,
   }
 }
 
-/* HEADER TITLE: mobile size set to 22px for testing */
+/* HEADER TITLE: mobile size */
 @media (max-width: 600px) {
   .brand-text h1 {
     white-space: nowrap;
-    font-size: 22px;
+    font-size: 21px;
   }
 }
 
 @media (max-width: 360px) {
   .brand-text h1 {
-    font-size: 22px;
+    font-size: 21px;
   }
 }
 
