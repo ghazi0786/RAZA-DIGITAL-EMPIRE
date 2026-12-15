@@ -1465,11 +1465,11 @@ body,
 .navigation a[data-nav="games"]::before {
   content: "";
   display: block;
-  width: 21px;
-  min-width: 21px;
-  height: 21px;
-  min-height: 21px;
-  flex: 0 0 21px;
+  width: 27px;
+  min-width: 27px;
+  height: 27px;
+  min-height: 27px;
+  flex: 0 0 27px;
   background-color: currentColor;
   -webkit-mask: var(--games-icon) center / 100% 100% no-repeat;
   mask: var(--games-icon) center / 100% 100% no-repeat;
@@ -1537,7 +1537,21 @@ body,
   }
 
   .navigation a[data-nav="games"]::before {
-    font-size: 21px;
+    width: 26px;
+    min-width: 26px;
+    height: 26px;
+    min-height: 26px;
+    flex-basis: 26px;
+  }
+}
+
+@media (max-width: 380px) {
+  .navigation a[data-nav="games"]::before {
+    width: 28px;
+    min-width: 28px;
+    height: 28px;
+    min-height: 28px;
+    flex-basis: 28px;
   }
 }
 
