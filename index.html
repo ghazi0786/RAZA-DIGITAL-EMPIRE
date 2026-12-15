@@ -145,10 +145,14 @@
     .navigation a[aria-current="page"]:focus-visible {
       color: #003399 !important;
     }
+    @media (max-width: 600px) {
+      .navigation a { font-size: 12px !important; }
+      .navigation a::before { width: 26px; height: 26px; flex-basis: 26px; }
+    }
     @media (max-width: 380px) {
       .navigation { padding-left: 2px !important; padding-right: 2px !important; }
-      .navigation a { font-size: 14px !important; }
-      .navigation a::before { width: 29px; height: 29px; flex-basis: 29px; }
+      .navigation a { font-size: 13px !important; }
+      .navigation a::before { width: 28px; height: 28px; flex-basis: 28px; }
     }
   </style>
 </head>
