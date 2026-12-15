@@ -637,6 +637,7 @@
       "",
       location.href
     );
+    updateSelectedNavigation();
   }
 
   applyLanguage();
