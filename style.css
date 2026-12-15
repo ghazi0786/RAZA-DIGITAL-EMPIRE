@@ -125,7 +125,7 @@ button {
 
 .brand-text h1 {
   margin: 0;
-  font-size: 28px;
+  font-size: 29px;
   line-height: 1.2;
   font-weight: 800;
   letter-spacing: .35px;
@@ -134,7 +134,7 @@ button {
 
 .brand-text p {
   margin: 4px 0 0;
-  font-size: 15px;
+  font-size: 17px;
   line-height: 1.25;
   color: #ffffff;
 }
@@ -605,7 +605,8 @@ button {
 
 /* TABLET */
 
-@media (max-width: 800px) {
+.brand-text h1 {
+    font-size: 23px;
   .header {
     min-height: 82px;
   }
@@ -630,7 +631,8 @@ button {
 
 /* MOBILE */
 
-@media (max-width: 600px) {
+.brand-text h1 {
+    font-size: 22px;
   .header {
     min-height: 76px;
     gap: 6px;
@@ -652,15 +654,15 @@ button {
     font-size: calc(25px * 1.01);
   }
 
-  .brand-text h1 {
-    font-size: 22px;
+   .brand-text h1 {
+    font-size: 23px;
     line-height: 1.15;
     letter-spacing: 0;
   }
 
-  .brand-text p {
+   .brand-text p {
     margin-top: 3px;
-    font-size: 13px;
+    font-size: 15px;
   }
 
   .menu-button {
@@ -806,12 +808,12 @@ button {
     font-size: calc(20px * 1.01);
   }
 
-  .brand-text h1 {
-    font-size: 20px;
+   .brand-text h1 {
+    font-size: 21px;
   }
 
-  .brand-text p {
-    font-size: 11px;
+   .brand-text p {
+    font-size: 13px;
   }
 
   .menu-button {
