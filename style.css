@@ -1360,10 +1360,6 @@ body,
   white-space: nowrap;
 }
 
-.navigation a:hover,
-.navigation a:focus,
-.navigation a:focus-visible,
-.navigation a:active,
 .navigation a[aria-current="page"],
 .navigation a.is-selected {
   border-color: #e8bd55;
