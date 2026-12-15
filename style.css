@@ -1411,3 +1411,112 @@ body,
   color: #000000;
   outline: none;
 }
+
+
+/* APPROVED NAVIGATION: GOLD BACKGROUND, ICON ABOVE LABEL, COLOR-ONLY SELECTION */
+.navigation {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 0;
+  width: 100%;
+  min-height: 66px;
+  padding: 6px 2px;
+  overflow: hidden;
+  background: #F2C230;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.navigation a {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 4px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #111111;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(9px, 1.5vw, 12px);
+  font-weight: 600;
+  line-height: 1.1;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.navigation a::before {
+  display: block;
+  color: currentColor;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.navigation a[data-nav="home"]::before { content: "⌂"; }
+.navigation a[data-nav="games"]::before { content: "🎮"; font-size: 19px; }
+.navigation a[data-nav="apps"]::before { content: "▦"; }
+.navigation a[data-nav="wallpapers"]::before { content: "▧"; }
+.navigation a[data-nav="tools"]::before { content: "⚙"; }
+.navigation a[data-nav="islamic"]::before { content: "☾"; }
+
+.navigation a[aria-current="page"],
+.navigation a.is-selected {
+  color: #001F66;
+  font-weight: 600;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  outline: none;
+}
+
+.navigation a:hover:not([aria-current="page"]):not(.is-selected),
+.navigation a:focus:not([aria-current="page"]):not(.is-selected),
+.navigation a:focus-visible:not([aria-current="page"]):not(.is-selected),
+.navigation a:active:not([aria-current="page"]):not(.is-selected) {
+  color: #111111;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  outline: none;
+}
+
+@media (max-width: 600px) {
+  .navigation {
+    min-height: 58px;
+    padding: 4px 1px;
+  }
+
+  .navigation a {
+    gap: 3px;
+    padding: 3px 0;
+    font-size: clamp(8px, 2.5vw, 10px);
+    letter-spacing: 0;
+  }
+
+  .navigation a::before {
+    font-size: 19px;
+  }
+
+  .navigation a[data-nav="games"]::before {
+    font-size: 17px;
+  }
+}
+
+@media (max-width: 360px) {
+  .navigation a {
+    font-size: 8px;
+  }
+  .navigation a::before {
+    font-size: 18px;
+  }
+}
