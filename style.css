@@ -653,14 +653,14 @@ button {
   }
 
   .brand-text h1 {
-    font-size: 21px;
+    font-size: 20px;
     line-height: 1.15;
     letter-spacing: 0;
   }
 
   .brand-text p {
     margin-top: 0;
-    font-size: 15px;
+    font-size: 14px;
   }
 
   .menu-button {
@@ -808,11 +808,11 @@ button {
   }
 
    .brand-text h1 {
-    font-size: 21px;
+    font-size: 20px;
   }
 
    .brand-text p {
-    font-size: 13px;
+    font-size: 14px;
   }
 
   .menu-button {
@@ -1526,13 +1526,13 @@ body,
 @media (max-width: 600px) {
   .brand-text h1 {
     white-space: nowrap;
-    font-size: 21px;
+    font-size: 20px;
   }
 }
 
 @media (max-width: 360px) {
   .brand-text h1 {
-    font-size: 21px;
+    font-size: 20px;
   }
 }
 
