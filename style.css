@@ -604,9 +604,7 @@ button {
 }
 
 /* TABLET */
-
-.brand-text h1 {
-    font-size: 23px;
+@media (min-width: 601px) and (max-width: 900px) {
   .header {
     min-height: 82px;
   }
