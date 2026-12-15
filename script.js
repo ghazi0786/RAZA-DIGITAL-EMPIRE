@@ -312,20 +312,22 @@
 
   function updateSelectedNavigation(categoryId = null) {
     const links = $$(".navigation a");
-
     links.forEach(link => {
       link.classList.remove("is-selected");
       link.removeAttribute("aria-current");
     });
 
-    const selectedHref = categoryId
-      ? `#category-${categoryId}`
-      : "index.html";
-
-    const selectedLink = links.find(link =>
-      (link.getAttribute("href") || "") === selectedHref
-    );
-
+    const categoryNav = {
+      "online-games": "games",
+      "offline-games": "games",
+      "online-apps": "apps",
+      "offline-apps": "apps",
+      "desktop-applications": "apps",
+      "wallpapers": "wallpapers",
+      "digital-tools": "tools"
+    };
+    const selectedNav = categoryId ? categoryNav[categoryId] : "home";
+    const selectedLink = links.find(link => link.dataset.nav === selectedNav);
     if (selectedLink) {
       selectedLink.classList.add("is-selected");
       selectedLink.setAttribute("aria-current", "page");
@@ -633,7 +635,9 @@
   const startingCategory = categoryFromHash();
 
   if (startingCategory) {
-    history.replaceState(
+    // Keep Home immediately behind a directly opened category for Back navigation.
+    history.replaceState({ rdePage: "home" }, "", location.pathname + location.search);
+    history.pushState(
       { rdePage: "category", categoryId: startingCategory.id },
       "",
       location.href
