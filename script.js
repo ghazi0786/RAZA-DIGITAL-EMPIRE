@@ -311,19 +311,25 @@
   }
 
   function updateSelectedNavigation(categoryId = null) {
+    const links = $(".navigation a");
+
+    links.forEach(link => {
+      link.classList.remove("is-selected");
+      link.removeAttribute("aria-current");
+    });
+
     const selectedHref = categoryId
       ? `#category-${categoryId}`
       : "index.html";
 
-    $$(".navigation a").forEach(link => {
-      const selected = (link.getAttribute("href") || "") === selectedHref;
-      link.classList.toggle("is-selected", selected);
-      if (selected) {
-        link.setAttribute("aria-current", "page");
-      } else {
-        link.removeAttribute("aria-current");
-      }
-    });
+    const selectedLink = links.find(link =>
+      (link.getAttribute("href") || "") === selectedHref
+    );
+
+    if (selectedLink) {
+      selectedLink.classList.add("is-selected");
+      selectedLink.setAttribute("aria-current", "page");
+    }
   }
 
   function renderCategory(category, scroll = true) {
@@ -599,6 +605,7 @@
       history.replaceState({ rdePage: "home" }, "", location.pathname + location.search);
       restoreHome();
       closeMenu();
+      link.blur();
     });
   });
 
@@ -617,6 +624,7 @@
       }
 
       closeMenu();
+      link.blur();
     });
   });
 
