@@ -1,32 +1,27 @@
 /* RDE Android Back Navigation
-   Keeps website-initiated Back actions inside the site.
-   The phone/browser Back action can leave the site from its outermost page.
+   Prevents Android Back from unexpectedly exiting the RDE homepage.
+   Website-owned Back controls and each page's own history remain in control.
 */
 (function () {
   "use strict";
 
-  var EXIT_URL_KEY = "rde-external-entry-url";
   var ownBackPending = 0;
+  var isHomePage = /\/index\.html$/i.test(window.location.pathname) ||
+                   window.location.pathname === "/" ||
+                   window.location.pathname === "";
 
-  // Remember the external page that opened this visit to the website.
-  try {
-    var referrer = document.referrer;
-    if (referrer) {
-      var referrerUrl = new URL(referrer);
-      if (referrerUrl.origin !== window.location.origin) {
-        sessionStorage.setItem(EXIT_URL_KEY, referrerUrl.href);
-      }
-    }
-  } catch (error) {
-    // Continue safely if storage or URL parsing is unavailable.
+  // Add a guard after the homepage's normal Home history entry.
+  // Category Back can still return to Home before this guard is reached.
+  if (isHomePage && window.location.hash === "" &&
+      window.history.state && window.history.state.rdePage === "home") {
+    window.history.pushState(
+      { rdeAndroidBackGuard: true },
+      "",
+      window.location.href
+    );
   }
 
-  // About Us and Privacy Policy need one guard entry for the phone's Back action.
-  if (/\/(?:about|privacy)\.html$/i.test(window.location.pathname)) {
-    window.history.pushState({ rdeAndroidBackGuard: true }, "", window.location.href);
-  }
-
-  // Identify Back actions initiated by the website's own controls.
+  // Track Back calls made by the website's own controls.
   var originalBack = window.history.back.bind(window.history);
   window.history.back = function () {
     ownBackPending += 1;
@@ -39,30 +34,17 @@
       return;
     }
 
-    var state = event.state;
-
-    // Homepage category/history entries are internal website navigation.
-    if (state && (state.rdePage === "home" ||
-                  state.rdePage === "category" ||
-                  state.rdeAndroidBackGuard === true)) {
-      return;
+    // If Android Back reaches the homepage entry, restore the guard
+    // rather than allowing the browser to leave the website.
+    if (isHomePage && event.state && event.state.rdePage === "home") {
+      window.history.pushState(
+        { rdeAndroidBackGuard: true },
+        "",
+        window.location.href
+      );
     }
 
-    // The Islamic section uses its own history state ({ islamicCard: ... }).
-    // Returning from an opened card to the section's category list is internal,
-    // even though the base Islamic page has a null history state.
-    var isIslamicPage = /\/islamic\.html$/i.test(window.location.pathname);
-    if (isIslamicPage && window.location.hash === "") {
-      return;
-    }
-
-    try {
-      var exitUrl = sessionStorage.getItem(EXIT_URL_KEY);
-      if (exitUrl && new URL(exitUrl).origin !== window.location.origin) {
-        window.location.replace(exitUrl);
-      }
-    } catch (error) {
-      // If the saved destination is unavailable, preserve normal browser behavior.
-    }
+    // Do not redirect to an external referrer. Other pages retain
+    // their normal browser history behavior.
   });
 })();
