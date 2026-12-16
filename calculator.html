@@ -235,11 +235,13 @@
     let language = "en";
 
     const words = {
-      en: { back:"Back", copy:"Copy Result", history:"History", clearHistory:"Clear History",
+      en: { back:"Back", home:"Home", games:"Games", apps:"Apps", wallpapers:"Images", tools:"Tools", islamic:"Islamic",
+        copy:"Copy Result", history:"History", clearHistory:"Clear History",
         copied:"Result copied.", copyFailed:"Could not copy the result.", cleared:"Cleared.",
         historyCleared:"History cleared.", error:"Invalid expression.", empty:"Enter a calculation first.",
         noHistory:"No calculations yet.", language:"Language: English" },
-      ur: { back:"واپس", copy:"نتیجہ کاپی کریں", history:"ہسٹری", clearHistory:"ہسٹری صاف کریں",
+      ur: { back:"واپس", home:"ہوم", games:"گیمز", apps:"ایپس", wallpapers:"تصاویر", tools:"ٹولز", islamic:"اسلامی",
+        copy:"نتیجہ کاپی کریں", history:"ہسٹری", clearHistory:"ہسٹری صاف کریں",
         copied:"نتیجہ کاپی ہوگیا۔", copyFailed:"نتیجہ کاپی نہیں ہو سکا۔", cleared:"صاف ہوگیا۔",
         historyCleared:"ہسٹری صاف ہوگئی۔", error:"غلط حساب۔", empty:"پہلے حساب درج کریں۔",
         noHistory:"ابھی کوئی حساب موجود نہیں۔", language:"زبان: اردو" }
@@ -437,6 +439,10 @@
     function applyLanguage() {
       document.querySelectorAll("[data-i18n]").forEach(el => {
         const key = el.dataset.i18n;
+        if (words[language][key]) el.textContent = t(key);
+      });
+      document.querySelectorAll("[data-nav]").forEach(el => {
+        const key = el.dataset.nav;
         if (words[language][key]) el.textContent = t(key);
       });
       $("languageButton").textContent = t("language");
