@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#092f78">
+  <meta name="description" content="RDE Calculator - A simple and reliable calculator by RAZA DIGITAL EMPIRE.">
+  <title>RDE Calculator | RAZA DIGITAL EMPIRE</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="android-back.js" defer></script>
+  <style>
+    /* Calculator page: styles are scoped to avoid changing shared website files. */
+    .calculator-main { width:min(620px,calc(100% - 24px)); margin:26px auto 38px; }
+    .calculator-heading { margin:0 0 18px; color:#fff0b5; text-align:center; font-size:clamp(24px,5vw,32px); }
+    .calculator-card { padding:clamp(14px,3vw,24px); border:2px solid #e8bd55; border-radius:16px; background:linear-gradient(145deg,#0b347e,#061e50); box-shadow:0 8px 24px rgba(0,0,0,.22); }
+    .calculator-display { min-height:112px; margin-bottom:14px; padding:14px; border:2px solid #e8bd55; border-radius:11px; background:#08265f; text-align:right; overflow-wrap:anywhere; }
+    #expression { min-height:25px; color:#e0e8f7; font-size:17px; }
+    #result { display:block; min-height:43px; margin-top:7px; color:#fff0b5; font-size:clamp(29px,7vw,39px); font-weight:800; }
+    .calculator-keys { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; }
+    .calc-key { min-height:58px; padding:10px 5px; border:1.5px solid #e8bd55; border-radius:10px; background:#08265f; color:#fff; font-size:21px; font-weight:700; touch-action:manipulation; }
+    .calc-key:active { transform:scale(.97); background:#164b9c; }
+    .calc-key.utility { background:#164b9c; color:#fff0b5; }
+    .calc-key.operator { background:#0b347e; color:#fff0b5; }
+    .calc-key.equals { background:linear-gradient(145deg,#e8bd55,#f5d987); color:#061e50; }
+    .calc-key.zero { grid-column:span 2; }
+    .calculator-tools { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-top:15px; }
+    .calc-small-button { padding:9px 13px; border:1px solid #e8bd55; border-radius:8px; background:#08265f; color:#fff0b5; font-weight:700; }
+    .calc-status { min-height:20px; margin:10px 2px 0; color:#fff0b5; font-size:13px; text-align:center; }
+    .history-panel { margin-top:16px; padding:14px; border:1.5px solid #e8bd55; border-radius:11px; background:#08265f; }
+    .history-panel[hidden] { display:none; }
+    .history-heading { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; color:#fff0b5; }
+    .history-heading h3 { margin:0; font-size:18px; }
+    #historyList { display:grid; gap:7px; margin:0; padding:0; list-style:none; }
+    #historyList li { padding:9px; border:1px solid rgba(232,189,85,.55); border-radius:7px; color:#fff; overflow-wrap:anywhere; }
+    #historyList button { display:block; width:100%; border:0; background:transparent; color:inherit; text-align:right; font:inherit; }
+    .calc-back-link { display:inline-block; margin-bottom:14px; padding:8px 12px; border:1px solid #e8bd55; border-radius:8px; color:#fff0b5; }
+    @media(max-width:420px) {
+      .calculator-main { width:calc(100% - 18px); margin-top:18px; }
+      .calculator-card { padding:11px; }
+      .calculator-keys { gap:7px; }
+      .calc-key { min-height:54px; font-size:19px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header" id="home">
+    <a class="brand" href="index.html" aria-label="RAZA DIGITAL EMPIRE Home">
+      <div class="brand-logo">
+        <img src="rde-logo.png" alt="RDE Logo" style="display:block;width:70px;height:70px;object-fit:contain;">
+      </div>
+      <div class="brand-text">
+        <h1>RAZA DIGITAL EMPIRE</h1>
+        <p>Building a Smarter Digital World</p>
+      </div>
+    </a>
+    <div class="header-actions">
+      <button id="menuButton" class="menu-button" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
+      <div id="menuPanel" class="menu-panel" hidden>
+        <button id="languageButton" type="button">Language: English</button>
+        <a href="about.html">About Us</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <button id="shareButton" type="button">Share Website</button>
+        <a href="about.html#contact">Contact Us</a>
+      </div>
+    </div>
+  </header>
+
+  <nav class="navigation" aria-label="Main Navigation">
+    <a href="index.html" data-nav="home">Home</a>
+    <a href="index.html#category-online-games" data-nav="games">Games</a>
+    <a href="index.html#category-online-apps" data-nav="apps">Apps</a>
+    <a href="index.html#category-wallpapers" data-nav="wallpapers">Images</a>
+    <a href="index.html#category-digital-tools" data-nav="tools" aria-current="page">Tools</a>
+    <a href="islamic.html" data-nav="islamic">Islamic</a>
+  </nav>
+
+  <main class="calculator-main">
+    <a class="calc-back-link" href="index.html" id="backHome">← <span data-i18n="back">Back to Home</span></a>
+    <h2 class="calculator-heading">RDE Calculator</h2>
+
+    <section class="calculator-card" aria-label="Calculator">
+      <div class="calculator-display" aria-live="polite">
+        <div id="expression">0</div>
+        <output id="result">0</output>
+      </div>
+
+      <div class="calculator-keys" id="calculatorKeys">
+        <button class="calc-key utility" data-action="clear" type="button">AC</button>
+        <button class="calc-key utility" data-action="backspace" type="button" aria-label="Backspace">⌫</button>
+        <button class="calc-key utility" data-value="(" type="button">(</button>
+        <button class="calc-key operator" data-value="÷" type="button">÷</button>
+
+        <button class="calc-key" data-value="7" type="button">7</button>
+        <button class="calc-key" data-value="8" type="button">8</button>
+        <button class="calc-key" data-value="9" type="button">9</button>
+        <button class="calc-key operator" data-value="×" type="button">×</button>
+
+        <button class="calc-key" data-value="4" type="button">4</button>
+        <button class="calc-key" data-value="5" type="button">5</button>
+        <button class="calc-key" data-value="6" type="button">6</button>
+        <button class="calc-key operator" data-value="−" type="button">−</button>
+
+        <button class="calc-key" data-value="1" type="button">1</button>
+        <button class="calc-key" data-value="2" type="button">2</button>
+        <button class="calc-key" data-value="3" type="button">3</button>
+        <button class="calc-key operator" data-value="+" type="button">+</button>
+
+        <button class="calc-key utility" data-value="%" type="button">%</button>
+        <button class="calc-key zero" data-value="0" type="button">0</button>
+        <button class="calc-key" data-value="." type="button">.</button>
+        <button class="calc-key utility" data-value=")" type="button">)</button>
+        <button class="calc-key equals" data-action="equals" type="button" style="grid-column:span 4;">=</button>
+      </div>
+
+      <div class="calculator-tools">
+        <button class="calc-small-button" id="copyButton" type="button" data-i18n="copy">Copy Result</button>
+        <button class="calc-small-button" id="historyButton" type="button" aria-expanded="false" data-i18n="history">History</button>
+        <button class="calc-small-button" id="clearHistoryButton" type="button" data-i18n="clearHistory">Clear History</button>
+      </div>
+      <p class="calc-status" id="calcStatus" role="status"></p>
+
+      <section class="history-panel" id="historyPanel" hidden>
+        <div class="history-heading">
+          <h3 data-i18n="history">History</h3>
+          <span id="historyCount">0</span>
+        </div>
+        <ul id="historyList"></ul>
+      </section>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="brand-footer">
+      <div class="footer-logo">
+        <img src="rde-logo.png" alt="RDE Logo" style="display:block;width:70px;height:70px;object-fit:contain;">
+      </div>
+      <h2>RAZA DIGITAL EMPIRE</h2>
+      <p>Building a Smarter Digital World</p>
+    </div>
+    <div class="footer-links">
+      <a href="about.html" data-footer="about">About Us</a>
+      <a href="privacy.html" data-footer="privacy">Privacy Policy</a>
+      <button id="footerShareButton" type="button">Share Website</button>
+      <a href="about.html#contact" data-footer="contact">Contact Us</a>
+    </div>
+    <p class="copyright">© 2026 RAZA DIGITAL EMPIRE. All Rights Reserved.</p>
+  </footer>
+
+  <script>
+  (() => {
+    "use strict";
+    const $ = id => document.getElementById(id);
+    const expressionEl = $("expression");
+    const resultEl = $("result");
+    const statusEl = $("calcStatus");
+    const historyList = $("historyList");
+    let expression = "";
+    let justCalculated = false;
+    let history = [];
+    let language = "en";
+
+    const words = {
+      en: { back:"Back to Home", copy:"Copy Result", history:"History", clearHistory:"Clear History",
+        copied:"Result copied.", copyFailed:"Could not copy the result.", cleared:"Cleared.",
+        historyCleared:"History cleared.", error:"Invalid expression.", empty:"Enter a calculation first.",
+        noHistory:"No calculations yet.", language:"Language: English" },
+      ur: { back:"واپس ہوم", copy:"نتیجہ کاپی کریں", history:"ہسٹری", clearHistory:"ہسٹری صاف کریں",
+        copied:"نتیجہ کاپی ہوگیا۔", copyFailed:"نتیجہ کاپی نہیں ہو سکا۔", cleared:"صاف ہوگیا۔",
+        historyCleared:"ہسٹری صاف ہوگئی۔", error:"غلط حساب۔", empty:"پہلے حساب درج کریں۔",
+        noHistory:"ابھی کوئی حساب موجود نہیں۔", language:"زبان: اردو" }
+    };
+    const t = key => words[language][key] || key;
+
+    function updateDisplay() {
+      expressionEl.textContent = expression || "0";
+      if (!expression) resultEl.textContent = "0";
+      else {
+        try { resultEl.textContent = formatNumber(calculate(expression)); }
+        catch { resultEl.textContent = "…"; }
+      }
+    }
+    function formatNumber(number) {
+      if (!Number.isFinite(number)) throw new Error("Invalid result");
+      const rounded = Math.round((number + Number.EPSILON) * 1e10) / 1e10;
+      return String(rounded);
+    }
+
+    /* Safe arithmetic parser: no eval() or Function(). */
+    function tokenize(source) {
+      const s = source.replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-").replace(/\s/g,"");
+      const tokens = [];
+      let i = 0;
+      while (i < s.length) {
+        const ch = s[i];
+        if (/[0-9.]/.test(ch)) {
+          let num = "", dots = 0;
+          while (i < s.length && /[0-9.]/.test(s[i])) {
+            if (s[i] === ".") dots++;
+            num += s[i++];
+          }
+          if (dots > 1 || num === ".") throw new Error("Bad number");
+          tokens.push(Number(num));
+          continue;
+        }
+        if ("+-*/()%".includes(ch)) { tokens.push(ch); i++; continue; }
+        throw new Error("Invalid character");
+      }
+      return tokens;
+    }
+    function calculate(source) {
+      const tokens = tokenize(source);
+      if (!tokens.length) throw new Error("Empty");
+      let pos = 0;
+      function primary() {
+        let value;
+        const token = tokens[pos++];
+        if (token === "+") return primary();
+        if (token === "-") return -primary();
+        if (token === "(") {
+          value = addSub();
+          if (tokens[pos++] !== ")") throw new Error("Missing )");
+        } else if (typeof token === "number") value = token;
+        else throw new Error("Expected number");
+        while (tokens[pos] === "%") { pos++; value /= 100; }
+        return value;
+      }
+      function mulDiv() {
+        let value = primary();
+        while (tokens[pos] === "*" || tokens[pos] === "/") {
+          const op = tokens[pos++], right = primary();
+          if (op === "/" && right === 0) throw new Error("Division by zero");
+          value = op === "*" ? value * right : value / right;
+        }
+        return value;
+      }
+      function addSub() {
+        let value = mulDiv();
+        while (tokens[pos] === "+" || tokens[pos] === "-") {
+          const op = tokens[pos++], right = mulDiv();
+          value = op === "+" ? value + right : value - right;
+        }
+        return value;
+      }
+      const answer = addSub();
+      if (pos !== tokens.length || !Number.isFinite(answer)) throw new Error("Invalid expression");
+      return answer;
+    }
+
+    function showStatus(message) {
+      statusEl.textContent = message;
+      window.clearTimeout(showStatus.timer);
+      showStatus.timer = window.setTimeout(() => statusEl.textContent = "", 2400);
+    }
+    function addValue(value) {
+      if (justCalculated && /[0-9.(]/.test(value)) expression = "";
+      justCalculated = false;
+      expression += value;
+      updateDisplay();
+    }
+    function clearAll() {
+      expression = "";
+      justCalculated = false;
+      updateDisplay();
+      showStatus(t("cleared"));
+    }
+    function doBackspace() {
+      expression = expression.slice(0,-1);
+      justCalculated = false;
+      updateDisplay();
+    }
+    function renderHistory() {
+      historyList.replaceChildren();
+      $("historyCount").textContent = String(history.length);
+      if (!history.length) {
+        const li = document.createElement("li");
+        li.textContent = t("noHistory");
+        historyList.appendChild(li);
+        return;
+      }
+      history.slice().reverse().forEach(item => {
+        const li = document.createElement("li");
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = item.expression + " = " + item.result;
+        button.addEventListener("click", () => {
+          expression = item.result;
+          justCalculated = true;
+          updateDisplay();
+        });
+        li.appendChild(button);
+        historyList.appendChild(li);
+      });
+    }
+    function equals() {
+      if (!expression) { showStatus(t("empty")); return; }
+      try {
+        const answer = formatNumber(calculate(expression));
+        history.push({expression, result:answer});
+        if (history.length > 30) history.shift();
+        renderHistory();
+        expression = answer;
+        justCalculated = true;
+        updateDisplay();
+      } catch {
+        showStatus(t("error"));
+      }
+    }
+
+    $("calculatorKeys").addEventListener("click", event => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      if (button.dataset.action === "clear") clearAll();
+      else if (button.dataset.action === "backspace") doBackspace();
+      else if (button.dataset.action === "equals") equals();
+      else if (button.dataset.value) addValue(button.dataset.value);
+    });
+    $("copyButton").addEventListener("click", async () => {
+      const value = resultEl.textContent;
+      if (!value || value === "…" || value === "0" && !expression) {
+        showStatus(t("empty")); return;
+      }
+      try {
+        await navigator.clipboard.writeText(value);
+        showStatus(t("copied"));
+      } catch {
+        showStatus(t("copyFailed"));
+      }
+    });
+    $("historyButton").addEventListener("click", () => {
+      const panel = $("historyPanel");
+      panel.hidden = !panel.hidden;
+      $("historyButton").setAttribute("aria-expanded", String(!panel.hidden));
+      if (!panel.hidden) renderHistory();
+    });
+    $("clearHistoryButton").addEventListener("click", () => {
+      history = [];
+      renderHistory();
+      showStatus(t("historyCleared"));
+    });
+
+    document.addEventListener("keydown", event => {
+      if (/^[0-9.]$/.test(event.key)) addValue(event.key);
+      else if (["+", "-", "*", "/", "(", ")", "%"].includes(event.key)) {
+        addValue(({ "*":"×", "/":"÷", "-":"−" })[event.key] || event.key);
+      } else if (event.key === "Enter" || event.key === "=") {
+        event.preventDefault(); equals();
+      } else if (event.key === "Backspace") doBackspace();
+      else if (event.key === "Escape") clearAll();
+    });
+
+    const menuButton = $("menuButton"), menuPanel = $("menuPanel");
+    menuButton.addEventListener("click", () => {
+      menuPanel.hidden = !menuPanel.hidden;
+      menuButton.setAttribute("aria-expanded", String(!menuPanel.hidden));
+    });
+    document.addEventListener("click", event => {
+      if (!menuPanel.hidden && !menuPanel.contains(event.target) && !menuButton.contains(event.target)) {
+        menuPanel.hidden = true;
+        menuButton.setAttribute("aria-expanded","false");
+      }
+    });
+    function applyLanguage() {
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.dataset.i18n;
+        if (words[language][key]) el.textContent = t(key);
+      });
+      $("languageButton").textContent = t("language");
+      document.documentElement.lang = language;
+      document.querySelector(".calculator-heading").textContent = language === "ur" ? "RDE کیلکولیٹر" : "RDE Calculator";
+      $("shareButton").textContent = language === "ur" ? "ویب سائٹ شیئر کریں" : "Share Website";
+      $("footerShareButton").textContent = language === "ur" ? "ویب سائٹ شیئر کریں" : "Share Website";
+      $("copyButton").textContent = t("copy");
+      $("historyButton").textContent = t("history");
+      $("clearHistoryButton").textContent = t("clearHistory");
+      if (!$("historyPanel").hidden) renderHistory();
+    }
+    try { language = localStorage.getItem("rde-language") === "ur" ? "ur" : "en"; } catch {}
+    $("languageButton").addEventListener("click", () => {
+      language = language === "en" ? "ur" : "en";
+      try { localStorage.setItem("rde-language",language); } catch {}
+      applyLanguage();
+      menuPanel.hidden = true;
+      menuButton.setAttribute("aria-expanded","false");
+    });
+
+    async function shareWebsite() {
+      const url = window.location.href;
+      try {
+        if (navigator.share) await navigator.share({title:"RDE Calculator",text:"RDE Calculator by RAZA DIGITAL EMPIRE",url});
+        else if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(url);
+          showStatus(language === "ur" ? "لنک کاپی ہوگیا۔" : "Page link copied.");
+        } else window.prompt("Copy page link:",url);
+      } catch (error) {
+        if (error.name !== "AbortError") showStatus(language === "ur" ? "شیئر نہیں ہو سکا۔" : "Sharing failed.");
+      }
+    }
+    $("shareButton").addEventListener("click", () => { menuPanel.hidden = true; shareWebsite(); });
+    $("footerShareButton").addEventListener("click",shareWebsite);
+
+    applyLanguage();
+    updateDisplay();
+    renderHistory();
+  })();
+  </script>
+</body>
+          </html>
