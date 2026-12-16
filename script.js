@@ -353,6 +353,18 @@
           ? '<a class="search-result-item" href="calculator.html" data-calculator-link></a>'
           : '<p class="coming-soon-label"></p>'}
       </section>
+
+      <footer class="footer">
+        <div class="brand-footer">
+          <div class="footer-logo">
+            <img src="rde-logo.png" alt="RDE Logo"
+              style="display:block;width:70px;height:70px;object-fit:contain;">
+          </div>
+          <h2>RAZA DIGITAL EMPIRE</h2>
+          <p>Building a Smarter Digital World</p>
+        </div>
+        <p class="copyright">© 2026 RAZA DIGITAL EMPIRE. All Rights Reserved.</p>
+      </footer>
     `;
 
     setLanguageText($(".updates-title", main), text(category.key));
