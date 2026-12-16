@@ -7,6 +7,10 @@
   const main = $("#mainContent");
   if (!main) return;
 
+  const siteFooter = $(".footer");
+  const footerLinks = $(".footer-links", siteFooter);
+  const footerCopyright = $(".copyright", siteFooter);
+
   const STORAGE_KEY = "rde-language";
 
   const readLanguage = () => {
@@ -353,19 +357,12 @@
           ? '<a class="search-result-item" href="calculator.html" data-calculator-link></a>'
           : '<p class="coming-soon-label"></p>'}
       </section>
-
-      <footer class="footer">
-        <div class="brand-footer">
-          <div class="footer-logo">
-            <img src="rde-logo.png" alt="RDE Logo"
-              style="display:block;width:70px;height:70px;object-fit:contain;">
-          </div>
-          <h2>RAZA DIGITAL EMPIRE</h2>
-          <p>Building a Smarter Digital World</p>
-        </div>
-        <p class="copyright">© 2026 RAZA DIGITAL EMPIRE. All Rights Reserved.</p>
-      </footer>
     `;
+
+    if (footerLinks) footerLinks.style.display = "none";
+    if (footerCopyright) {
+      footerCopyright.textContent = "© 2026 RAZA DIGITAL EMPIRE. All Rights Reserved.";
+    }
 
     setLanguageText($(".updates-title", main), text(category.key));
     setLanguageText($(".information-message", main), text("categoryMessage"));
@@ -403,6 +400,7 @@
   function restoreHome(scroll = true) {
     currentCategory = null;
     updateSelectedNavigation();
+    if (footerLinks) footerLinks.style.display = "";
     main.innerHTML = originalHome;
     applyLanguage();
 
