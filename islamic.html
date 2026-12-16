@@ -55,11 +55,16 @@ body main section{
  line-height:1;
 }
 
+/* Keep the menu attached to the global header button */
+.header-actions{
+ position:relative;
+}
+
 /* Menu panel */
 #options{
  position:absolute;
- right:5%;
- top:100%;
+ right:0;
+ top:calc(100% + 7px);
  z-index:200;
  min-width:190px;
  background:#061e50!important;
