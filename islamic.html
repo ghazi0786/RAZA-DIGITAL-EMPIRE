@@ -308,20 +308,33 @@ body main section{
 
 <body>
 
-<div class="page-top">
- <a href="index.html">← RAZA DIGITAL EMPIRE</a>
+<header class="header" id="home">
 
- <button id="dots" aria-label="Menu">☰</button>
+ <a class="brand" href="index.html" aria-label="RAZA DIGITAL EMPIRE Home">
+  <div class="brand-logo">
+   <img src="rde-logo.png" alt="RDE Logo"
+    style="display:block;width:70px;height:70px;object-fit:contain;">
+  </div>
+  <div class="brand-text">
+   <h1>RAZA DIGITAL EMPIRE</h1>
+   <p>Building a Smarter Digital World</p>
+  </div>
+ </a>
 
- <div id="options" hidden>
-  <button id="language">Language: English</button>
-  <a href="about.html" data-en="About Us" data-ur="ہمارے بارے میں">About Us</a>
-  <a href="privacy.html" data-en="Privacy Policy" data-ur="رازداری کی پالیسی">Privacy Policy</a>
-  <button id="share">Share Website</button>
-  <a href="about.html#contact" data-en="Contact Us" data-ur="رابطہ کریں">Contact Us</a>
+ <div class="header-actions">
+  <button id="dots" class="menu-button" type="button"
+   aria-label="Open menu" aria-expanded="false">☰</button>
+
+  <div id="options" class="menu-panel" hidden>
+   <button id="language" type="button">Language: English</button>
+   <a href="about.html" data-en="About Us" data-ur="ہمارے بارے میں">About Us</a>
+   <a href="privacy.html" data-en="Privacy Policy" data-ur="رازداری کی پالیسی">Privacy Policy</a>
+   <button id="share" type="button">Share Website</button>
+   <a href="about.html#contact" data-en="Contact Us" data-ur="رابطہ کریں">Contact Us</a>
+  </div>
  </div>
 
-</div>
+</header>
 
 <nav class="navigation" aria-label="Main Navigation">
 
