@@ -40,54 +40,9 @@ body main section{
  text-decoration:none;
 }
 
-#dots{
- display:flex;
- align-items:center;
- justify-content:center;
- width:42px;
- height:42px;
- padding:0;
- background:transparent!important;
- color:#fff0b5!important;
- border:0;
- border-radius:0;
- font-size:30px;
- line-height:1;
-}
-
-/* Keep the dropdown above the sticky navigation, like the homepage menu */
+/* Keep the header and its dropdown above the navigation */
 .header{
  z-index:101!important;
-}
-
-/* Menu panel: match the homepage dropdown position */
-#options{
- position:absolute;
- right:14px;
- top:calc(100% + 7px);
- z-index:200;
- min-width:190px;
- background:#061e50!important;
- border:1px solid #e8bd55;
- border-radius:10px;
- padding:10px;
-}
-
-#options[hidden]{
- display:none;
-}
-
-#options button,
-#options a{
- display:block;
- width:100%;
- padding:10px;
- color:#ffffff!important;
- background:#061e50!important;
- border:0;
- text-align:left;
- text-decoration:none;
- cursor:pointer;
 }
 
 /* Islamic heading */
@@ -511,8 +466,15 @@ body main section{
 let lang=localStorage.getItem("rde-language")||"en";
 
 const cards=[...document.querySelectorAll(".islamic-card")];
+const menuButton=document.getElementById("dots");
 const menu=document.getElementById("options");
 let activeCard=null;
+
+function closeMenu(){
+ if(!menu || !menuButton)return;
+ menu.hidden=true;
+ menuButton.setAttribute("aria-expanded","false");
+}
 
 function showActiveCard(){
  if(!activeCard)return;
@@ -589,13 +551,15 @@ document.getElementById("backHome").onclick=()=>{
  history.back();
 };
 
-document.getElementById("dots").onclick=()=>{
- menu.hidden=!menu.hidden;
-};
+menuButton.addEventListener("click",()=>{
+ const opening=menu.hidden;
+ menu.hidden=!opening;
+ menuButton.setAttribute("aria-expanded",String(opening));
+});
 
 document.addEventListener("click",event=>{
- if(!menu.contains(event.target)&&event.target.id!=="dots"){
-  menu.hidden=true;
+ if(!menu.hidden&&!menu.contains(event.target)&&!menuButton.contains(event.target)){
+  closeMenu();
  }
 });
 
@@ -603,9 +567,11 @@ document.getElementById("language").onclick=()=>{
  lang=lang==="en"?"ur":"en";
  localStorage.setItem("rde-language",lang);
  translate();
+ closeMenu();
 };
 
 document.getElementById("share").onclick=async()=>{
+ closeMenu();
  try{
   if(navigator.share){
    await navigator.share({
