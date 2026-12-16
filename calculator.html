@@ -212,12 +212,6 @@
       <h2>RAZA DIGITAL EMPIRE</h2>
       <p>Building a Smarter Digital World</p>
     </div>
-    <div class="footer-links">
-      <a href="about.html" data-footer="about">About Us</a>
-      <a href="privacy.html" data-footer="privacy">Privacy Policy</a>
-      <button id="footerShareButton" type="button">Share Website</button>
-      <a href="about.html#contact" data-footer="contact">Contact Us</a>
-    </div>
     <p class="copyright">© 2026 RAZA DIGITAL EMPIRE. All Rights Reserved.</p>
   </footer>
 
@@ -449,7 +443,6 @@
       document.documentElement.lang = language;
       document.querySelector(".calculator-heading").textContent = language === "ur" ? "RDE کیلکولیٹر" : "RDE Calculator";
       $("shareButton").textContent = language === "ur" ? "ویب سائٹ شیئر کریں" : "Share Website";
-      $("footerShareButton").textContent = language === "ur" ? "ویب سائٹ شیئر کریں" : "Share Website";
       $("copyButton").textContent = t("copy");
       $("historyButton").textContent = t("history");
       $("clearHistoryButton").textContent = t("clearHistory");
@@ -477,7 +470,6 @@
       }
     }
     $("shareButton").addEventListener("click", () => { menuPanel.hidden = true; shareWebsite(); });
-    $("footerShareButton").addEventListener("click",shareWebsite);
 
     applyLanguage();
     updateDisplay();
