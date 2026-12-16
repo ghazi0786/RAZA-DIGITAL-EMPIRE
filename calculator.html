@@ -33,7 +33,7 @@
     #historyList { display:grid; gap:7px; margin:0; padding:0; list-style:none; }
     #historyList li { padding:9px; border:1px solid rgba(232,189,85,.55); border-radius:7px; color:#fff; overflow-wrap:anywhere; }
     #historyList button { display:block; width:100%; border:0; background:transparent; color:inherit; text-align:right; font:inherit; }
-    .calc-back-link { display:inline-block; margin-bottom:14px; padding:8px 12px; border:1px solid #e8bd55; border-radius:8px; color:#fff0b5; }
+    .calc-back-link { display:inline-block; margin-bottom:14px; padding:2px 6px; border:2px outset buttonborder; border-radius:2px; background:#ffffff; color:#000000; font:inherit; }
     @media(max-width:420px) {
       .calculator-main { width:calc(100% - 18px); margin-top:18px; }
       .calculator-card { padding:11px; }
@@ -235,11 +235,11 @@
     let language = "en";
 
     const words = {
-      en: { back:"Back to Tools", copy:"Copy Result", history:"History", clearHistory:"Clear History",
+      en: { back:"Back", copy:"Copy Result", history:"History", clearHistory:"Clear History",
         copied:"Result copied.", copyFailed:"Could not copy the result.", cleared:"Cleared.",
         historyCleared:"History cleared.", error:"Invalid expression.", empty:"Enter a calculation first.",
         noHistory:"No calculations yet.", language:"Language: English" },
-      ur: { back:"واپس ٹولز", copy:"نتیجہ کاپی کریں", history:"ہسٹری", clearHistory:"ہسٹری صاف کریں",
+      ur: { back:"واپس", copy:"نتیجہ کاپی کریں", history:"ہسٹری", clearHistory:"ہسٹری صاف کریں",
         copied:"نتیجہ کاپی ہوگیا۔", copyFailed:"نتیجہ کاپی نہیں ہو سکا۔", cleared:"صاف ہوگیا۔",
         historyCleared:"ہسٹری صاف ہوگئی۔", error:"غلط حساب۔", empty:"پہلے حساب درج کریں۔",
         noHistory:"ابھی کوئی حساب موجود نہیں۔", language:"زبان: اردو" }
