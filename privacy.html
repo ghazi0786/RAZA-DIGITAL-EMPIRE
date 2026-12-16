@@ -21,6 +21,19 @@
 <p>Building a Smarter Digital World</p>
 </div>
 </a>
+
+<div class="header-actions">
+  <button id="menuButton" class="menu-button" type="button"
+    aria-label="Open menu" aria-expanded="false">☰</button>
+
+  <div id="menuPanel" class="menu-panel" hidden>
+    <button id="languageButton" type="button">Language: English</button>
+    <a href="about.html">About Us</a>
+    <a href="privacy.html">Privacy Policy</a>
+    <button id="shareButton" type="button">Share Website</button>
+    <a href="about.html#contact">Contact Us</a>
+  </div>
+</div>
 </header>
 
 <nav class="navigation">
@@ -143,7 +156,51 @@ urdu ? "پرائیویسی سے متعلق سوالات کے لیے واٹس ا�
 "For privacy-related questions, contact us through WhatsApp.";
 }
 
-renderPolicy(localStorage.getItem("rde-language") || "en");
+let currentLanguage = localStorage.getItem("rde-language") || "en";
+renderPolicy(currentLanguage);
+
+const menuButton = document.getElementById("menuButton");
+const menuPanel = document.getElementById("menuPanel");
+const languageButton = document.getElementById("languageButton");
+
+function closeMenu() {
+  menuPanel.hidden = true;
+  menuButton.setAttribute("aria-expanded", "false");
+}
+
+languageButton.textContent = currentLanguage === "ur" ? "زبان: اردو" : "Language: English";
+
+menuButton.addEventListener("click", () => {
+  const opening = menuPanel.hidden;
+  menuPanel.hidden = !opening;
+  menuButton.setAttribute("aria-expanded", String(opening));
+});
+
+document.addEventListener("click", event => {
+  if (!menuPanel.hidden && !menuPanel.contains(event.target) && !menuButton.contains(event.target)) {
+    closeMenu();
+  }
+});
+
+languageButton.addEventListener("click", () => {
+  currentLanguage = currentLanguage === "en" ? "ur" : "en";
+  localStorage.setItem("rde-language", currentLanguage);
+  renderPolicy(currentLanguage);
+  languageButton.textContent = currentLanguage === "ur" ? "زبان: اردو" : "Language: English";
+  closeMenu();
+});
+
+document.getElementById("shareButton").addEventListener("click", async () => {
+  closeMenu();
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: "RAZA DIGITAL EMPIRE", url: location.href });
+    } else if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(location.href);
+      alert(currentLanguage === "ur" ? "ویب سائٹ کا لنک کاپی ہوگیا۔" : "Website link copied.");
+    }
+  } catch (error) {}
+});
 </script>
 </body>
 </html>
