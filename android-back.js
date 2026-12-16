@@ -1,7 +1,6 @@
 /* RDE Android Back Navigation
-   Keeps the website's own Back buttons working while allowing the phone's
-   system Back button to leave the site instead of stepping through
-   every internal page visit.
+   Keeps website-initiated Back actions inside the site.
+   The phone/browser Back action can leave the site from its Home state.
 */
 (function () {
   "use strict";
@@ -10,8 +9,6 @@
   var ownBackPending = 0;
 
   // Remember the external page that opened this visit to the website.
-  // Refresh the saved destination if the user later re-enters from another
-  // external page in the same browser tab.
   try {
     var referrer = document.referrer;
     if (referrer) {
@@ -24,28 +21,35 @@
     // Continue safely if storage or URL parsing is unavailable.
   }
 
-  // About Us and Privacy Policy are full-page documents without their own
-  // in-page Back controls. Add one guard entry so the phone's Back action
-  // is caught on these pages instead of returning through older site visits.
+  // About Us and Privacy Policy need one guard entry for the phone's Back action.
   if (/\/(?:about|privacy)\.html$/i.test(window.location.pathname)) {
     window.history.pushState({ rdeAndroidBackGuard: true }, "", window.location.href);
   }
 
-  // Mark only history.back() calls initiated by the website's own controls.
-  // Their existing popstate handlers will continue to manage in-site Back.
+  // Identify Back actions initiated by the website's own controls.
   var originalBack = window.history.back.bind(window.history);
   window.history.back = function () {
     ownBackPending += 1;
     originalBack();
   };
 
-  window.addEventListener("popstate", function () {
+  window.addEventListener("popstate", function (event) {
+    // Do not treat an in-site Back action as a request to leave the website.
     if (ownBackPending > 0) {
       ownBackPending -= 1;
       return;
     }
 
-    // A phone/browser Back action should return to the external entry page.
+    // Home/category and About/Privacy guard history entries belong to the site.
+    var state = event.state;
+    if (state && (state.rdePage === "home" ||
+                  state.rdePage === "category" ||
+                  state.rdeAndroidBackGuard === true)) {
+      return;
+    }
+
+    // A phone/browser Back action from the site's outermost entry may leave
+    // for the external page that originally opened the website.
     try {
       var exitUrl = sessionStorage.getItem(EXIT_URL_KEY);
       if (exitUrl && new URL(exitUrl).origin !== window.location.origin) {
