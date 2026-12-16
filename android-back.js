@@ -1,5 +1,5 @@
 /* RDE Android Back Navigation
-   Keeps website's own Back buttons working while allowing the phone's
+   Keeps the website's own Back buttons working while allowing the phone's
    system Back button to leave the site instead of stepping through
    every internal page visit.
 */
@@ -7,15 +7,16 @@
   "use strict";
 
   var EXIT_URL_KEY = "rde-external-entry-url";
-  var ownBackRequested = false;
+  var ownBackPending = 0;
 
-  // Remember the first external page that opened this website in this tab.
+  // Remember the external page that opened this visit to the website.
+  // Refresh the saved destination if the user later re-enters from another
+  // external page in the same browser tab.
   try {
     var referrer = document.referrer;
     if (referrer) {
       var referrerUrl = new URL(referrer);
-      if (referrerUrl.origin !== window.location.origin &&
-          !sessionStorage.getItem(EXIT_URL_KEY)) {
+      if (referrerUrl.origin !== window.location.origin) {
         sessionStorage.setItem(EXIT_URL_KEY, referrerUrl.href);
       }
     }
@@ -23,21 +24,21 @@
     // Continue safely if storage or URL parsing is unavailable.
   }
 
-  // Mark history.back() calls made by the website's own Back controls.
-  // Those should continue to use the existing in-site navigation logic.
+  // Mark only history.back() calls initiated by the website's own controls.
+  // Their existing popstate handlers will continue to manage in-site Back.
   var originalBack = window.history.back.bind(window.history);
   window.history.back = function () {
-    ownBackRequested = true;
+    ownBackPending += 1;
     originalBack();
   };
 
   window.addEventListener("popstate", function () {
-    if (ownBackRequested) {
-      ownBackRequested = false;
+    if (ownBackPending > 0) {
+      ownBackPending -= 1;
       return;
     }
 
-    // A phone/browser Back action should leave the site in one step.
+    // A phone/browser Back action should return to the external entry page.
     try {
       var exitUrl = sessionStorage.getItem(EXIT_URL_KEY);
       if (exitUrl && new URL(exitUrl).origin !== window.location.origin) {
