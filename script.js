@@ -54,6 +54,7 @@
       contact: "Contact Us",
       back: "Back",
       comingSoon: "Coming Soon",
+      rdeCalculator: "RDE Calculator",
       categoryMessage: "Content in this section will be added soon.",
       shareError: "Sharing is not available on this device.",
       copyright: "© 2026 RAZA DIGITAL EMPIRE. All Rights Reserved."
@@ -91,6 +92,7 @@
       contact: "رابطہ کریں",
       back: "واپس",
       comingSoon: "جلد دستیاب ہوگا",
+      rdeCalculator: "آر ڈی ای کیلکولیٹر",
       categoryMessage: "اس سیکشن کا مواد جلد شامل کیا جائے گا۔",
       shareError: "اس ڈیوائس پر شیئر کی سہولت دستیاب نہیں۔",
       copyright: "© 2026 رضا ڈیجیٹل ایمپائر۔ جملہ حقوق محفوظ ہیں۔"
@@ -338,6 +340,8 @@
     currentCategory = category;
     updateSelectedNavigation(category.id);
 
+    const isToolsCategory = category.id === "digital-tools";
+
     main.innerHTML = `
       <section class="content-panel category-coming-soon">
         <button class="back-button" type="button" data-action="back">
@@ -345,13 +349,19 @@
         </button>
         <h2 class="updates-title"></h2>
         <p class="information-message"></p>
-        <p class="coming-soon-label"></p>
+        ${isToolsCategory
+          ? '<a class="search-result-item" href="calculator.html" data-calculator-link></a>'
+          : '<p class="coming-soon-label"></p>'}
       </section>
     `;
 
     setLanguageText($(".updates-title", main), text(category.key));
     setLanguageText($(".information-message", main), text("categoryMessage"));
-    setLanguageText($(".coming-soon-label", main), text("comingSoon"));
+    if (isToolsCategory) {
+      setLanguageText($("[data-calculator-link]", main), text("rdeCalculator"));
+    } else {
+      setLanguageText($(".coming-soon-label", main), text("comingSoon"));
+    }
 
     if (scroll) {
       window.scrollTo({ top: 0, behavior: "auto" });
