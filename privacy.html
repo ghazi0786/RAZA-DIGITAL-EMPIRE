@@ -36,12 +36,13 @@
 </div>
 </header>
 
-<nav class="navigation">
-<a href="index.html">Home</a>
-<a href="index.html#categories">Games</a>
-<a href="index.html#categories">Apps</a>
-<a href="index.html#categories">Wallpapers</a>
-<a href="islamic.html">Islamic</a>
+<nav class="navigation" aria-label="Main Navigation">
+<a href="index.html" data-nav="home">Home</a>
+<a href="index.html#category-online-games" data-nav="games">Games</a>
+<a href="index.html#category-online-apps" data-nav="apps">Apps</a>
+<a href="index.html#category-wallpapers" data-nav="wallpapers">Images</a>
+<a href="index.html#category-digital-tools" data-nav="tools">Tools</a>
+<a href="islamic.html" data-nav="islamic">Islamic</a>
 </nav>
 
 <main>
@@ -136,6 +137,13 @@ function renderPolicy(lang){
 const urdu = lang === "ur";
 document.documentElement.lang = lang;
 document.documentElement.dir = urdu ? "rtl" : "ltr";
+
+const navigationLabels = urdu
+  ? {home:"ہوم", games:"گیمز", apps:"ایپس", wallpapers:"تصاویر", tools:"ٹولز", islamic:"اسلامی"}
+  : {home:"Home", games:"Games", apps:"Apps", wallpapers:"Images", tools:"Tools", islamic:"Islamic"};
+document.querySelectorAll(".navigation a[data-nav]").forEach(link => {
+  link.textContent = navigationLabels[link.dataset.nav];
+});
 
 document.getElementById("pageTitle").textContent =
 urdu ? "پرائیویسی پالیسی" : "Privacy Policy";
