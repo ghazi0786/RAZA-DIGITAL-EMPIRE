@@ -24,6 +24,13 @@
     // Continue safely if storage or URL parsing is unavailable.
   }
 
+  // About Us and Privacy Policy are full-page documents without their own
+  // in-page Back controls. Add one guard entry so the phone's Back action
+  // is caught on these pages instead of returning through older site visits.
+  if (/\/(?:about|privacy)\.html$/i.test(window.location.pathname)) {
+    window.history.pushState({ rdeAndroidBackGuard: true }, "", window.location.href);
+  }
+
   // Mark only history.back() calls initiated by the website's own controls.
   // Their existing popstate handlers will continue to manage in-site Back.
   var originalBack = window.history.back.bind(window.history);
