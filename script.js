@@ -365,7 +365,9 @@
     }
 
     setLanguageText($(".updates-title", main), text(category.key));
-    setLanguageText($(".information-message", main), text("categoryMessage"));
+    const informationMessage = $(".information-message", main);
+    informationMessage.hidden = isToolsCategory;
+    if (!isToolsCategory) setLanguageText(informationMessage, text("categoryMessage"));
     if (isToolsCategory) {
       setLanguageText($("[data-calculator-label]", main), text("rdeCalculator"));
     } else {
