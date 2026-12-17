@@ -1242,6 +1242,7 @@ body,
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 13px;
   min-height: 150px;
   margin-top: 0;
   padding: 18px 10px;
@@ -1257,6 +1258,15 @@ body,
   font-weight: 700;
   box-shadow: 0 5px 14px rgba(7, 35, 83, .1);
   transition: transform .18s ease, box-shadow .18s ease;
+}
+
+@media (max-width: 600px) {
+  .content-panel.category-coming-soon a.search-result-item[data-calculator-link] {
+    min-height: 125px;
+    gap: 9px;
+    padding: 13px 7px;
+    border-radius: 11px;
+  }
 }
 
 .content-panel.category-coming-soon a.search-result-item[data-calculator-link]:hover {
