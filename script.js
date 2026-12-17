@@ -226,8 +226,8 @@
 
     setText("#shareButton", t.share);
     setText("#footerShareButton", t.share);
-    setText("#copyrightText", t.copyright);
-    setText(".copyright", t.copyright);
+    setText("#copyrightText", "© 2026 RAZA DIGITAL EMPIRE. All Rights Reserved.");
+    setText(".copyright", "© 2026 RAZA DIGITAL EMPIRE. All Rights Reserved.");
 
     updateMenu();
 
