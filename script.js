@@ -354,7 +354,7 @@
         <h2 class="updates-title"></h2>
         <p class="information-message"></p>
         ${isToolsCategory
-          ? '<a class="search-result-item" href="calculator.html" data-calculator-link></a>'
+          ? '<a class="search-result-item" href="calculator.html" data-calculator-link><svg class="calculator-link-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><rect x="7" y="5" width="10" height="4" rx="1"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01"/></svg><span data-calculator-label></span></a>'
           : '<p class="coming-soon-label"></p>'}
       </section>
     `;
@@ -367,7 +367,7 @@
     setLanguageText($(".updates-title", main), text(category.key));
     setLanguageText($(".information-message", main), text("categoryMessage"));
     if (isToolsCategory) {
-      setLanguageText($("[data-calculator-link]", main), text("rdeCalculator"));
+      setLanguageText($("[data-calculator-label]", main), text("rdeCalculator"));
     } else {
       setLanguageText($(".coming-soon-label", main), text("comingSoon"));
     }
