@@ -547,9 +547,7 @@ function translate(){
   lang==="ur"?"← واپس":"← Back";
 
  document.getElementById("footerTagline").textContent=
-  lang==="ur"
-   ?"ایک بہتر ڈیجیٹل دنیا کی تعمیر"
-   :"Building a Smarter Digital World";
+  "Building a Smarter Digital World";
 
  document.querySelectorAll("[data-en][data-ur]").forEach(el=>{
   el.textContent=lang==="ur"?el.dataset.ur:el.dataset.en;
