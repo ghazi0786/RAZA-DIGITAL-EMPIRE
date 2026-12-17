@@ -1587,3 +1587,10 @@ body,
 }
 
 /* Games icon uses the selected navigation link color automatically. */
+
+/* Back button colors matching Islamic Section */
+.back-button {
+  background-color: #061e50;
+  color: #e8bd55;
+  border-color: #e8bd55;
+}
