@@ -1,6 +1,6 @@
 /* RDE Android Back Navigation
    Keep Android Back navigation inside the current RDE page flow.
-   In-page category navigation is handled by each page's own history.
+   Website-owned Back controls continue to use the page's own history.
 */
 (function () {
   "use strict";
@@ -11,39 +11,42 @@
                    path === "/" ||
                    path === "";
 
-  // Add a guard after the homepage's normal Home history entry.
-  function addHomeGuard() {
-    if (!isHomePage || window.location.hash !== "") return;
+  if (!isHomePage) return;
 
+  // Place one guard immediately after the real Home state.
+  // Do not add it while a category detail state is active.
+  function ensureHomeGuard() {
     var state = window.history.state;
-    if (state && state.rdePage === "home" && !state.rdeAndroidBackGuard) {
-      window.history.pushState(
-        { rdeAndroidBackGuard: true },
-        "",
-        window.location.href
-      );
+
+    if (!state || state.rdePage !== "home" || state.rdeAndroidBackGuard) {
+      return;
     }
+
+    window.history.pushState(
+      { rdeAndroidBackGuard: true },
+      "",
+      window.location.href
+    );
   }
 
-  // Wait until the homepage script has initialized its history state.
+  // script.js initializes the Home/category history before this load event.
   if (document.readyState === "complete") {
-    addHomeGuard();
+    ensureHomeGuard();
   } else {
-    window.addEventListener("load", addHomeGuard, { once: true });
+    window.addEventListener("load", ensureHomeGuard, { once: true });
   }
 
-  // Do not intercept history.back(): website-owned Back buttons must
-  // continue to move back exactly one in-page step.
-  window.addEventListener("popstate", function (event) {
-    if (!isHomePage) return;
+  // Recheck after a page is restored from the browser's back-forward cache.
+  window.addEventListener("pageshow", ensureHomeGuard);
 
-    // When Android Back reaches the Home entry, restore the guard.
+  // When Android Back reaches Home, put the guard back after the page's
+  // own popstate handler has finished restoring the Home view.
+  window.addEventListener("popstate", function (event) {
     if (event.state && event.state.rdePage === "home") {
-      window.history.pushState(
-        { rdeAndroidBackGuard: true },
-        "",
-        window.location.href
-      );
+      window.setTimeout(ensureHomeGuard, 0);
     }
   });
+
+  // Intentionally do not override history.back(): the website's own
+  // Back buttons must still move through category levels normally.
 })();
