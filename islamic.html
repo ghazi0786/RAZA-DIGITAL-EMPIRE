@@ -121,6 +121,17 @@ body main section{
  font-size:16px;
 }
 
+#backMainHome{
+ display:block;
+ margin:12px 5% 16px;
+ padding:10px 18px;
+ background:#061e50!important;
+ color:#e8bd55!important;
+ border:1px solid #e8bd55;
+ border-radius:8px;
+ font-size:16px;
+}
+
 #detailTitle{
  color:#e8bd55!important;
  font-size:25px;
@@ -307,6 +318,8 @@ body main section{
 
   </nav>
 
+
+<button id="backMainHome" type="button">← Back</button>
 
 <header class="islamic-head" id="islamicHeader">
  <h1 id="heading">Islamic Section</h1>
@@ -549,6 +562,10 @@ cards.forEach(card=>{
 
 document.getElementById("backHome").onclick=()=>{
  history.back();
+};
+
+document.getElementById("backMainHome").onclick=()=>{
+ location.href="index.html";
 };
 
 menuButton.addEventListener("click",()=>{
