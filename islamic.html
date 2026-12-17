@@ -509,6 +509,7 @@ function openCard(card,addHistory=true){
  activeCard=card;
 
  document.getElementById("islamicHeader").style.display="none";
+ document.getElementById("backMainHome").style.display="none";
  document.getElementById("categories").style.display="none";
  document.getElementById("detail").style.display="block";
  window.scrollTo({top:0,behavior:"smooth"});
@@ -607,6 +608,7 @@ function showCategories(){
  document.getElementById("detail").style.display="none";
  document.getElementById("categories").style.display="grid";
  document.getElementById("islamicHeader").style.display="block";
+ document.getElementById("backMainHome").style.display="block";
  translate();
 }
 
