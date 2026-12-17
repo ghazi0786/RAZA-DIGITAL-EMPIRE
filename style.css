@@ -1242,6 +1242,8 @@ body,
   display: flex;
   align-items: center;
   justify-content: center;
+  width: calc((min(1200px, 100vw - 32px) - 51px) / 4);
+  margin-right: auto;
   gap: 13px;
   min-height: 150px;
   margin-top: 0;
@@ -1260,8 +1262,15 @@ body,
   transition: transform .18s ease, box-shadow .18s ease;
 }
 
+@media (min-width: 601px) and (max-width: 900px) {
+  .content-panel.category-coming-soon a.search-result-item[data-calculator-link] {
+    width: calc((100vw - 49px) / 2);
+  }
+}
+
 @media (max-width: 600px) {
   .content-panel.category-coming-soon a.search-result-item[data-calculator-link] {
+    width: calc((100vw - 43px) / 2);
     min-height: 125px;
     gap: 9px;
     padding: 13px 7px;
