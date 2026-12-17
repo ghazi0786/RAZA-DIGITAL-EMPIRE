@@ -1592,5 +1592,6 @@ body,
 .back-button {
   background-color: #061e50;
   color: #e8bd55;
-  border-color: #e8bd55;
+  border: 1px solid #e8bd55;
+  border-radius: 8px;
 }
