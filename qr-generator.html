@@ -164,7 +164,6 @@
 <div class="qrg-grid" id="qrgCategories">
 <button class="qrg-category" data-mode="text" type="button"><span class="qrg-icon"><svg viewBox="0 0 64 64" width="35" height="35" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 9h38v46H13zM21 20h22M21 29h22M21 38h12"/><path d="m36 48 16-16 6 6-16 16-8 2z"/></svg></span><span data-i18n="text">Text / Words</span></button>
 <button class="qrg-category" data-mode="link" type="button"><span class="qrg-icon"><svg viewBox="0 0 64 64" width="35" height="35" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="24"/><path d="M8 32h48M32 8c13 13 13 35 0 48M32 8c-13 13-13 35 0 48M12 20h40M12 44h40"/></svg></span><span data-i18n="link">Website / Link</span></button>
-<button class="qrg-category" data-mode="image" type="button"><span class="qrg-icon"><svg viewBox="0 0 64 64" width="35" height="35" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12h48v40H8z"/><path d="m13 45 13-14 9 9 7-7 9 12"/></svg></span><span data-i18n="image">Image / Picture Link</span></button>
 <button class="qrg-category" data-mode="code" type="button"><span class="qrg-icon">&lt;/&gt;</span><span data-i18n="code">Code / Data</span></button>
 <button class="qrg-category" data-mode="contact" type="button"><span class="qrg-icon"><svg viewBox="0 0 64 64" width="35" height="35" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="12" width="52" height="40" rx="4"/><circle cx="23" cy="27" r="7"/><path d="M12 44c2-7 20-7 22 0M39 25h12M39 34h12M39 43h8"/></svg></span><span data-i18n="contactCard">Contact Card</span></button>
 <button class="qrg-category" data-mode="wifi" type="button"><span class="qrg-icon"><svg viewBox="0 0 64 64" width="35" height="35" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 22 Q32 2 56 22 M15 31 Q32 16 49 31 M23 40 Q32 32 41 40 M32 49h.1"/></svg></span><span data-i18n="wifi">Wi-Fi</span></button>
@@ -193,7 +192,6 @@
 <button class="qrg-button" id="resetButton" type="button" data-i18n="reset">Reset</button>
 </div>
 
-<p class="qrg-note" data-i18n="imageNote">For image or file QR codes, use a publicly accessible link. The QR stores the link, not the original image or file.</p>
 
 <div class="qrg-preview" id="qrgPreview" hidden>
 <div id="qrgOutput"></div>
@@ -223,11 +221,10 @@ let language="en",currentMode="",qr=null,logoData="";
 
 const words={
 en:{
-qrgHeading:"QR Code Generator",back:"Back",choose:"Choose QR Code Type",text:"Text / Words",link:"Website / Link",image:"Image / Picture Link",code:"Code / Data",contactCard:"Contact Card",wifi:"Wi-Fi",location:"Location",email:"Email",phone:"Phone Call",sms:"SMS Message",calendar:"Calendar Event",whatsapp:"WhatsApp",qrColor:"QR Color",bgColor:"Background Color",size:"QR Size",logo:"Center Logo (Optional)",generate:"Generate QR",reset:"Reset",png:"Download PNG",svg:"Download SVG",imageNote:"Choose an image. It will be uploaded temporarily and automatically deleted within 24 hours. The QR will work until then.",language:"Language: English",share:"Share Website",about:"About Us",privacy:"Privacy Policy",contact:"Contact Us",generated:"QR Code generated successfully.",invalid:"Please complete the required fields.",invalidLink:"Please enter a valid link.",noQR:"Generate a QR Code first.",logoError:"Could not read the logo image.",downloadError:"Download failed.",
+qrgHeading:"QR Code Generator",back:"Back",choose:"Choose QR Code Type",text:"Text / Words",link:"Website / Link",code:"Code / Data",contactCard:"Contact Card",wifi:"Wi-Fi",location:"Location",email:"Email",phone:"Phone Call",sms:"SMS Message",calendar:"Calendar Event",whatsapp:"WhatsApp",qrColor:"QR Color",bgColor:"Background Color",size:"QR Size",logo:"Center Logo (Optional)",generate:"Generate QR",reset:"Reset",png:"Download PNG",svg:"Download SVG",language:"Language: English",share:"Share Website",about:"About Us",privacy:"Privacy Policy",contact:"Contact Us",generated:"QR Code generated successfully.",invalid:"Please complete the required fields.",invalidLink:"Please enter a valid link.",noQR:"Generate a QR Code first.",logoError:"Could not read the logo image.",downloadError:"Download failed.",
 fields:{
 text:[["content","Enter your text or words","textarea"]],
 link:[["url","Enter website URL","url"]],
-image:[["imageFile","Choose an image","file"]],
 code:[["content","Paste your code or data","textarea"]],
 contact:[["name","Full Name"],["phone","Phone Number"],["email","Email Address","email"],["company","Company"],["website","Website","url"]],
 wifi:[["ssid","Wi-Fi Network Name"],["password","Wi-Fi Password"],["security","Security Type","select",["WPA","WEP","nopass"]],["hidden","Hidden Network?","select",["No","Yes"]]],
@@ -239,11 +236,10 @@ calendar:[["title","Event Title"],["start","Start Date & Time","datetime-local"]
 whatsapp:[["phone","Phone Number (with country code)"],["message","Message","textarea"]]
 }},
 ur:{
-qrgHeading:"کیو آر کوڈ جنریٹر",back:"واپس",choose:"QR کوڈ کی قسم منتخب کریں",text:"الفاظ / تحریر",link:"ویب سائٹ / لنک",image:"تصویر کا لنک",code:"کوڈ / ڈیٹا",contactCard:"رابطہ کارڈ",wifi:"وائی فائی",location:"لوکیشن",email:"ای میل",phone:"فون کال",sms:"SMS پیغام",calendar:"کیلنڈر ایونٹ",whatsapp:"واٹس ایپ",qrColor:"QR کا رنگ",bgColor:"بیک گراؤنڈ کا رنگ",size:"QR کا سائز",logo:"درمیان میں لوگو (اختیاری)",generate:"QR بنائیں",reset:"صاف کریں",png:"PNG ڈاؤن لوڈ",svg:"SVG ڈاؤن لوڈ",imageNote:"تصویر منتخب کریں۔ یہ عارضی طور پر اپ لوڈ ہوگی اور 24 گھنٹے کے اندر خودکار طور پر ختم ہو جائے گی۔ QR بھی اسی وقت تک کام کرے گا۔",language:"زبان: اردو",share:"ویب سائٹ شیئر کریں",about:"ہمارے بارے میں",privacy:"رازداری کی پالیسی",contact:"رابطہ کریں",generated:"QR کوڈ کامیابی سے بن گیا۔",invalid:"براہ کرم ضروری معلومات مکمل کریں۔",invalidLink:"درست لنک درج کریں۔",noQR:"پہلے QR کوڈ بنائیں۔",logoError:"لوگو کی تصویر نہیں پڑھی جا سکی۔",downloadError:"ڈاؤن لوڈ ناکام ہوگیا۔",
+qrgHeading:"کیو آر کوڈ جنریٹر",back:"واپس",choose:"QR کوڈ کی قسم منتخب کریں",text:"الفاظ / تحریر",link:"ویب سائٹ / لنک",code:"کوڈ / ڈیٹا",contactCard:"رابطہ کارڈ",wifi:"وائی فائی",location:"لوکیشن",email:"ای میل",phone:"فون کال",sms:"SMS پیغام",calendar:"کیلنڈر ایونٹ",whatsapp:"واٹس ایپ",qrColor:"QR کا رنگ",bgColor:"بیک گراؤنڈ کا رنگ",size:"QR کا سائز",logo:"درمیان میں لوگو (اختیاری)",generate:"QR بنائیں",reset:"صاف کریں",png:"PNG ڈاؤن لوڈ",svg:"SVG ڈاؤن لوڈ",language:"زبان: اردو",share:"ویب سائٹ شیئر کریں",about:"ہمارے بارے میں",privacy:"رازداری کی پالیسی",contact:"رابطہ کریں",generated:"QR کوڈ کامیابی سے بن گیا۔",invalid:"براہ کرم ضروری معلومات مکمل کریں۔",invalidLink:"درست لنک درج کریں۔",noQR:"پہلے QR کوڈ بنائیں۔",logoError:"لوگو کی تصویر نہیں پڑھی جا سکی۔",downloadError:"ڈاؤن لوڈ ناکام ہوگیا۔",
 fields:{
 text:[["content","اپنے الفاظ یا تحریر درج کریں","textarea"]],
 link:[["url","ویب سائٹ کا لنک","url"]],
-image:[["imageFile","تصویر منتخب کریں","file"]],
 code:[["content","اپنا کوڈ یا ڈیٹا درج کریں","textarea"]],
 contact:[["name","پورا نام"],["phone","فون نمبر"],["email","ای میل","email"],["company","کمپنی"],["website","ویب سائٹ","url"]],
 wifi:[["ssid","وائی فائی نیٹ ورک کا نام"],["password","وائی فائی پاس ورڈ"],["security","سیکیورٹی کی قسم","select",["WPA","WEP","nopass"]],["hidden","کیا نیٹ ورک پوشیدہ ہے؟","select",["No","Yes"]]],
@@ -313,7 +309,7 @@ function value(name){return $("field-"+name)?.value.trim()||""}
 function makePayload(){
 switch(currentMode){
 case"text":case"code":return value("content");
-case"link":case"image":{
+case"link":{
 const url=value("url");if(!/^https?:\/\/\S+$/i.test(url))throw Error("link");return url;
 }
 case"contact":{
@@ -360,49 +356,20 @@ return "https://wa.me/"+phone+"?text="+encodeURIComponent(value("message"));
 throw Error("invalid");
 }
 
-async function uploadImage(file){
-if(!file||!file.type.startsWith("image/"))throw Error("invalidImage");
-if(file.size>2*1024*1024)throw Error("imageTooLarge");
-const form=new FormData();
-form.append("file",file,file.name);
-let response;
-try{
-response=await fetch("https://api.pixelvault.dev/v1/playground/upload",{method:"POST",body:form});
-}catch(error){
-throw Error("uploadNetworkError: "+(error?.message||"Network/CORS error"));
-}
-const responseText=await response.text();
-if(!response.ok)throw Error("uploadHTTP"+response.status+": "+responseText.slice(0,300));
-let result;
-try{result=JSON.parse(responseText)}catch(error){
-throw Error("uploadInvalidResponse: "+responseText.slice(0,300));
-}
-const url=result?.data?.url||result?.url;
-if(typeof url!=="string"||!/^https:\/\/\S+$/i.test(url))throw Error("uploadURLMissing: "+responseText.slice(0,300));
-return url;
-}
-
 async function generateQR(){
 const button=$("generateButton");
 button.disabled=true;
 try{
 if(typeof QRCodeStyling==="undefined"){ $("qrgStatus").textContent="QR library could not load. Check your internet connection.";return}
 let payload;
-if(currentMode==="image"){
-const file=$("field-imageFile")?.files?.[0];
-if(!file)throw Error("invalid");
-$("qrgStatus").textContent=language==="ur"?"تصویر عارضی طور پر اپ لوڈ ہو رہی ہے...":"Uploading image temporarily...";
-payload=await uploadImage(file);
-}else{payload=makePayload()}
+payload=makePayload();
 if(!payload)throw Error("invalid");
 const size=Number($("qrSize").value);
 qr=new QRCodeStyling({width:size,height:size,type:"canvas",data:payload,image:logoData||undefined,margin:12,qrOptions:{errorCorrectionLevel:"H"},imageOptions:{crossOrigin:"anonymous",margin:5,imageSize:.25,hideBackgroundDots:true},dotsOptions:{color:$("qrColor").value,type:"square"},backgroundOptions:{color:$("bgColor").value},cornersSquareOptions:{color:$("qrColor").value,type:"square"},cornersDotOptions:{color:$("qrColor").value,type:"square"}});
 $("qrgOutput").replaceChildren();qr.append($("qrgOutput"));$("qrgPreview").hidden=false;$("qrgStatus").textContent=t("generated");
 }catch(error){
-if(error.message==="invalidImage")$("qrgStatus").textContent=language==="ur"?"براہ کرم درست تصویر منتخب کریں۔":"Please choose a valid image.";
-else if(error.message==="imageTooLarge")$("qrgStatus").textContent=language==="ur"?"تصویر کا سائز 2 MB سے کم ہونا چاہیے۔":"Image must be 2 MB or smaller.";
-else if(error.message==="uploadFailed"||error.name==="TypeError")$("qrgStatus").textContent=language==="ur"?"تصویر اپ لوڈ نہیں ہو سکی۔ دوبارہ کوشش کریں۔":"Image upload failed. Please try again.";
-else $("qrgStatus").textContent=error.message==="link"?t("invalidLink"):t("invalid");
+if(error.message==="link")$("qrgStatus").textContent=t("invalidLink");
+else $("qrgStatus").textContent=t("invalid");
 }finally{button.disabled=false}
 }
 
