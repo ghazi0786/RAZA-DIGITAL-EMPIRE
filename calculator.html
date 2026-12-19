@@ -132,10 +132,10 @@
       <button id="menuButton" class="menu-button" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
       <div id="menuPanel" class="menu-panel" hidden>
         <button id="languageButton" type="button">Language: English</button>
-        <a href="about.html">About Us</a>
-        <a href="privacy.html">Privacy Policy</a>
-        <button id="shareButton" type="button">Share Website</button>
-        <a href="about.html#contact">Contact Us</a>
+        <a href="about.html" data-menu="about">About Us</a>
+        <a href="privacy.html" data-menu="privacy">Privacy Policy</a>
+        <button id="shareButton" data-menu="share" type="button">Share Website</button>
+        <a href="about.html#contact" data-menu="contact">Contact Us</a>
       </div>
     </div>
   </header>
@@ -231,11 +231,13 @@
     const words = {
       en: { back:"Back", home:"Home", games:"Games", apps:"Apps", wallpapers:"Images", tools:"Tools", islamic:"Islamic",
         copy:"Copy Result", history:"History", clearHistory:"Clear History",
+        about:"About Us", privacy:"Privacy Policy", share:"Share Website", contact:"Contact Us",
         copied:"Result copied.", copyFailed:"Could not copy the result.", cleared:"Cleared.",
         historyCleared:"History cleared.", error:"Invalid expression.", empty:"Enter a calculation first.",
         noHistory:"No calculations yet.", language:"Language: English" },
       ur: { back:"واپس", home:"ہوم", games:"گیمز", apps:"ایپس", wallpapers:"تصاویر", tools:"ٹولز", islamic:"اسلامی",
         copy:"نتیجہ کاپی کریں", history:"ہسٹری", clearHistory:"ہسٹری صاف کریں",
+        about:"ہمارے بارے میں", privacy:"رازداری کی پالیسی", share:"ویب سائٹ شیئر کریں", contact:"رابطہ کریں",
         copied:"نتیجہ کاپی ہوگیا۔", copyFailed:"نتیجہ کاپی نہیں ہو سکا۔", cleared:"صاف ہوگیا۔",
         historyCleared:"ہسٹری صاف ہوگئی۔", error:"غلط حساب۔", empty:"پہلے حساب درج کریں۔",
         noHistory:"ابھی کوئی حساب موجود نہیں۔", language:"زبان: اردو" }
@@ -442,7 +444,10 @@
       $("languageButton").textContent = t("language");
       document.documentElement.lang = language;
       document.querySelector(".calculator-heading").textContent = language === "ur" ? "RDE کیلکولیٹر" : "RDE Calculator";
-      $("shareButton").textContent = language === "ur" ? "ویب سائٹ شیئر کریں" : "Share Website";
+      document.querySelectorAll("[data-menu]").forEach(el => {
+        const key = el.dataset.menu;
+        if (words[language][key]) el.textContent = t(key);
+      });
       $("copyButton").textContent = t("copy");
       $("historyButton").textContent = t("history");
       $("clearHistoryButton").textContent = t("clearHistory");
