@@ -327,8 +327,16 @@ const lat=value("latitude"),lon=value("longitude");
 if(!lat||!lon||!Number.isFinite(Number(lat))||!Number.isFinite(Number(lon))||Number(lat)<-90||Number(lat)>90||Number(lon)<-180||Number(lon)>180)throw Error("invalid");
 return "geo:"+lat+","+lon;
 }
-case"email":return "mailto:"+value("email")+"?subject="+encodeURIComponent(value("subject"))+"&body="+encodeURIComponent(value("message"));
-case"phone":return "tel:"+value("phone");
+case"email":{
+const email=value("email");
+if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(email))throw Error("email");
+return "mailto:"+email+"?subject="+encodeURIComponent(value("subject"))+"&body="+encodeURIComponent(value("message"));
+}
+case"phone":{
+const phone=value("phone").replace(/[\\s()-]/g,"");
+if(!/^\\+?\\d{7,15}$/.test(phone))throw Error("phone");
+return "tel:"+phone;
+}
 case"sms":return "SMSTO:"+value("phone")+":"+value("message");
 case"calendar":{
 const start=value("start"),end=value("end");if(!start||!end||new Date(end)<=new Date(start))throw Error("invalid");
