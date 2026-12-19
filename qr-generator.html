@@ -238,7 +238,7 @@ whatsapp:[["phone","Phone Number (with country code)"],["message","Message","tex
 emergency:[["name","Full Name"],["phone","Emergency Contact Number"],["bloodGroup","Blood Group","select",["Not specified","A+","A-","B+","B-","AB+","AB-","O+","O-"]],["notes","Emergency Notes (Optional)","textarea"]]
 }},
 ur:{
-qrgHeading:"کیو آر کوڈ جنریٹر",back:"واپس",choose:"QR کوڈ کی قسم منتخب کریں",text:"الفاظ / تحریر",link:"ویب سائٹ / لنک",code:"کوڈ / ڈیٹا",contactCard:"رابطہ کارڈ",wifi:"وائی فائی",location:"لوکیشن",email:"ای میل",phone:"فون کال",sms:"SMS پیغام",calendar:"کیلنڈر ایونٹ",whatsapp:"واٹس ایپ",qrColor:"QR کا رنگ",bgColor:"بیک گراؤنڈ کا رنگ",size:"QR کا سائز",logo:"درمیان میں لوگو (اختیاری)",generate:"QR بنائیں",reset:"صاف کریں",png:"PNG ڈاؤن لوڈ",svg:"SVG ڈاؤن لوڈ",language:"زبان: اردو",share:"ویب سائٹ شیئر کریں",about:"ہمارے بارے میں",privacy:"رازداری کی پالیسی",contact:"رابطہ کریں",generated:"QR کوڈ کامیابی سے بن گیا۔",invalid:"براہ کرم ضروری معلومات مکمل کریں۔",invalidLink:"درست لنک درج کریں۔",noQR:"پہلے QR کوڈ بنائیں۔",logoError:"لوگو کی تصویر نہیں پڑھی جا سکی۔",downloadError:"ڈاؤن لوڈ ناکام ہوگیا۔",
+qrgHeading:"کیو آر کوڈ جنریٹر",emergency:"ایمرجنسی QR",back:"واپس",choose:"QR کوڈ کی قسم منتخب کریں",text:"الفاظ / تحریر",link:"ویب سائٹ / لنک",code:"کوڈ / ڈیٹا",contactCard:"رابطہ کارڈ",wifi:"وائی فائی",location:"لوکیشن",email:"ای میل",phone:"فون کال",sms:"SMS پیغام",calendar:"کیلنڈر ایونٹ",whatsapp:"واٹس ایپ",qrColor:"QR کا رنگ",bgColor:"بیک گراؤنڈ کا رنگ",size:"QR کا سائز",logo:"درمیان میں لوگو (اختیاری)",generate:"QR بنائیں",reset:"صاف کریں",png:"PNG ڈاؤن لوڈ",svg:"SVG ڈاؤن لوڈ",language:"زبان: اردو",share:"ویب سائٹ شیئر کریں",about:"ہمارے بارے میں",privacy:"رازداری کی پالیسی",contact:"رابطہ کریں",generated:"QR کوڈ کامیابی سے بن گیا۔",invalid:"براہ کرم ضروری معلومات مکمل کریں۔",invalidLink:"درست لنک درج کریں۔",noQR:"پہلے QR کوڈ بنائیں۔",logoError:"لوگو کی تصویر نہیں پڑھی جا سکی۔",downloadError:"ڈاؤن لوڈ ناکام ہوگیا۔",
 fields:{
 text:[["content","اپنے الفاظ یا تحریر درج کریں","textarea"]],
 link:[["url","ویب سائٹ کا لنک","url"]],
@@ -316,7 +316,7 @@ case"emergency":{
 const name=value("name"),phone=value("phone").replace(/[\s()-]/g,"");
 if(!name||!/^\+?\d{7,15}$/.test(phone))throw Error("invalid");
 const blood=value("bloodGroup"),notes=value("notes");
-return ["EMERGENCY INFORMATION","Name: "+name,"Emergency Contact: "+phone,"Blood Group: "+(blood==="Not specified"||blood==="منتخب نہیں"?"Not specified":blood),"Notes: "+(notes||"None")].join("\n");
+return language==="ur"?["ایمرجنسی معلومات","نام: "+name,"ایمرجنسی رابطہ: "+phone,"بلڈ گروپ: "+(blood==="Not specified"||blood==="منتخب نہیں"?"منتخب نہیں":blood),"اضافی معلومات: "+(notes||"کوئی نہیں")].join("\n"):["EMERGENCY INFORMATION","Name: "+name,"Emergency Contact: "+phone,"Blood Group: "+(blood==="Not specified"||blood==="منتخب نہیں"?"Not specified":blood),"Notes: "+(notes||"None")].join("\n");
 }
 case"link":{
 const url=value("url");if(!/^https?:\/\/\S+$/i.test(url))throw Error("link");return url;
