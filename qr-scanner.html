@@ -269,10 +269,10 @@
 
       <div id="menuPanel" class="menu-panel" hidden>
         <button id="languageButton" type="button">Language: English</button>
-        <a href="about.html">About Us</a>
-        <a href="privacy.html">Privacy Policy</a>
-        <button id="shareButton" type="button">Share Website</button>
-        <a href="about.html#contact">Contact Us</a>
+        <a href="about.html" data-menu="about">About Us</a>
+        <a href="privacy.html" data-menu="privacy">Privacy Policy</a>
+        <button id="shareButton" data-menu="share" type="button">Share Website</button>
+        <a href="about.html#contact" data-menu="contact">Contact Us</a>
       </div>
     </div>
   </header>
@@ -380,7 +380,8 @@
         copyFailed:"Could not copy the result.",
         empty:"No QR result available.",
         scanned:"QR code scanned successfully.",
-        language:"Language: English"
+        language:"Language: English",
+        about:"About Us", privacy:"Privacy Policy", share:"Share Website", contact:"Contact Us"
       },
 
       ur: {
@@ -401,7 +402,8 @@
         copyFailed:"نتیجہ کاپی نہیں ہوسکا۔",
         empty:"کوئی QR نتیجہ موجود نہیں۔",
         scanned:"QR کوڈ کامیابی سے اسکین ہوگیا۔",
-        language:"زبان: اردو"
+        language:"زبان: اردو",
+        about:"ہمارے بارے میں", privacy:"رازداری کی پالیسی", share:"ویب سائٹ شیئر کریں", contact:"رابطہ کریں"
       }
     };
 
@@ -425,7 +427,10 @@
       });
 
       $("languageButton").textContent = t("language");
-      $("shareButton").textContent = language === "ur" ? "ویب سائٹ شیئر کریں" : "Share Website";
+      document.querySelectorAll("[data-menu]").forEach(el => {
+        const key = el.dataset.menu;
+        if (words[language][key]) el.textContent = t(key);
+      });
       $("qrPageHeading").textContent = language === "ur" ? "کیو آر اسکینر" : "QR Scanner";
 
       document.documentElement.lang = language;
