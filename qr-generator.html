@@ -287,6 +287,12 @@ input.id="field-"+name;input.name=name;
 input.required=!["company","website","mapurl","description","place","subject"].includes(name);
 wrapper.appendChild(input);$("qrgFields").appendChild(wrapper);
 });
+if(currentMode==="wifi"){
+const security=$("field-security"),password=$("field-password");
+const syncPasswordRequirement=()=>{password.required=security.value!=="nopass";};
+security.addEventListener("change",syncPasswordRequirement);
+syncPasswordRequirement();
+}
 }
 
 function selectMode(mode){
@@ -304,7 +310,11 @@ case"link":case"image":{
 const url=value("url");if(!/^https?:\/\/\S+$/i.test(url))throw Error("link");return url;
 }
 case"contact":return ["BEGIN:VCARD","VERSION:3.0","FN:"+value("name"),"TEL:"+value("phone"),"EMAIL:"+value("email"),"ORG:"+value("company"),"URL:"+value("website"),"END:VCARD"].join("\n");
-case"wifi":return "WIFI:T:"+value("security")+";S:"+value("ssid")+";P:"+value("password")+";H:"+(value("hidden")==="Yes"?"true":"false")+";;";
+case"wifi":{
+const security=value("security"),ssid=value("ssid"),password=value("password");
+if(!ssid||(security!=="nopass"&&!password))throw Error("invalid");
+return "WIFI:T:"+security+";S:"+ssid+";"+(security==="nopass"?"":"P:"+password+";")+"H:"+(value("hidden")==="Yes"?"true":"false")+";;";
+}
 case"location":{
 const map=value("mapurl");if(map){if(!/^https?:\/\/\S+$/i.test(map))throw Error("link");return map}
 const lat=value("latitude"),lon=value("longitude");
