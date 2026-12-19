@@ -1,0 +1,305 @@
+
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#092f78">
+<meta name="description" content="QR Code Generator">
+<title>QR Code Generator</title>
+
+<link rel="stylesheet" href="style.css">
+<script src="android-back.js" defer></script>
+<script src="https://unpkg.com/qr-code-styling@1.6.0/lib/qr-code-styling.js"></script>
+
+<style>
+.qrg-main{width:min(850px,calc(100% - 24px));margin:26px auto 38px}
+.qrg-heading{margin:0 0 18px;color:#fff0b5;text-align:center;font-size:clamp(24px,5vw,32px)}
+.qrg-back{display:inline-block;margin-bottom:14px;padding:10px 18px;border:1px solid #e8bd55;border-radius:8px;background:#061e50;color:#e8bd55}
+.qrg-title{margin:0 0 14px;color:#fff0b5;text-align:center;font-size:20px}
+.qrg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.qrg-category{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-width:0;min-height:125px;padding:13px 7px;border:1px solid #e8bd55;border-bottom:3px solid #e8bd55;border-radius:11px;color:#fff;background:linear-gradient(145deg,#164b9c,#061e50);text-align:center;font-weight:700}
+.qrg-category.active{outline:3px solid #fff0b5;outline-offset:2px}
+.qrg-icon{color:#e8bd55;font-size:35px;line-height:1}
+.qrg-category span:last-child{color:#fff;font-size:14px}
+.qrg-card{padding:clamp(14px,3vw,24px);border:2px solid #e8bd55;border-radius:16px;background:linear-gradient(145deg,#0b347e,#061e50)}
+.qrg-fields{display:grid;gap:12px}
+.qrg-field{display:grid;gap:6px}
+.qrg-field label{color:#fff0b5;font-weight:700;font-size:14px}
+.qrg-field input,.qrg-field textarea,.qrg-field select{width:100%;min-width:0;padding:11px;border:1px solid #e8bd55;border-radius:8px;background:#fff;color:#061e50;font:inherit}
+.qrg-field textarea{min-height:100px;resize:vertical}
+.qrg-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.qrg-option{display:grid;gap:6px;color:#fff0b5;font-size:13px;font-weight:700}
+.qrg-option input,.qrg-option select{width:100%;min-width:0;padding:9px;border:1px solid #e8bd55;border-radius:7px;background:#fff;color:#061e50}
+.qrg-option input[type=color]{height:42px;padding:3px}
+.qrg-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:17px}
+.qrg-button{flex:1 1 130px;min-height:43px;padding:10px 13px;border:1px solid #e8bd55;border-radius:8px;background:#08265f;color:#fff0b5;font-weight:700}
+.qrg-button.primary{background:linear-gradient(145deg,#e8bd55,#f5d987);color:#061e50}
+.qrg-preview{display:grid;justify-items:center;gap:12px;margin-top:20px;padding:15px;border:1px solid #e8bd55;border-radius:11px;background:#fff}
+#qrgOutput{display:grid;place-items:center;width:100%;min-height:100px;overflow:hidden}
+#qrgOutput canvas,#qrgOutput svg{max-width:100%;height:auto}
+.qrg-status{min-height:22px;margin:12px 0 0;color:#fff0b5;text-align:center;font-size:14px}
+.qrg-note{margin:10px 0 0;color:#fff;font-size:13px;line-height:1.6}
+[hidden]{display:none!important}
+@media(max-width:380px){.qrg-main{width:calc(100% - 18px);margin-top:18px}.qrg-options{grid-template-columns:1fr}}
+</style>
+</head>
+
+<body>
+
+<header class="header" id="home">
+<a class="brand" href="index.html" aria-label="Home">
+<div class="brand-logo">
+<img src="rde-logo.png" alt="RDE Logo" style="display:block;width:70px;height:70px;object-fit:contain">
+</div>
+<div class="brand-text">
+<h1>RAZA DIGITAL EMPIRE</h1>
+<p>Building a Smarter Digital World</p>
+</div>
+</a>
+<div class="header-actions">
+<button id="menuButton" class="menu-button" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
+<div id="menuPanel" class="menu-panel" hidden>
+<button id="languageButton" type="button">Language: English</button>
+<a href="about.html">About Us</a>
+<a href="privacy.html">Privacy Policy</a>
+<button id="shareButton" type="button">Share Website</button>
+<a href="about.html#contact">Contact Us</a>
+</div>
+</div>
+</header>
+
+<nav class="navigation" aria-label="Main Navigation">
+<a href="index.html" data-nav="home">Home</a>
+<a href="index.html#category-online-games" data-nav="games">Games</a>
+<a href="index.html#category-online-apps" data-nav="apps">Apps</a>
+<a href="index.html#category-wallpapers" data-nav="wallpapers">Images</a>
+<a href="index.html#category-digital-tools" data-nav="tools">Tools</a>
+<a href="islamic.html" data-nav="islamic">Islamic</a>
+</nav>
+
+<main class="qrg-main">
+<a class="qrg-back" href="index.html#category-digital-tools">← <span data-i18n="back">Back</span></a>
+<h2 class="qrg-heading">QR Code Generator</h2>
+
+<section class="qrg-section">
+<h3 class="qrg-title" data-i18n="choose">Choose QR Code Type</h3>
+<div class="qrg-grid" id="qrgCategories">
+<button class="qrg-category" data-mode="text" type="button"><span class="qrg-icon">Aa</span><span data-i18n="text">Text / Words</span></button>
+<button class="qrg-category" data-mode="link" type="button"><span class="qrg-icon">↗</span><span data-i18n="link">Website / Link</span></button>
+<button class="qrg-category" data-mode="image" type="button"><span class="qrg-icon">▧</span><span data-i18n="image">Image / Picture Link</span></button>
+<button class="qrg-category" data-mode="code" type="button"><span class="qrg-icon">&lt;/&gt;</span><span data-i18n="code">Code / Data</span></button>
+<button class="qrg-category" data-mode="contact" type="button"><span class="qrg-icon">♙</span><span data-i18n="contact">Contact Card</span></button>
+<button class="qrg-category" data-mode="wifi" type="button"><span class="qrg-icon">⌁</span><span data-i18n="wifi">Wi-Fi</span></button>
+<button class="qrg-category" data-mode="location" type="button"><span class="qrg-icon">⌖</span><span data-i18n="location">Location</span></button>
+<button class="qrg-category" data-mode="email" type="button"><span class="qrg-icon">✉</span><span data-i18n="email">Email</span></button>
+<button class="qrg-category" data-mode="phone" type="button"><span class="qrg-icon">☎</span><span data-i18n="phone">Phone Call</span></button>
+<button class="qrg-category" data-mode="sms" type="button"><span class="qrg-icon">SMS</span><span data-i18n="sms">SMS Message</span></button>
+<button class="qrg-category" data-mode="calendar" type="button"><span class="qrg-icon">▦</span><span data-i18n="calendar">Calendar Event</span></button>
+<button class="qrg-category" data-mode="whatsapp" type="button"><span class="qrg-icon">◉</span><span data-i18n="whatsapp">WhatsApp</span></button>
+</div>
+</section>
+
+<section class="qrg-card" id="qrgEditor" hidden>
+<h3 class="qrg-title" id="qrgFormTitle"></h3>
+<div class="qrg-fields" id="qrgFields"></div>
+
+<div class="qrg-options">
+<label class="qrg-option"><span data-i18n="qrColor">QR Color</span><input type="color" id="qrColor" value="#061e50"></label>
+<label class="qrg-option"><span data-i18n="bgColor">Background Color</span><input type="color" id="bgColor" value="#ffffff"></label>
+<label class="qrg-option"><span data-i18n="size">QR Size</span><select id="qrSize"><option value="200">200 × 200</option><option value="300" selected>300 × 300</option><option value="400">400 × 400</option><option value="500">500 × 500</option><option value="600">600 × 600</option></select></label>
+<label class="qrg-option"><span data-i18n="logo">Center Logo (Optional)</span><input type="file" id="qrLogo" accept="image/*"></label>
+</div>
+
+<div class="qrg-actions">
+<button class="qrg-button primary" id="generateButton" type="button" data-i18n="generate">Generate QR</button>
+<button class="qrg-button" id="resetButton" type="button" data-i18n="reset">Reset</button>
+</div>
+
+<p class="qrg-note" data-i18n="imageNote">For image or file QR codes, use a publicly accessible link. The QR stores the link, not the original image or file.</p>
+
+<div class="qrg-preview" id="qrgPreview" hidden>
+<div id="qrgOutput"></div>
+<div class="qrg-actions">
+<button class="qrg-button primary" id="downloadPng" type="button" data-i18n="png">Download PNG</button>
+<button class="qrg-button" id="downloadSvg" type="button" data-i18n="svg">Download SVG</button>
+</div>
+</div>
+<p class="qrg-status" id="qrgStatus" role="status"></p>
+</section>
+</main>
+
+<footer class="footer">
+<div class="brand-footer">
+<div class="footer-logo"><img src="rde-logo.png" alt="RDE Logo" style="display:block;width:70px;height:70px;object-fit:contain"></div>
+<h2>RAZA DIGITAL EMPIRE</h2>
+<p>Building a Smarter Digital World</p>
+</div>
+<p class="copyright">© 2026 RAZA DIGITAL EMPIRE. All Rights Reserved.</p>
+</footer>
+
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+let language="en",currentMode="",qr=null,logoData="";
+
+const words={
+en:{
+back:"Back to Tools",choose:"Choose QR Code Type",text:"Text / Words",link:"Website / Link",image:"Image / Picture Link",code:"Code / Data",contact:"Contact Card",wifi:"Wi-Fi",location:"Location",email:"Email",phone:"Phone Call",sms:"SMS Message",calendar:"Calendar Event",whatsapp:"WhatsApp",qrColor:"QR Color",bgColor:"Background Color",size:"QR Size",logo:"Center Logo (Optional)",generate:"Generate QR",reset:"Reset",png:"Download PNG",svg:"Download SVG",imageNote:"For image or file QR codes, use a publicly accessible link. The QR stores the link, not the original image or file.",language:"Language: English",share:"Share Website",generated:"QR Code generated successfully.",invalid:"Please complete the required fields.",invalidLink:"Please enter a valid link.",noQR:"Generate a QR Code first.",logoError:"Could not read the logo image.",downloadError:"Download failed.",
+fields:{
+text:[["content","Enter your text or words","textarea"]],
+link:[["url","Enter website URL","url"]],
+image:[["url","Public image or file URL","url"]],
+code:[["content","Paste your code or data","textarea"]],
+contact:[["name","Full Name"],["phone","Phone Number"],["email","Email Address","email"],["company","Company"],["website","Website","url"]],
+wifi:[["ssid","Wi-Fi Network Name"],["password","Wi-Fi Password"],["security","Security Type","select",["WPA","WEP","nopass"]],["hidden","Hidden Network?","select",["No","Yes"]]],
+location:[["latitude","Latitude"],["longitude","Longitude"],["mapurl","Or Google Maps URL","url"]],
+email:[["email","Email Address","email"],["subject","Subject"],["message","Message","textarea"]],
+phone:[["phone","Phone Number"]],
+sms:[["phone","Phone Number"],["message","Message","textarea"]],
+calendar:[["title","Event Title"],["start","Start Date & Time","datetime-local"],["end","End Date & Time","datetime-local"],["place","Location"],["description","Description","textarea"]],
+whatsapp:[["phone","Phone Number (with country code)"],["message","Message","textarea"]]
+}},
+ur:{
+back:"ٹولز پر واپس",choose:"QR کوڈ کی قسم منتخب کریں",text:"الفاظ / تحریر",link:"ویب سائٹ / لنک",image:"تصویر کا لنک",code:"کوڈ / ڈیٹا",contact:"رابطہ کارڈ",wifi:"وائی فائی",location:"لوکیشن",email:"ای میل",phone:"فون کال",sms:"SMS پیغام",calendar:"کیلنڈر ایونٹ",whatsapp:"واٹس ایپ",qrColor:"QR کا رنگ",bgColor:"بیک گراؤنڈ کا رنگ",size:"QR کا سائز",logo:"درمیان میں لوگو (اختیاری)",generate:"QR بنائیں",reset:"صاف کریں",png:"PNG ڈاؤن لوڈ",svg:"SVG ڈاؤن لوڈ",imageNote:"تصویر یا فائل کے QR کے لیے عوامی طور پر دستیاب لنک استعمال کریں۔ QR میں لنک محفوظ ہوگا، اصل تصویر یا فائل نہیں۔",language:"زبان: اردو",share:"ویب سائٹ شیئر کریں",generated:"QR کوڈ کامیابی سے بن گیا۔",invalid:"براہ کرم ضروری معلومات مکمل کریں۔",invalidLink:"درست لنک درج کریں۔",noQR:"پہلے QR کوڈ بنائیں۔",logoError:"لوگو کی تصویر نہیں پڑھی جا سکی۔",downloadError:"ڈاؤن لوڈ ناکام ہوگیا۔",
+fields:{
+text:[["content","اپنے الفاظ یا تحریر درج کریں","textarea"]],
+link:[["url","ویب سائٹ کا لنک","url"]],
+image:[["url","تصویر یا فائل کا عوامی لنک","url"]],
+code:[["content","اپنا کوڈ یا ڈیٹا درج کریں","textarea"]],
+contact:[["name","پورا نام"],["phone","فون نمبر"],["email","ای میل","email"],["company","کمپنی"],["website","ویب سائٹ","url"]],
+wifi:[["ssid","وائی فائی نیٹ ورک کا نام"],["password","وائی فائی پاس ورڈ"],["security","سیکیورٹی کی قسم","select",["WPA","WEP","nopass"]],["hidden","کیا نیٹ ورک پوشیدہ ہے؟","select",["No","Yes"]]],
+location:[["latitude","عرض بلد (Latitude)"],["longitude","طول بلد (Longitude)"],["mapurl","یا Google Maps لنک","url"]],
+email:[["email","ای میل ایڈریس","email"],["subject","موضوع"],["message","پیغام","textarea"]],
+phone:[["phone","فون نمبر"]],
+sms:[["phone","فون نمبر"],["message","پیغام","textarea"]],
+calendar:[["title","ایونٹ کا نام"],["start","شروع ہونے کی تاریخ اور وقت","datetime-local"],["end","ختم ہونے کی تاریخ اور وقت","datetime-local"],["place","مقام"],["description","تفصیل","textarea"]],
+whatsapp:[["phone","فون نمبر (ملکی کوڈ سمیت)"],["message","پیغام","textarea"]]
+}}
+};
+
+const t=key=>words[language][key]||key;
+
+function applyLanguage(){
+document.querySelectorAll("[data-i18n]").forEach(el=>{
+const key=el.dataset.i18n;
+if(words[language][key])el.textContent=t(key);
+});
+const map={home:language==="ur"?"ہوم":"Home",games:language==="ur"?"گیمز":"Games",apps:language==="ur"?"ایپس":"Apps",wallpapers:language==="ur"?"تصاویر":"Images",tools:language==="ur"?"ٹولز":"Tools",islamic:language==="ur"?"اسلامی":"Islamic"};
+document.querySelectorAll("[data-nav]").forEach(el=>{if(map[el.dataset.nav])el.textContent=map[el.dataset.nav]});
+$("languageButton").textContent=t("language");
+$("shareButton").textContent=t("share");
+if(currentMode)renderFields();
+}
+
+function renderFields(){
+$("qrgFormTitle").textContent=t(currentMode);
+$("qrgFields").replaceChildren();
+words[language].fields[currentMode].forEach(([name,label,type="text",options])=>{
+const wrapper=document.createElement("div");wrapper.className="qrg-field";
+const lab=document.createElement("label");lab.htmlFor="field-"+name;lab.textContent=label;wrapper.appendChild(lab);
+let input;
+if(type==="textarea")input=document.createElement("textarea");
+else if(type==="select"){input=document.createElement("select");options.forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;input.appendChild(o)})}
+else{input=document.createElement("input");input.type=type}
+input.id="field-"+name;input.name=name;
+input.required=!["company","website","mapurl","description","place","subject"].includes(name);
+wrapper.appendChild(input);$("qrgFields").appendChild(wrapper);
+});
+}
+
+function selectMode(mode){
+currentMode=mode;
+document.querySelectorAll(".qrg-category").forEach(b=>b.classList.toggle("active",b.dataset.mode===mode));
+$("qrgEditor").hidden=false;$("qrgPreview").hidden=true;$("qrgStatus").textContent="";
+renderFields();$("qrgEditor").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function value(name){return $("field-"+name)?.value.trim()||""}
+
+function makePayload(){
+switch(currentMode){
+case"text":case"code":return value("content");
+case"link":case"image":{
+const url=value("url");if(!/^https?:\/\/\S+$/i.test(url))throw Error("link");return url;
+}
+case"contact":return ["BEGIN:VCARD","VERSION:3.0","FN:"+value("name"),"TEL:"+value("phone"),"EMAIL:"+value("email"),"ORG:"+value("company"),"URL:"+value("website"),"END:VCARD"].join("\n");
+case"wifi":return "WIFI:T:"+value("security")+";S:"+value("ssid")+";P:"+value("password")+";H:"+(value("hidden")==="Yes"?"true":"false")+";;";
+case"location":{
+const map=value("mapurl");if(map){if(!/^https?:\/\/\S+$/i.test(map))throw Error("link");return map}
+const lat=value("latitude"),lon=value("longitude");
+if(!lat||!lon||!Number.isFinite(Number(lat))||!Number.isFinite(Number(lon))||Number(lat)<-90||Number(lat)>90||Number(lon)<-180||Number(lon)>180)throw Error("invalid");
+return "geo:"+lat+","+lon;
+}
+case"email":return "mailto:"+value("email")+"?subject="+encodeURIComponent(value("subject"))+"&body="+encodeURIComponent(value("message"));
+case"phone":return "tel:"+value("phone");
+case"sms":return "SMSTO:"+value("phone")+":"+value("message");
+case"calendar":{
+const start=value("start"),end=value("end");if(!start||!end||new Date(end)<=new Date(start))throw Error("invalid");
+const stamp=d=>new Date(d).toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");
+return ["BEGIN:VCALENDAR","VERSION:2.0","BEGIN:VEVENT","SUMMARY:"+value("title"),"DTSTART:"+stamp(start),"DTEND:"+stamp(end),"LOCATION:"+value("place"),"DESCRIPTION:"+value("description"),"END:VEVENT","END:VCALENDAR"].join("\r\n");
+}
+case"whatsapp":{
+const phone=value("phone").replace(/[^\d]/g,"");if(!phone)throw Error("invalid");
+return "https://wa.me/"+phone+"?text="+encodeURIComponent(value("message"));
+}
+}
+throw Error("invalid");
+}
+
+async function generateQR(){
+try{
+if(typeof QRCodeStyling==="undefined"){ $("qrgStatus").textContent="QR library could not load. Check your internet connection.";return}
+const payload=makePayload();if(!payload)throw Error("invalid");
+const size=Number($("qrSize").value);
+qr=new QRCodeStyling({width:size,height:size,type:"canvas",data:payload,image:logoData||undefined,margin:12,qrOptions:{errorCorrectionLevel:"H"},imageOptions:{crossOrigin:"anonymous",margin:5,imageSize:.25,hideBackgroundDots:true},dotsOptions:{color:$("qrColor").value,type:"square"},backgroundOptions:{color:$("bgColor").value},cornersSquareOptions:{color:$("qrColor").value,type:"square"},cornersDotOptions:{color:$("qrColor").value,type:"square"}});
+$("qrgOutput").replaceChildren();qr.append($("qrgOutput"));$("qrgPreview").hidden=false;$("qrgStatus").textContent=t("generated");
+}catch(error){$("qrgStatus").textContent=error.message==="link"?t("invalidLink"):t("invalid")}
+}
+
+async function download(type){
+if(!qr){$("qrgStatus").textContent=t("noQR");return}
+try{
+const blob=await qr.getRawData(type);if(!blob)throw Error("No file");
+const url=URL.createObjectURL(blob),a=document.createElement("a");
+a.href=url;a.download="qr-code."+type;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+}catch{$("qrgStatus").textContent=t("downloadError")}
+}
+
+$("qrgCategories").addEventListener("click",e=>{const b=e.target.closest("[data-mode]");if(b)selectMode(b.dataset.mode)});
+$("generateButton").addEventListener("click",generateQR);
+$("downloadPng").addEventListener("click",()=>download("png"));
+$("downloadSvg").addEventListener("click",()=>download("svg"));
+$("resetButton").addEventListener("click",()=>{
+$("qrgFields").replaceChildren();$("qrgPreview").hidden=true;$("qrgStatus").textContent="";qr=null;logoData="";$("qrLogo").value="";
+});
+$("qrLogo").addEventListener("change",e=>{
+const file=e.target.files?.[0];if(!file){logoData="";return}
+if(!file.type.startsWith("image/")){$("qrgStatus").textContent=t("logoError");return}
+const reader=new FileReader();reader.onload=()=>{logoData=reader.result};reader.onerror=()=>{$("qrgStatus").textContent=t("logoError")};reader.readAsDataURL(file);
+});
+
+const menuButton=$("menuButton"),menuPanel=$("menuPanel");
+menuButton.addEventListener("click",()=>{menuPanel.hidden=!menuPanel.hidden;menuButton.setAttribute("aria-expanded",String(!menuPanel.hidden))});
+document.addEventListener("click",e=>{
+if(!menuPanel.hidden&&!menuPanel.contains(e.target)&&!menuButton.contains(e.target)){menuPanel.hidden=true;menuButton.setAttribute("aria-expanded","false")}
+});
+$("languageButton").addEventListener("click",()=>{
+language=language==="en"?"ur":"en";try{localStorage.setItem("rde-language",language)}catch{}
+applyLanguage();menuPanel.hidden=true;menuButton.setAttribute("aria-expanded","false");
+});
+$("shareButton").addEventListener("click",async()=>{
+menuPanel.hidden=true;
+try{
+if(navigator.share)await navigator.share({title:"QR Code Generator",text:"QR Code Generator",url:location.href});
+else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(location.href);$("qrgStatus").textContent=language==="ur"?"لنک کاپی ہوگیا۔":"Page link copied."}
+else window.prompt("Copy page link:",location.href);
+}catch(e){if(e.name!=="AbortError")$("qrgStatus").textContent=language==="ur"?"شیئر نہیں ہو سکا۔":"Sharing failed."}
+});
+
+try{language=localStorage.getItem("rde-language")==="ur"?"ur":"en"}catch{}
+applyLanguage();
+})();
+</script>
+</body>
+</html>
