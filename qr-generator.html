@@ -315,7 +315,14 @@ case"text":case"code":return value("content");
 case"link":case"image":{
 const url=value("url");if(!/^https?:\/\/\S+$/i.test(url))throw Error("link");return url;
 }
-case"contact":return ["BEGIN:VCARD","VERSION:3.0","FN:"+value("name"),"TEL:"+value("phone"),"EMAIL:"+value("email"),"ORG:"+value("company"),"URL:"+value("website"),"END:VCARD"].join("\n");
+case"contact":{
+const name=value("name"),phone=value("phone"),email=value("email"),company=value("company"),website=value("website");
+if(!name&&!phone&&!email&&!company&&!website)throw Error("invalid");
+if(email&&!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(email))throw Error("email");
+if(phone&&!/^\\+?\\d{7,15}$/.test(phone.replace(/[\\s()-]/g,"")))throw Error("phone");
+if(website&&!/^https?:\\/\\/\\S+$/i.test(website))throw Error("link");
+return ["BEGIN:VCARD","VERSION:3.0","FN:"+name,"TEL:"+phone,"EMAIL:"+email,"ORG:"+company,"URL:"+website,"END:VCARD"].join("\\n");
+}
 case"wifi":{
 const security=value("security"),ssid=value("ssid"),password=value("password");
 if(!ssid||(security!=="nopass"&&!password))throw Error("invalid");
