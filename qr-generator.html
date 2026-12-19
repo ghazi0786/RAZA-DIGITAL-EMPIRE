@@ -348,7 +348,8 @@ case"sms":return "SMSTO:"+value("phone")+":"+value("message");
 case"calendar":{
 const start=value("start"),end=value("end");if(!start||!end||new Date(end)<=new Date(start))throw Error("invalid");
 const stamp=d=>new Date(d).toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");
-return ["BEGIN:VCALENDAR","VERSION:2.0","BEGIN:VEVENT","SUMMARY:"+value("title"),"DTSTART:"+stamp(start),"DTEND:"+stamp(end),"LOCATION:"+value("place"),"DESCRIPTION:"+value("description"),"END:VEVENT","END:VCALENDAR"].join("\r\n");
+const escapeICS=s=>s.replace(/\\/g,"\\\\").replace(/\r\n|\n|\r/g,"\\n").replace(/([,;])/g,"\\$1");
+return ["BEGIN:VCALENDAR","VERSION:2.0","BEGIN:VEVENT","SUMMARY:"+escapeICS(value("title")),"DTSTART:"+stamp(start),"DTEND:"+stamp(end),"LOCATION:"+escapeICS(value("place")),"DESCRIPTION:"+escapeICS(value("description")),"END:VEVENT","END:VCALENDAR"].join("\r\n");
 }
 case"whatsapp":{
 const phone=value("phone").replace(/[^\d]/g,"");if(!phone)throw Error("invalid");
