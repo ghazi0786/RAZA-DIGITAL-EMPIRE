@@ -663,12 +663,15 @@
   const startingCategory = categoryFromHash();
 
   if (startingCategory) {
+    // Preserve the category URL so repeated refreshes reopen the same category.
+    const startingUrl = location.href;
+
     // Keep Home immediately behind a directly opened category for Back navigation.
     history.replaceState({ rdePage: "home" }, "", location.pathname + location.search);
     history.pushState(
       { rdePage: "category", categoryId: startingCategory.id },
       "",
-      location.href
+      startingUrl
     );
     renderCategory(startingCategory, false);
   } else {
