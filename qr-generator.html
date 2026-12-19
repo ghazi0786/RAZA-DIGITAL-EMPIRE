@@ -293,6 +293,12 @@ const syncPasswordRequirement=()=>{password.required=security.value!=="nopass";}
 security.addEventListener("change",syncPasswordRequirement);
 syncPasswordRequirement();
 }
+if(currentMode==="location"){
+const map=$("field-mapurl"),latitude=$("field-latitude"),longitude=$("field-longitude");
+const syncLocationRequirements=()=>{const hasMap=!!map.value.trim();latitude.required=!hasMap;longitude.required=!hasMap;};
+map.addEventListener("input",syncLocationRequirements);
+syncLocationRequirements();
+}
 }
 
 function selectMode(mode){
