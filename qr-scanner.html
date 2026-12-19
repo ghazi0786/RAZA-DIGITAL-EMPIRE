@@ -1,0 +1,648 @@
+
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#092f78">
+  <meta name="description" content="QR Scanner by RAZA DIGITAL EMPIRE. Scan QR codes using your camera or gallery.">
+  <title>QR Scanner | RAZA DIGITAL EMPIRE</title>
+
+  <link rel="stylesheet" href="style.css">
+  <script src="android-back.js" defer></script>
+  <script src="https://unpkg.com/html5-qrcode" defer></script>
+
+  <style>
+    /* QR Scanner page: styles are scoped to this page only. */
+    .qr-main {
+      width:min(620px,calc(100% - 24px));
+      margin:26px auto 38px;
+    }
+
+    .qr-heading {
+      margin:0 0 18px;
+      color:#fff0b5;
+      text-align:center;
+      font-size:clamp(24px,5vw,32px);
+    }
+
+    .qr-card {
+      padding:clamp(14px,3vw,24px);
+      border:2px solid #e8bd55;
+      border-radius:16px;
+      background:linear-gradient(145deg,#0b347e,#061e50);
+      box-shadow:0 8px 24px rgba(0,0,0,.22);
+    }
+
+    .qr-description {
+      margin:0 0 16px;
+      color:#fff;
+      text-align:center;
+      line-height:1.7;
+    }
+
+    #qr-reader {
+      width:100%;
+      overflow:hidden;
+      border:2px solid #e8bd55;
+      border-radius:11px;
+      background:#08265f;
+    }
+
+    #qr-reader video {
+      border-radius:8px;
+    }
+
+    #qr-reader img {
+      max-width:100%;
+    }
+
+    #qr-reader__dashboard {
+      padding:8px;
+      color:#fff;
+    }
+
+    #qr-reader__dashboard button {
+      margin:5px;
+      padding:9px 13px;
+      border:1px solid #e8bd55;
+      border-radius:8px;
+      background:#164b9c;
+      color:#fff0b5;
+      font-weight:700;
+    }
+
+    #qr-reader__dashboard select {
+      max-width:100%;
+      padding:7px;
+      border-radius:6px;
+    }
+
+    .qr-buttons {
+      display:flex;
+      flex-wrap:wrap;
+      justify-content:center;
+      gap:10px;
+      margin-top:16px;
+    }
+
+    .qr-button {
+      min-height:44px;
+      padding:10px 15px;
+      border:1px solid #e8bd55;
+      border-radius:8px;
+      background:#08265f;
+      color:#fff0b5;
+      font-weight:700;
+      cursor:pointer;
+      touch-action:manipulation;
+    }
+
+    .qr-button.primary {
+      background:#164b9c;
+    }
+
+    .qr-button:active {
+      transform:scale(.97);
+    }
+
+    .qr-button:disabled {
+      opacity:.55;
+      cursor:not-allowed;
+    }
+
+    .qr-gallery-label {
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      min-height:44px;
+      padding:10px 15px;
+      border:1px solid #e8bd55;
+      border-radius:8px;
+      background:#164b9c;
+      color:#fff0b5;
+      font-weight:700;
+      cursor:pointer;
+    }
+
+    #qrFile {
+      display:none;
+    }
+
+    .qr-result {
+      margin-top:18px;
+      padding:14px;
+      border:1.5px solid #e8bd55;
+      border-radius:11px;
+      background:#08265f;
+    }
+
+    .qr-result[hidden] {
+      display:none;
+    }
+
+    .qr-result h3 {
+      margin:0 0 10px;
+      color:#fff0b5;
+      font-size:18px;
+    }
+
+    #qrResultText {
+      min-height:45px;
+      max-height:220px;
+      overflow:auto;
+      padding:11px;
+      border:1px solid rgba(232,189,85,.55);
+      border-radius:7px;
+      background:#061e50;
+      color:#fff;
+      overflow-wrap:anywhere;
+      white-space:pre-wrap;
+      line-height:1.6;
+      direction:auto;
+      text-align:start;
+    }
+
+    .qr-status {
+      min-height:22px;
+      margin:12px 2px 0;
+      color:#fff0b5;
+      font-size:13px;
+      text-align:center;
+    }
+
+    .qr-back-link {
+      display:inline-block;
+      margin-bottom:14px;
+      padding:8px 12px;
+      border:1px solid #e8bd55;
+      border-radius:8px;
+      color:#fff0b5;
+    }
+
+    @media(max-width:420px) {
+      .qr-main {
+        width:calc(100% - 18px);
+        margin-top:18px;
+      }
+
+      .qr-card {
+        padding:11px;
+      }
+
+      .qr-buttons {
+        gap:8px;
+      }
+
+      .qr-button,
+      .qr-gallery-label {
+        padding:9px 11px;
+        font-size:14px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="header" id="home">
+    <a class="brand" href="index.html" aria-label="RAZA DIGITAL EMPIRE Home">
+      <div class="brand-logo">
+        <img src="rde-logo.png" alt="RDE Logo" style="display:block;width:70px;height:70px;object-fit:contain;">
+      </div>
+      <div class="brand-text">
+        <h1>RAZA DIGITAL EMPIRE</h1>
+        <p>Building a Smarter Digital World</p>
+      </div>
+    </a>
+
+    <div class="header-actions">
+      <button id="menuButton" class="menu-button" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
+
+      <div id="menuPanel" class="menu-panel" hidden>
+        <button id="languageButton" type="button">Language: English</button>
+        <a href="about.html">About Us</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <button id="shareButton" type="button">Share Website</button>
+        <a href="about.html#contact">Contact Us</a>
+      </div>
+    </div>
+  </header>
+
+  <nav class="navigation" aria-label="Main Navigation">
+    <a href="index.html" data-nav="home">Home</a>
+    <a href="index.html#category-online-games" data-nav="games">Games</a>
+    <a href="index.html#category-online-apps" data-nav="apps">Apps</a>
+    <a href="index.html#category-wallpapers" data-nav="wallpapers">Images</a>
+    <a href="index.html#category-digital-tools" data-nav="tools" aria-current="page">Tools</a>
+    <a href="islamic.html" data-nav="islamic">Islamic</a>
+  </nav>
+
+  <main class="qr-main" dir="ltr">
+
+    <a class="qr-back-link" href="index.html" id="backHome">
+      ← <span data-i18n="back">Back to Home</span>
+    </a>
+
+    <h2 class="qr-heading">QR Scanner</h2>
+
+    <section class="qr-card" aria-label="QR Scanner">
+
+      <p class="qr-description" data-i18n="description">
+        Scan a QR code using your camera or select a QR image from your gallery.
+      </p>
+
+      <div id="qr-reader"></div>
+
+      <div class="qr-buttons">
+        <button class="qr-button primary" id="startCamera" type="button" data-i18n="start">
+          Start Camera
+        </button>
+
+        <button class="qr-button" id="stopCamera" type="button" data-i18n="stop" disabled>
+          Stop Camera
+        </button>
+
+        <label class="qr-gallery-label" for="qrFile" data-i18n="gallery">
+          Scan from Gallery
+        </label>
+
+        <input id="qrFile" type="file" accept="image/*">
+      </div>
+
+      <section class="qr-result" id="qrResult" hidden aria-live="polite">
+        <h3 data-i18n="result">QR Code Result</h3>
+
+        <div id="qrResultText"></div>
+
+        <div class="qr-buttons">
+          <button class="qr-button" id="copyResult" type="button" data-i18n="copy">
+            Copy Result
+          </button>
+
+          <button class="qr-button primary" id="openLink" type="button" data-i18n="open" hidden>
+            Open Link
+          </button>
+        </div>
+      </section>
+
+      <p class="qr-status" id="qrStatus" role="status" aria-live="polite"></p>
+
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="brand-footer">
+      <div class="footer-logo">
+        <img src="rde-logo.png" alt="RDE Logo" style="display:block;width:70px;height:70px;object-fit:contain;">
+      </div>
+      <h2>RAZA DIGITAL EMPIRE</h2>
+      <p>Building a Smarter Digital World</p>
+    </div>
+
+    <div class="footer-links">
+      <a href="about.html" data-footer="about">About Us</a>
+      <a href="privacy.html" data-footer="privacy">Privacy Policy</a>
+      <button id="footerShareButton" type="button">Share Website</button>
+      <a href="about.html#contact" data-footer="contact">Contact Us</a>
+    </div>
+
+    <p class="copyright">© 2026 RAZA DIGITAL EMPIRE. All Rights Reserved.</p>
+  </footer>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const $ = id => document.getElementById(id);
+
+    let language = "en";
+    let scanner = null;
+    let cameraRunning = false;
+    let lastResult = "";
+
+    const words = {
+      en: {
+        back:"Back to Home",
+        description:"Scan a QR code using your camera or select a QR image from your gallery.",
+        start:"Start Camera",
+        stop:"Stop Camera",
+        gallery:"Scan from Gallery",
+        result:"QR Code Result",
+        copy:"Copy Result",
+        open:"Open Link",
+        cameraStarted:"Camera started. Point it at a QR code.",
+        cameraStopped:"Camera stopped.",
+        cameraError:"Could not start camera. Check camera permission and try again.",
+        libraryError:"QR Scanner library could not load. Check your internet connection.",
+        scanError:"No QR code found in this image.",
+        copied:"Result copied.",
+        copyFailed:"Could not copy the result.",
+        empty:"No QR result available.",
+        scanned:"QR code scanned successfully.",
+        language:"Language: English"
+      },
+
+      ur: {
+        back:"واپس ہوم",
+        description:"کیمرے سے QR کوڈ اسکین کریں یا گیلری سے QR تصویر منتخب کریں۔",
+        start:"کیمرہ شروع کریں",
+        stop:"کیمرہ بند کریں",
+        gallery:"گیلری سے اسکین کریں",
+        result:"QR کوڈ کا نتیجہ",
+        copy:"نتیجہ کاپی کریں",
+        open:"لنک کھولیں",
+        cameraStarted:"کیمرہ شروع ہوگیا۔ QR کوڈ کے سامنے رکھیں۔",
+        cameraStopped:"کیمرہ بند ہوگیا۔",
+        cameraError:"کیمرہ شروع نہیں ہوسکا۔ اجازت چیک کریں۔",
+        libraryError:"QR Scanner لوڈ نہیں ہوسکا۔ انٹرنیٹ چیک کریں۔",
+        scanError:"اس تصویر میں QR کوڈ نہیں ملا۔",
+        copied:"نتیجہ کاپی ہوگیا۔",
+        copyFailed:"نتیجہ کاپی نہیں ہوسکا۔",
+        empty:"کوئی QR نتیجہ موجود نہیں۔",
+        scanned:"QR کوڈ کامیابی سے اسکین ہوگیا۔",
+        language:"Language: Urdu"
+      }
+    };
+
+    const t = key => words[language][key] || key;
+
+    function showStatus(message) {
+      $("qrStatus").textContent = message;
+    }
+
+    function applyLanguage() {
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.dataset.i18n;
+        if (words[language][key]) {
+          el.textContent = t(key);
+        }
+      });
+
+      $("languageButton").textContent = t("language");
+
+      $("qr-main")?.setAttribute("dir", language === "ur" ? "rtl" : "ltr");
+      document.querySelector(".qr-main").dir = language === "ur" ? "rtl" : "ltr";
+
+      document.documentElement.lang = language;
+
+      $("qrStatus").dir = language === "ur" ? "rtl" : "ltr";
+    }
+
+    try {
+      language = localStorage.getItem("rde-language") === "ur" ? "ur" : "en";
+    } catch {}
+
+    $("languageButton").addEventListener("click", () => {
+      language = language === "en" ? "ur" : "en";
+
+      try {
+        localStorage.setItem("rde-language", language);
+      } catch {}
+
+      applyLanguage();
+
+      $("menuPanel").hidden = true;
+      $("menuButton").setAttribute("aria-expanded", "false");
+    });
+
+    function getScanner() {
+      if (typeof Html5Qrcode === "undefined") {
+        throw new Error("LIBRARY_NOT_LOADED");
+      }
+
+      if (!scanner) {
+        scanner = new Html5Qrcode("qr-reader");
+      }
+
+      return scanner;
+    }
+
+    function validWebUrl(value) {
+      try {
+        const url = new URL(value.trim());
+
+        if (url.protocol === "http:" || url.protocol === "https:") {
+          return url.href;
+        }
+      } catch {}
+
+      return null;
+    }
+
+    function displayResult(decodedText) {
+      lastResult = String(decodedText);
+
+      $("qrResultText").textContent = lastResult;
+      $("qrResult").hidden = false;
+
+      const url = validWebUrl(lastResult);
+
+      $("openLink").hidden = !url;
+      $("openLink").dataset.url = url || "";
+
+      showStatus(t("scanned"));
+    }
+
+    async function stopCamera() {
+      if (scanner && cameraRunning) {
+        try {
+          await scanner.stop();
+        } catch {}
+
+        cameraRunning = false;
+      }
+
+      $("startCamera").disabled = false;
+      $("stopCamera").disabled = true;
+
+      showStatus(t("cameraStopped"));
+    }
+
+    async function startCamera() {
+      if (typeof Html5Qrcode === "undefined") {
+        showStatus(t("libraryError"));
+        return;
+      }
+
+      $("startCamera").disabled = true;
+      showStatus("");
+
+      try {
+        if (scanner && cameraRunning) {
+          await stopCamera();
+        }
+
+        scanner = new Html5Qrcode("qr-reader");
+
+        await scanner.start(
+          { facingMode: "environment" },
+          {
+            fps: 10,
+            qrbox: { width: 250, height: 250 },
+            aspectRatio: 1
+          },
+          decodedText => {
+            displayResult(decodedText);
+            stopCamera();
+          },
+          () => {}
+        );
+
+        cameraRunning = true;
+
+        $("startCamera").disabled = false;
+        $("stopCamera").disabled = false;
+
+        showStatus(t("cameraStarted"));
+
+      } catch (error) {
+        cameraRunning = false;
+        $("startCamera").disabled = false;
+        $("stopCamera").disabled = true;
+
+        if (error && error.message === "LIBRARY_NOT_LOADED") {
+          showStatus(t("libraryError"));
+        } else {
+          showStatus(t("cameraError"));
+        }
+      }
+    }
+
+    async function scanGalleryImage(file) {
+      if (!file) return;
+
+      if (typeof Html5Qrcode === "undefined") {
+        showStatus(t("libraryError"));
+        return;
+      }
+
+      showStatus("");
+
+      try {
+        if (scanner && cameraRunning) {
+          await stopCamera();
+        }
+
+        if (scanner) {
+          try {
+            await scanner.clear();
+          } catch {}
+          scanner = null;
+        }
+
+        const imageScanner = new Html5Qrcode("qr-reader");
+        scanner = imageScanner;
+
+        const decodedText = await imageScanner.scanFile(file, true);
+
+        displayResult(decodedText);
+
+      } catch (error) {
+        showStatus(t("scanError"));
+      } finally {
+        if (scanner) {
+          try {
+            await scanner.clear();
+          } catch {}
+          scanner = null;
+        }
+
+        cameraRunning = false;
+        $("startCamera").disabled = false;
+        $("stopCamera").disabled = true;
+        $("qrFile").value = "";
+      }
+    }
+
+    $("startCamera").addEventListener("click", startCamera);
+
+    $("stopCamera").addEventListener("click", stopCamera);
+
+    $("qrFile").addEventListener("change", event => {
+      const file = event.target.files && event.target.files[0];
+      if (file) scanGalleryImage(file);
+    });
+
+    $("copyResult").addEventListener("click", async () => {
+      if (!lastResult) {
+        showStatus(t("empty"));
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(lastResult);
+        showStatus(t("copied"));
+      } catch {
+        showStatus(t("copyFailed"));
+      }
+    });
+
+    $("openLink").addEventListener("click", () => {
+      const url = validWebUrl($("openLink").dataset.url || "");
+
+      if (url) {
+        window.open(url, "_blank", "noopener,noreferrer");
+      }
+    });
+
+    const menuButton = $("menuButton");
+    const menuPanel = $("menuPanel");
+
+    menuButton.addEventListener("click", () => {
+      menuPanel.hidden = !menuPanel.hidden;
+      menuButton.setAttribute("aria-expanded", String(!menuPanel.hidden));
+    });
+
+    document.addEventListener("click", event => {
+      if (
+        !menuPanel.hidden &&
+        !menuPanel.contains(event.target) &&
+        !menuButton.contains(event.target)
+      ) {
+        menuPanel.hidden = true;
+        menuButton.setAttribute("aria-expanded", "false");
+      }
+    });
+
+    async function shareWebsite() {
+      const url = window.location.href;
+
+      try {
+        if (navigator.share) {
+          await navigator.share({
+            title:"QR Scanner",
+            text:"QR Scanner by RAZA DIGITAL EMPIRE",
+            url
+          });
+        } else if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(url);
+          showStatus(
+            language === "ur" ? "صفحے کا لنک کاپی ہوگیا۔" : "Page link copied."
+          );
+        } else {
+          window.prompt("Copy page link:", url);
+        }
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          showStatus(
+            language === "ur" ? "شیئر نہیں ہوسکا۔" : "Sharing failed."
+          );
+        }
+      }
+    }
+
+    $("shareButton").addEventListener("click", () => {
+      menuPanel.hidden = true;
+      shareWebsite();
+    });
+
+    $("footerShareButton").addEventListener("click", shareWebsite);
+
+    applyLanguage();
+
+  })();
+  </script>
+
+</body>
+</html>
