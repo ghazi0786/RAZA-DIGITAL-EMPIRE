@@ -292,7 +292,7 @@
       ← <span data-i18n="back">Back to Home</span>
     </a>
 
-    <h2 class="calculator-heading">QR Scanner</h2>
+    <h2 class="calculator-heading" id="qrPageHeading">QR Scanner</h2>
 
     <section class="calculator-card" aria-label="QR Scanner">
 
@@ -363,7 +363,7 @@
 
     const words = {
       en: {
-        back:"Back",
+        back:"Back", home:"Home", games:"Games", apps:"Apps", wallpapers:"Images", tools:"Tools", islamic:"Islamic",
         description:"Scan a QR code using your camera or select a QR image from your gallery.",
         start:"Start Camera",
         stop:"Stop Camera",
@@ -384,7 +384,7 @@
       },
 
       ur: {
-        back:"واپس",
+        back:"واپس", home:"ہوم", games:"گیمز", apps:"ایپس", wallpapers:"تصاویر", tools:"ٹولز", islamic:"اسلامی",
         description:"کیمرے سے QR کوڈ اسکین کریں یا گیلری سے QR تصویر منتخب کریں۔",
         start:"کیمرہ شروع کریں",
         stop:"کیمرہ بند کریں",
@@ -401,7 +401,7 @@
         copyFailed:"نتیجہ کاپی نہیں ہوسکا۔",
         empty:"کوئی QR نتیجہ موجود نہیں۔",
         scanned:"QR کوڈ کامیابی سے اسکین ہوگیا۔",
-        language:"Language: Urdu"
+        language:"زبان: اردو"
       }
     };
 
@@ -419,11 +419,17 @@
         }
       });
 
-      $("languageButton").textContent = t("language");
+      document.querySelectorAll("[data-nav]").forEach(el => {
+        const key = el.dataset.nav;
+        if (words[language][key]) el.textContent = t(key);
+      });
 
+      $("languageButton").textContent = t("language");
+      $("shareButton").textContent = language === "ur" ? "ویب سائٹ شیئر کریں" : "Share Website";
+      $("qrPageHeading").textContent = language === "ur" ? "کیو آر اسکینر" : "QR Scanner";
 
       document.documentElement.lang = language;
-
+      document.documentElement.dir = language === "ur" ? "rtl" : "ltr";
       $("qrStatus").dir = language === "ur" ? "rtl" : "ltr";
     }
 
