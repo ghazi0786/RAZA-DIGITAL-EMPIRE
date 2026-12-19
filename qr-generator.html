@@ -365,11 +365,20 @@ if(!file||!file.type.startsWith("image/"))throw Error("invalidImage");
 if(file.size>2*1024*1024)throw Error("imageTooLarge");
 const form=new FormData();
 form.append("file",file,file.name);
-const response=await fetch("https://api.pixelvault.dev/v1/playground/upload",{method:"POST",body:form});
-if(!response.ok)throw Error("uploadFailed");
-const result=await response.json();
+let response;
+try{
+response=await fetch("https://api.pixelvault.dev/v1/playground/upload",{method:"POST",body:form});
+}catch(error){
+throw Error("uploadNetworkError: "+(error?.message||"Network/CORS error"));
+}
+const responseText=await response.text();
+if(!response.ok)throw Error("uploadHTTP"+response.status+": "+responseText.slice(0,300));
+let result;
+try{result=JSON.parse(responseText)}catch(error){
+throw Error("uploadInvalidResponse: "+responseText.slice(0,300));
+}
 const url=result?.data?.url||result?.url;
-if(typeof url!=="string"||!/^https:\/\/\S+$/i.test(url))throw Error("uploadFailed");
+if(typeof url!=="string"||!/^https:\/\/\S+$/i.test(url))throw Error("uploadURLMissing: "+responseText.slice(0,300));
 return url;
 }
 
