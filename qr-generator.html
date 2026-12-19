@@ -162,6 +162,7 @@
 <section class="qrg-section">
 <h3 class="qrg-title" data-i18n="choose">Choose QR Code Type</h3>
 <div class="qrg-grid" id="qrgCategories">
+<button class="qrg-category" data-mode="emergency" type="button"><span class="qrg-icon"><svg viewBox="0 0 64 64" width="35" height="35" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 42h40l-4-19a16 16 0 0 0-32 0l-4 19Z"/><path d="M8 48h48M25 55h14M32 4V1M8 14 4 10M56 14l4-4M5 29H1M63 29h-4"/></svg></span><span data-i18n="emergency">Emergency QR</span></button>
 <button class="qrg-category" data-mode="text" type="button"><span class="qrg-icon"><svg viewBox="0 0 64 64" width="35" height="35" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 9h38v46H13zM21 20h22M21 29h22M21 38h12"/><path d="m36 48 16-16 6 6-16 16-8 2z"/></svg></span><span data-i18n="text">Text / Words</span></button>
 <button class="qrg-category" data-mode="link" type="button"><span class="qrg-icon"><svg viewBox="0 0 64 64" width="35" height="35" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="24"/><path d="M8 32h48M32 8c13 13 13 35 0 48M32 8c-13 13-13 35 0 48M12 20h40M12 44h40"/></svg></span><span data-i18n="link">Website / Link</span></button>
 <button class="qrg-category" data-mode="code" type="button"><span class="qrg-icon">&lt;/&gt;</span><span data-i18n="code">Code / Data</span></button>
@@ -221,7 +222,7 @@ let language="en",currentMode="",qr=null,logoData="";
 
 const words={
 en:{
-qrgHeading:"QR Code Generator",back:"Back",choose:"Choose QR Code Type",text:"Text / Words",link:"Website / Link",code:"Code / Data",contactCard:"Contact Card",wifi:"Wi-Fi",location:"Location",email:"Email",phone:"Phone Call",sms:"SMS Message",calendar:"Calendar Event",whatsapp:"WhatsApp",qrColor:"QR Color",bgColor:"Background Color",size:"QR Size",logo:"Center Logo (Optional)",generate:"Generate QR",reset:"Reset",png:"Download PNG",svg:"Download SVG",language:"Language: English",share:"Share Website",about:"About Us",privacy:"Privacy Policy",contact:"Contact Us",generated:"QR Code generated successfully.",invalid:"Please complete the required fields.",invalidLink:"Please enter a valid link.",noQR:"Generate a QR Code first.",logoError:"Could not read the logo image.",downloadError:"Download failed.",
+qrgHeading:"QR Code Generator",emergency:"Emergency QR",back:"Back",choose:"Choose QR Code Type",text:"Text / Words",link:"Website / Link",code:"Code / Data",contactCard:"Contact Card",wifi:"Wi-Fi",location:"Location",email:"Email",phone:"Phone Call",sms:"SMS Message",calendar:"Calendar Event",whatsapp:"WhatsApp",emergency:"Emergency QR",qrColor:"QR Color",bgColor:"Background Color",size:"QR Size",logo:"Center Logo (Optional)",generate:"Generate QR",reset:"Reset",png:"Download PNG",svg:"Download SVG",language:"Language: English",share:"Share Website",about:"About Us",privacy:"Privacy Policy",contact:"Contact Us",generated:"QR Code generated successfully.",invalid:"Please complete the required fields.",invalidLink:"Please enter a valid link.",noQR:"Generate a QR Code first.",logoError:"Could not read the logo image.",downloadError:"Download failed.",
 fields:{
 text:[["content","Enter your text or words","textarea"]],
 link:[["url","Enter website URL","url"]],
@@ -233,7 +234,8 @@ email:[["email","Email Address","email"],["subject","Subject"],["message","Messa
 phone:[["phone","Phone Number"]],
 sms:[["phone","Phone Number"],["message","Message","textarea"]],
 calendar:[["title","Event Title"],["start","Start Date & Time","datetime-local"],["end","End Date & Time","datetime-local"],["place","Location"],["description","Description","textarea"]],
-whatsapp:[["phone","Phone Number (with country code)"],["message","Message","textarea"]]
+whatsapp:[["phone","Phone Number (with country code)"],["message","Message","textarea"]],
+emergency:[["name","Full Name"],["phone","Emergency Contact Number"],["bloodGroup","Blood Group","select",["Not specified","A+","A-","B+","B-","AB+","AB-","O+","O-"]],["notes","Emergency Notes (Optional)","textarea"]]
 }},
 ur:{
 qrgHeading:"کیو آر کوڈ جنریٹر",back:"واپس",choose:"QR کوڈ کی قسم منتخب کریں",text:"الفاظ / تحریر",link:"ویب سائٹ / لنک",code:"کوڈ / ڈیٹا",contactCard:"رابطہ کارڈ",wifi:"وائی فائی",location:"لوکیشن",email:"ای میل",phone:"فون کال",sms:"SMS پیغام",calendar:"کیلنڈر ایونٹ",whatsapp:"واٹس ایپ",qrColor:"QR کا رنگ",bgColor:"بیک گراؤنڈ کا رنگ",size:"QR کا سائز",logo:"درمیان میں لوگو (اختیاری)",generate:"QR بنائیں",reset:"صاف کریں",png:"PNG ڈاؤن لوڈ",svg:"SVG ڈاؤن لوڈ",language:"زبان: اردو",share:"ویب سائٹ شیئر کریں",about:"ہمارے بارے میں",privacy:"رازداری کی پالیسی",contact:"رابطہ کریں",generated:"QR کوڈ کامیابی سے بن گیا۔",invalid:"براہ کرم ضروری معلومات مکمل کریں۔",invalidLink:"درست لنک درج کریں۔",noQR:"پہلے QR کوڈ بنائیں۔",logoError:"لوگو کی تصویر نہیں پڑھی جا سکی۔",downloadError:"ڈاؤن لوڈ ناکام ہوگیا۔",
@@ -248,7 +250,8 @@ email:[["email","ای میل ایڈریس","email"],["subject","موضوع"],["m
 phone:[["phone","فون نمبر"]],
 sms:[["phone","فون نمبر"],["message","پیغام","textarea"]],
 calendar:[["title","ایونٹ کا نام"],["start","شروع ہونے کی تاریخ اور وقت","datetime-local"],["end","ختم ہونے کی تاریخ اور وقت","datetime-local"],["place","مقام"],["description","تفصیل","textarea"]],
-whatsapp:[["phone","فون نمبر (ملکی کوڈ سمیت)"],["message","پیغام","textarea"]]
+whatsapp:[["phone","فون نمبر (ملکی کوڈ سمیت)"],["message","پیغام","textarea"]],
+emergency:[["name","پورا نام"],["phone","ایمرجنسی رابطہ نمبر"],["bloodGroup","بلڈ گروپ","select",["منتخب نہیں","A+","A-","B+","B-","AB+","AB-","O+","O-"]],["notes","ضروری ایمرجنسی معلومات (اختیاری)","textarea"]]
 }}
 };
 
@@ -309,6 +312,12 @@ function value(name){return $("field-"+name)?.value.trim()||""}
 function makePayload(){
 switch(currentMode){
 case"text":case"code":return value("content");
+case"emergency":{
+const name=value("name"),phone=value("phone").replace(/[\s()-]/g,"");
+if(!name||!/^\+?\d{7,15}$/.test(phone))throw Error("invalid");
+const blood=value("bloodGroup"),notes=value("notes");
+return ["EMERGENCY INFORMATION","Name: "+name,"Emergency Contact: "+phone,"Blood Group: "+(blood==="Not specified"||blood==="منتخب نہیں"?"Not specified":blood),"Notes: "+(notes||"None")].join("\n");
+}
 case"link":{
 const url=value("url");if(!/^https?:\/\/\S+$/i.test(url))throw Error("link");return url;
 }
