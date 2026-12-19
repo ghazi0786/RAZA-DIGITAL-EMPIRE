@@ -60,6 +60,7 @@
       comingSoon: "Coming Soon",
       rdeCalculator: "RDE Calculator",
       qrScanner: "QR Scanner",
+      qrGenerator: "QR Code Generator",
       categoryMessage: "Content in this section will be added soon.",
       shareError: "Sharing is not available on this device.",
       copyright: "© 2026 RAZA DIGITAL EMPIRE. All Rights Reserved."
@@ -99,6 +100,7 @@
       comingSoon: "جلد دستیاب ہوگا",
       rdeCalculator: "آر ڈی ای کیلکولیٹر",
       qrScanner: "کیو آر اسکینر",
+      qrGenerator: "کیو آر کوڈ جنریٹر",
       categoryMessage: "اس سیکشن کا مواد جلد شامل کیا جائے گا۔",
       shareError: "اس ڈیوائس پر شیئر کی سہولت دستیاب نہیں۔",
       copyright: "© 2026 رضا ڈیجیٹل ایمپائر۔ جملہ حقوق محفوظ ہیں۔"
@@ -356,7 +358,7 @@
         <h2 class="updates-title"></h2>
         <p class="information-message"></p>
         ${isToolsCategory
-          ? '<div class="category-grid"><a class="category-card" href="calculator.html" data-calculator-link><svg class="category-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><rect x="7" y="5" width="10" height="4" rx="1"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01"/></svg><span data-calculator-label></span></a><a class="category-card" href="qr-scanner.html" data-qr-scanner-link><svg class="category-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M7 7h4v4H7zM13 7h4v4h-4zM7 13h4v4H7zM14 14h1v1h-1zM17 13v2M14 17h3v-1"/></svg><span data-qr-scanner-label></span></a></div>'
+          ? '<div class="category-grid"><a class="category-card" href="calculator.html" data-calculator-link><svg class="category-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><rect x="7" y="5" width="10" height="4" rx="1"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01"/></svg><span data-calculator-label></span></a><a class="category-card" href="qr-scanner.html" data-qr-scanner-link><svg class="category-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M7 7h4v4H7zM13 7h4v4h-4zM7 13h4v4H7zM14 14h1v1h-1zM17 13v2M14 17h3v-1"/></svg><span data-qr-scanner-label></span></a><a class="category-card" href="qr-generator.html" data-qr-generator-link><svg class="category-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3z"/><path d="M14 14h3v3h-3zM19 14h2v2h-2zM19 19h2v2h-2zM14 19h2v2h-2z"/></svg><span data-qr-generator-label></span></a></div>'
           : '<p class="coming-soon-label"></p>'}
       </section>
     `;
@@ -373,6 +375,7 @@
     if (isToolsCategory) {
       setLanguageText($("[data-calculator-label]", main), text("rdeCalculator"));
       setLanguageText($("[data-qr-scanner-label]", main), text("qrScanner"));
+      setLanguageText($("[data-qr-generator-label]", main), text("qrGenerator"));
     } else {
       setLanguageText($(".coming-soon-label", main), text("comingSoon"));
     }
