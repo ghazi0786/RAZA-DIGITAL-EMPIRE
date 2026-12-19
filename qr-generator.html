@@ -329,12 +329,12 @@ return "geo:"+lat+","+lon;
 }
 case"email":{
 const email=value("email");
-if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(email))throw Error("email");
+if(!/^[^\s@]+@[^\s@]+\\.[^\s@]{2,}$/.test(email))throw Error("email");
 return "mailto:"+email+"?subject="+encodeURIComponent(value("subject"))+"&body="+encodeURIComponent(value("message"));
 }
 case"phone":{
-const phone=value("phone").replace(/[\\s()-]/g,"");
-if(!/^\\+?\\d{7,15}$/.test(phone))throw Error("phone");
+const phone=value("phone").replace(/[\s()-]/g,"");
+if(!/^\\+?\d{7,15}$/.test(phone))throw Error("phone");
 return "tel:"+phone;
 }
 case"sms":return "SMSTO:"+value("phone")+":"+value("message");
