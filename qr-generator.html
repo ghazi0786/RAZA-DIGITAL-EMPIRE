@@ -138,10 +138,10 @@
 <button id="menuButton" class="menu-button" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
 <div id="menuPanel" class="menu-panel" hidden>
 <button id="languageButton" type="button">Language: English</button>
-<a href="about.html">About Us</a>
-<a href="privacy.html">Privacy Policy</a>
-<button id="shareButton" type="button">Share Website</button>
-<a href="about.html#contact">Contact Us</a>
+<a href="about.html" data-menu="about">About Us</a>
+<a href="privacy.html" data-menu="privacy">Privacy Policy</a>
+<button id="shareButton" data-menu="share" type="button">Share Website</button>
+<a href="about.html#contact" data-menu="contact">Contact Us</a>
 </div>
 </div>
 </header>
@@ -223,7 +223,7 @@ let language="en",currentMode="",qr=null,logoData="";
 
 const words={
 en:{
-back:"Back to Tools",choose:"Choose QR Code Type",text:"Text / Words",link:"Website / Link",image:"Image / Picture Link",code:"Code / Data",contact:"Contact Card",wifi:"Wi-Fi",location:"Location",email:"Email",phone:"Phone Call",sms:"SMS Message",calendar:"Calendar Event",whatsapp:"WhatsApp",qrColor:"QR Color",bgColor:"Background Color",size:"QR Size",logo:"Center Logo (Optional)",generate:"Generate QR",reset:"Reset",png:"Download PNG",svg:"Download SVG",imageNote:"For image or file QR codes, use a publicly accessible link. The QR stores the link, not the original image or file.",language:"Language: English",share:"Share Website",generated:"QR Code generated successfully.",invalid:"Please complete the required fields.",invalidLink:"Please enter a valid link.",noQR:"Generate a QR Code first.",logoError:"Could not read the logo image.",downloadError:"Download failed.",
+back:"Back to Tools",choose:"Choose QR Code Type",text:"Text / Words",link:"Website / Link",image:"Image / Picture Link",code:"Code / Data",contact:"Contact Card",wifi:"Wi-Fi",location:"Location",email:"Email",phone:"Phone Call",sms:"SMS Message",calendar:"Calendar Event",whatsapp:"WhatsApp",qrColor:"QR Color",bgColor:"Background Color",size:"QR Size",logo:"Center Logo (Optional)",generate:"Generate QR",reset:"Reset",png:"Download PNG",svg:"Download SVG",imageNote:"For image or file QR codes, use a publicly accessible link. The QR stores the link, not the original image or file.",language:"Language: English",share:"Share Website",about:"About Us",privacy:"Privacy Policy",contact:"Contact Us",generated:"QR Code generated successfully.",invalid:"Please complete the required fields.",invalidLink:"Please enter a valid link.",noQR:"Generate a QR Code first.",logoError:"Could not read the logo image.",downloadError:"Download failed.",
 fields:{
 text:[["content","Enter your text or words","textarea"]],
 link:[["url","Enter website URL","url"]],
@@ -239,7 +239,7 @@ calendar:[["title","Event Title"],["start","Start Date & Time","datetime-local"]
 whatsapp:[["phone","Phone Number (with country code)"],["message","Message","textarea"]]
 }},
 ur:{
-back:"ٹولز پر واپس",choose:"QR کوڈ کی قسم منتخب کریں",text:"الفاظ / تحریر",link:"ویب سائٹ / لنک",image:"تصویر کا لنک",code:"کوڈ / ڈیٹا",contact:"رابطہ کارڈ",wifi:"وائی فائی",location:"لوکیشن",email:"ای میل",phone:"فون کال",sms:"SMS پیغام",calendar:"کیلنڈر ایونٹ",whatsapp:"واٹس ایپ",qrColor:"QR کا رنگ",bgColor:"بیک گراؤنڈ کا رنگ",size:"QR کا سائز",logo:"درمیان میں لوگو (اختیاری)",generate:"QR بنائیں",reset:"صاف کریں",png:"PNG ڈاؤن لوڈ",svg:"SVG ڈاؤن لوڈ",imageNote:"تصویر یا فائل کے QR کے لیے عوامی طور پر دستیاب لنک استعمال کریں۔ QR میں لنک محفوظ ہوگا، اصل تصویر یا فائل نہیں۔",language:"زبان: اردو",share:"ویب سائٹ شیئر کریں",generated:"QR کوڈ کامیابی سے بن گیا۔",invalid:"براہ کرم ضروری معلومات مکمل کریں۔",invalidLink:"درست لنک درج کریں۔",noQR:"پہلے QR کوڈ بنائیں۔",logoError:"لوگو کی تصویر نہیں پڑھی جا سکی۔",downloadError:"ڈاؤن لوڈ ناکام ہوگیا۔",
+back:"ٹولز پر واپس",choose:"QR کوڈ کی قسم منتخب کریں",text:"الفاظ / تحریر",link:"ویب سائٹ / لنک",image:"تصویر کا لنک",code:"کوڈ / ڈیٹا",contact:"رابطہ کارڈ",wifi:"وائی فائی",location:"لوکیشن",email:"ای میل",phone:"فون کال",sms:"SMS پیغام",calendar:"کیلنڈر ایونٹ",whatsapp:"واٹس ایپ",qrColor:"QR کا رنگ",bgColor:"بیک گراؤنڈ کا رنگ",size:"QR کا سائز",logo:"درمیان میں لوگو (اختیاری)",generate:"QR بنائیں",reset:"صاف کریں",png:"PNG ڈاؤن لوڈ",svg:"SVG ڈاؤن لوڈ",imageNote:"تصویر یا فائل کے QR کے لیے عوامی طور پر دستیاب لنک استعمال کریں۔ QR میں لنک محفوظ ہوگا، اصل تصویر یا فائل نہیں۔",language:"زبان: اردو",share:"ویب سائٹ شیئر کریں",about:"ہمارے بارے میں",privacy:"رازداری کی پالیسی",contact:"رابطہ کریں",generated:"QR کوڈ کامیابی سے بن گیا۔",invalid:"براہ کرم ضروری معلومات مکمل کریں۔",invalidLink:"درست لنک درج کریں۔",noQR:"پہلے QR کوڈ بنائیں۔",logoError:"لوگو کی تصویر نہیں پڑھی جا سکی۔",downloadError:"ڈاؤن لوڈ ناکام ہوگیا۔",
 fields:{
 text:[["content","اپنے الفاظ یا تحریر درج کریں","textarea"]],
 link:[["url","ویب سائٹ کا لنک","url"]],
@@ -266,7 +266,10 @@ if(words[language][key])el.textContent=t(key);
 const map={home:language==="ur"?"ہوم":"Home",games:language==="ur"?"گیمز":"Games",apps:language==="ur"?"ایپس":"Apps",wallpapers:language==="ur"?"تصاویر":"Images",tools:language==="ur"?"ٹولز":"Tools",islamic:language==="ur"?"اسلامی":"Islamic"};
 document.querySelectorAll("[data-nav]").forEach(el=>{if(map[el.dataset.nav])el.textContent=map[el.dataset.nav]});
 $("languageButton").textContent=t("language");
-$("shareButton").textContent=t("share");
+document.querySelectorAll("[data-menu]").forEach(el=>{
+const key=el.dataset.menu;
+if(words[language][key])el.textContent=t(key);
+});
 if(currentMode)renderFields();
 }
 
