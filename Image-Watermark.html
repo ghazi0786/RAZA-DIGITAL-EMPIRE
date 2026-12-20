@@ -34,9 +34,6 @@
 .wm-action{min-height:39px;padding:8px 12px;border:1px solid #e8bd55;border-radius:8px;background:#061e50;color:#fff0b5;font:inherit;font-weight:700;cursor:pointer}
 .wm-action.primary{background:#f2c230;color:#061e50}
 .wm-action:disabled{opacity:.45;cursor:not-allowed}
-.wm-presets{display:flex;gap:7px;overflow-x:auto;padding:2px 0 8px}
-.wm-preset{flex:0 0 auto;min-width:105px;min-height:48px;padding:8px;border:1px solid rgba(242,194,48,.5);border-radius:8px;background:#061e50;color:#fff;font-weight:800;cursor:pointer}
-.wm-preset.active{outline:2px solid #f2c230}
 .wm-colors{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .wm-color{width:29px;height:29px;border:2px solid #fff;border-radius:50%;cursor:pointer}
 .wm-hint,.wm-status{margin:8px 0 0;color:#e6edff;font-size:12px;text-align:center}
@@ -171,13 +168,6 @@
         <label class="wm-field"><span data-i18n="yourText">اپنا متن لکھیں</span><input id="textInput" type="text" maxlength="120" placeholder="Your watermark"></label>
         <button class="wm-action primary" id="addTextButton" type="button" data-i18n="addTextBtn">تحریر لگائیں</button>
       </div>
-      <div class="wm-presets" style="margin-top:10px">
-        <button class="wm-preset" data-preset="GOLDEN TIME" type="button">GOLDEN TIME</button>
-        <button class="wm-preset" data-preset="CARTOON" type="button">CARTOON</button>
-        <button class="wm-preset" data-preset="RAINBOW" type="button">RAINBOW</button>
-        <button class="wm-preset" data-preset="The End" type="button">The End</button>
-        <button class="wm-preset" data-preset="NEON" type="button">NEON</button>
-      </div>
       <p class="wm-hint" data-i18n="dragHint">تصویر پر تحریر کو انگلی سے کھینچ کر جگہ بدلیں۔</p>
     </section>
     <section class="wm-panel" data-panel="style" hidden>
@@ -252,7 +242,7 @@
 "use strict";
 const $=id=>document.getElementById(id), canvas=$("wmCanvas"),ctx=canvas.getContext("2d");
 let baseImage=null,logoImage=null,textPos=null,logoPos=null,drag=null,language="en";
-let bold=true,italic=false,underline=false,activePreset="";
+let bold=true,italic=false,underline=false;
 const words={
  en:{back:"Back",title:"Image Watermark",emptyHint:"Choose an image to start editing",tabText:"Text",tabStyle:"Style",tabFont:"Font",tabColor:"Color",tabLogo:"Logo",tabMore:"More",textPanel:"Add watermark text",yourText:"Your text",addTextBtn:"Add text",stylePanel:"Text controls",size:"Size",rotation:"Rotation",opacity:"Opacity",letterSpacing:"Letter spacing",fontPanel:"Choose font",font:"Font",colorPanel:"Color and effects",textColor:"Text color",outlineColor:"Outline",outlineWidth:"Outline width",shadow:"Shadow / Glow",logoPanel:"Add your logo",logoFile:"Choose logo from gallery",logoSize:"Logo size",logoOpacity:"Logo opacity",removeLogo:"Remove logo",morePanel:"Border and more",borderStyle:"Image border",borderColor:"Border color",borderWidth:"Border width",borderInset:"Inset",chooseImageBtn:"Choose image",reset:"Reset",dragHint:"Drag text or logo directly on the image. Use sliders to resize and rotate.",needImage:"Please choose an image first.",imageReady:"Image loaded. Add text or logo.",badImage:"This image could not be opened.",downloaded:"Image saved.",resetDone:"Editor reset.",about:"About Us",privacy:"Privacy Policy",share:"Share Website",contact:"Contact Us",language:"Language: English",home:"Home",games:"Games",apps:"Apps",wallpapers:"Images",tools:"Tools",islamic:"Islamic"},
  ur:{back:"واپس",title:"امیج واٹرمارک",emptyHint:"تصویر منتخب کریں تاکہ ایڈیٹنگ شروع ہو",tabText:"تحریر",tabStyle:"اسٹائل",tabFont:"فونٹ",tabColor:"رنگ",tabLogo:"لوگو",tabMore:"مزید",textPanel:"واٹرمارک تحریر",yourText:"اپنی تحریر لکھیں",addTextBtn:"تحریر لگائیں",stylePanel:"تحریر کی ترتیب",size:"سائز",rotation:"گھماؤ",opacity:"شفافیت",letterSpacing:"حروف کا فاصلہ",fontPanel:"فونٹ منتخب کریں",font:"فونٹ",colorPanel:"رنگ اور ایفیکٹس",textColor:"تحریر کا رنگ",outlineColor:"آؤٹ لائن",outlineWidth:"آؤٹ لائن موٹائی",shadow:"سایہ / چمک",logoPanel:"اپنا لوگو لگائیں",logoFile:"گیلری سے لوگو منتخب کریں",logoSize:"لوگو سائز",logoOpacity:"لوگو شفافیت",removeLogo:"لوگو ہٹائیں",morePanel:"بارڈر اور مزید",borderStyle:"تصویر کا بارڈر",borderColor:"بارڈر کا رنگ",borderWidth:"بارڈر موٹائی",borderInset:"اندرونی فاصلہ",chooseImageBtn:"تصویر منتخب کریں",reset:"ری سیٹ",dragHint:"تحریر یا لوگو کو تصویر پر انگلی سے کھینچیں۔ سائز اور گھماؤ نیچے سے بدلیں۔",needImage:"پہلے تصویر منتخب کریں۔",imageReady:"تصویر لوڈ ہوگئی۔ تحریر یا لوگو لگائیں۔",badImage:"یہ تصویر نہیں کھل سکی۔",downloaded:"تصویر محفوظ ہوگئی۔",resetDone:"ایڈیٹر ری سیٹ ہوگیا۔",about:"ہمارے بارے میں",privacy:"رازداری کی پالیسی",share:"ویب سائٹ شیئر کریں",contact:"رابطہ کریں",language:"زبان: اردو",home:"ہوم",games:"گیمز",apps:"ایپس",wallpapers:"تصاویر",tools:"ٹولز",islamic:"اسلامی"}
@@ -305,7 +295,6 @@ $("boldButton").addEventListener("click",()=>{bold=!bold;$("boldButton").classLi
 $("italicButton").addEventListener("click",()=>{italic=!italic;$("italicButton").classList.toggle("primary",italic);if(baseImage)render();});
 $("underlineButton").addEventListener("click",()=>{underline=!underline;$("underlineButton").classList.toggle("primary",underline);if(baseImage)render();});
 document.querySelectorAll("[data-color]").forEach(b=>b.addEventListener("click",()=>{$("textColor").value=b.dataset.color;if(baseImage)render();}));
-document.querySelectorAll("[data-preset]").forEach(b=>b.addEventListener("click",()=>{$("textInput").value=b.dataset.preset;$("textColor").value=b.dataset.preset==="GOLDEN TIME"?"#f2c230":"#ffffff";activePreset=b.dataset.preset;textPos=textPos||{x:canvas.width/2,y:canvas.height*.82};document.querySelectorAll("[data-preset]").forEach(x=>x.classList.toggle("active",x===b));if(baseImage)render();}));
 function point(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};}
 function hitLogo(p){
  if(!logoImage)return false;
