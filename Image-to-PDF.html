@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#092f78">
+  <meta name="description" content="Image to PDF - Convert multiple images into one PDF by RAZA DIGITAL EMPIRE.">
+  <title>Image to PDF | RAZA DIGITAL EMPIRE</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="android-back.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    /* Image to PDF page styles only. Shared website design remains in style.css. */
+    .calculator-main { width:min(620px,calc(100% - 24px)); margin:26px auto 38px; }
+    .calculator-heading { margin:0 0 18px; color:#fff0b5; text-align:center; font-size:clamp(24px,5vw,32px); }
+    .calculator-card { padding:clamp(14px,3vw,24px); border:2px solid #e8bd55; border-radius:16px; background:linear-gradient(145deg,#0b347e,#061e50); box-shadow:0 8px 24px rgba(0,0,0,.22); }
+    .tool-icon { display:block; width:76px; height:76px; margin:0 auto 10px; }
+    .tool-description { margin:0 0 18px; color:#e0e8f7; text-align:center; line-height:1.7; }
+    .image-pick-area { display:grid; gap:12px; padding:18px 12px; border:2px dashed #e8bd55; border-radius:12px; background:#08265f; text-align:center; }
+    .image-pick-button, .pdf-action-button { display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:11px 17px; border:1.5px solid #e8bd55; border-radius:10px; background:#08265f; color:#fff0b5; font-size:16px; font-weight:700; cursor:pointer; touch-action:manipulation; }
+    .image-pick-button:active, .pdf-action-button:active { transform:scale(.98); background:#164b9c; }
+    .pdf-action-button.primary { background:linear-gradient(145deg,#e8bd55,#f5d987); color:#061e50; }
+    .pdf-action-button:disabled { opacity:.55; cursor:not-allowed; transform:none; }
+    .image-file-input { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    .image-count { color:#fff0b5; font-weight:700; }
+    .pdf-field { display:grid; gap:7px; margin-top:16px; color:#fff0b5; font-weight:700; }
+    .pdf-field input { width:100%; min-height:46px; padding:10px 12px; border:1.5px solid #e8bd55; border-radius:9px; outline:none; background:#08265f; color:#fff; font:inherit; }
+    .pdf-field input::placeholder { color:#c6d3e8; }
+    .selected-files { max-height:220px; overflow:auto; margin-top:14px; padding:10px; border:1px solid rgba(232,189,85,.65); border-radius:9px; background:#08265f; color:#fff; }
+    .selected-files[hidden] { display:none; }
+    .selected-files ol { margin:0; padding-inline-start:25px; }
+    .selected-files li { padding:4px 2px; overflow-wrap:anywhere; font-size:13px; }
+    .pdf-actions { display:flex; flex-wrap:wrap; gap:9px; margin-top:15px; }
+    .pdf-actions button { flex:1 1 145px; }
+    .pdf-progress { width:100%; height:12px; margin-top:15px; overflow:hidden; border:1px solid #e8bd55; border-radius:20px; background:#08265f; }
+    .pdf-progress[hidden] { display:none; }
+    .pdf-progress > div { width:0; height:100%; border-radius:20px; background:linear-gradient(90deg,#e8bd55,#fff0b5); transition:width .15s ease; }
+    .pdf-status { min-height:22px; margin:12px 2px 0; color:#fff0b5; font-size:13px; text-align:center; overflow-wrap:anywhere; }
+    .pdf-note { margin:12px 0 0; color:#dce6f7; font-size:12px; line-height:1.6; text-align:center; }
+    .calc-back-link { display:inline-block; margin-bottom:14px; padding:8px 12px; border:1px solid #e8bd55; border-radius:8px; color:#fff0b5; }
+    @media(max-width:420px) {
+      .calculator-main { width:calc(100% - 18px); margin-top:18px; }
+      .calculator-card { padding:11px; }
+      .image-pick-button, .pdf-action-button { font-size:14px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header" id="home">
+    <a class="brand" href="index.html" aria-label="RAZA DIGITAL EMPIRE Home">
+      <div class="brand-logo">
+        <img src="rde-logo.png" alt="RDE Logo" style="display:block;width:70px;height:70px;object-fit:contain;">
+      </div>
+      <div class="brand-text">
+        <h1>RAZA DIGITAL EMPIRE</h1>
+        <p>Building a Smarter Digital World</p>
+      </div>
+    </a>
+    <div class="header-actions">
+      <button id="menuButton" class="menu-button" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
+      <div id="menuPanel" class="menu-panel" hidden>
+        <button id="languageButton" type="button">Language: English</button>
+        <a href="about.html">About Us</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <button id="shareButton" type="button">Share Website</button>
+        <a href="about.html#contact">Contact Us</a>
+      </div>
+    </div>
+  </header>
+
+  <nav class="navigation" aria-label="Main Navigation">
+    <a href="index.html" data-nav="home">Home</a>
+    <a href="index.html#category-online-games" data-nav="games">Games</a>
+    <a href="index.html#category-online-apps" data-nav="apps">Apps</a>
+    <a href="index.html#category-wallpapers" data-nav="wallpapers">Images</a>
+    <a href="index.html#category-digital-tools" data-nav="tools" aria-current="page">Tools</a>
+    <a href="islamic.html" data-nav="islamic">Islamic</a>
+  </nav>
+
+  <main class="calculator-main">
+    <a class="calc-back-link" href="index.html" id="backHome">← <span data-i18n="back">Back to Home</span></a>
+    <h2 class="calculator-heading">Image to PDF</h2>
+
+    <section class="calculator-card" aria-label="Image to PDF Converter">
+      <svg class="tool-icon" viewBox="0 0 100 100" role="img" aria-label="Golden PDF document icon">
+        <path d="M25 8H60L78 26V88H25Z" fill="none" stroke="#d9ad45" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M60 8V26H78M37 40H65M37 51H65" fill="none" stroke="#d9ad45" stroke-width="4" stroke-linecap="round"/>
+        <text x="51" y="75" font-size="16" font-weight="bold" text-anchor="middle" fill="#f5d987">PDF</text>
+      </svg>
+      <p class="tool-description" data-i18n="description">Select one or multiple images and convert them into a single PDF file.</p>
+
+      <div class="image-pick-area">
+        <label for="imageFiles" class="image-pick-button" data-i18n="selectImages">＋ Select Images</label>
+        <input class="image-file-input" id="imageFiles" type="file" accept="image/*" multiple>
+        <div class="image-count" id="imageCount" aria-live="polite">0 images selected</div>
+      </div>
+
+      <label class="pdf-field" for="pdfName">
+        <span data-i18n="pdfName">PDF File Name</span>
+        <input id="pdfName" type="text" value="Image to PDF" maxlength="100" autocomplete="off" placeholder="Enter PDF name">
+      </label>
+
+      <div class="selected-files" id="selectedFiles" hidden>
+        <ol id="fileList"></ol>
+      </div>
+
+      <div class="pdf-actions">
+        <button class="pdf-action-button" id="clearButton" type="button" data-i18n="clear" disabled>Clear Images</button>
+        <button class="pdf-action-button primary" id="convertButton" type="button" data-i18n="convert" disabled>Convert to PDF</button>
+      </div>
+
+      <div class="pdf-progress" id="progressWrap" hidden>
+        <div id="progressBar"></div>
+      </div>
+      <p class="pdf-status" id="pdfStatus" role="status" aria-live="polite"></p>
+      <p class="pdf-note" data-i18n="note">Images are processed on your device. Large collections may take longer and need sufficient memory.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="brand-footer">
+      <div class="footer-logo">
+        <img src="rde-logo.png" alt="RDE Logo" style="display:block;width:70px;height:70px;object-fit:contain;">
+      </div>
+      <h2>RAZA DIGITAL EMPIRE</h2>
+      <p>Building a Smarter Digital World</p>
+    </div>
+    <div class="footer-links">
+      <a href="about.html" data-footer="about">About Us</a>
+      <a href="privacy.html" data-footer="privacy">Privacy Policy</a>
+      <button id="footerShareButton" type="button">Share Website</button>
+      <a href="about.html#contact" data-footer="contact">Contact Us</a>
+    </div>
+    <p class="copyright">© 2026 RAZA DIGITAL EMPIRE. All Rights Reserved.</p>
+  </footer>
+
+  <script>
+  (() => {
+    "use strict";
+    const $ = id => document.getElementById(id);
+    const input = $("imageFiles");
+    const nameInput = $("pdfName");
+    const count = $("imageCount");
+    const fileList = $("fileList");
+    const selectedFiles = $("selectedFiles");
+    const clearButton = $("clearButton");
+    const convertButton = $("convertButton");
+    const status = $("pdfStatus");
+    const progressWrap = $("progressWrap");
+    const progressBar = $("progressBar");
+    let files = [];
+    let language = "en";
+    let busy = false;
+
+    const words = {
+      en: {
+        back:"Back to Home", description:"Select one or multiple images and convert them into a single PDF file.",
+        selectImages:"＋ Select Images", pdfName:"PDF File Name", enterName:"Enter PDF name",
+        clear:"Clear Images", convert:"Convert to PDF", note:"Images are processed on your device. Large collections may take longer and need sufficient memory.",
+        selected:n=>`${n} image${n===1?"":"s"} selected`, none:"Please select at least one image.",
+        nameError:"Please enter a PDF file name.", libraryError:"PDF converter could not load. Check your internet connection and reload the page.",
+        processing:(n,total)=>`Processing image ${n} of ${total}…`, done:"PDF created and downloaded successfully.",
+        failed:"Could not create the PDF. Try fewer or smaller images.", cleared:"Selected images cleared.",
+        invalid:"Some selected files are not supported image files.", working:"Please wait…"
+      },
+      ur: {
+        back:"واپس ہوم", description:"ایک یا متعدد تصاویر منتخب کریں اور انہیں ایک ہی PDF فائل میں تبدیل کریں۔",
+        selectImages:"＋ تصاویر منتخب کریں", pdfName:"PDF فائل کا نام", enterName:"PDF کا نام درج کریں",
+        clear:"تصاویر صاف کریں", convert:"PDF بنائیں", note:"تصاویر آپ کے آلے پر تیار ہوتی ہیں۔ زیادہ تصاویر کے لیے وقت اور مناسب میموری درکار ہو سکتی ہے۔",
+        selected:n=>`${n} تصاویر منتخب ہیں`, none:"براہِ کرم پہلے کم از کم ایک تصویر منتخب کریں۔",
+        nameError:"براہِ کرم PDF فائل کا نام لکھیں۔", libraryError:"PDF کنورٹر لوڈ نہیں ہو سکا۔ انٹرنیٹ چیک کرکے صفحہ دوبارہ کھولیں۔",
+        processing:(n,total)=>`تصویر ${n} از ${total} تیار ہو رہی ہے…`, done:"PDF کامیابی سے بن گئی اور ڈاؤن لوڈ ہوگئی۔",
+        failed:"PDF نہیں بن سکی۔ کم یا چھوٹے سائز کی تصاویر منتخب کرکے دوبارہ کوشش کریں۔",
+        cleared:"منتخب تصاویر صاف ہوگئیں۔", invalid:"کچھ منتخب فائلیں قابلِ قبول تصویری فائلیں نہیں ہیں۔", working:"براہِ کرم انتظار کریں…"
+      }
+    };
+    const t = key => words[language][key];
+
+    function setStatus(message) { status.textContent = message || ""; }
+    function refreshList() {
+      count.textContent = t("selected")(files.length);
+      fileList.replaceChildren();
+      files.forEach(file => {
+        const li = document.createElement("li");
+        li.textContent = file.name;
+        fileList.appendChild(li);
+      });
+      selectedFiles.hidden = files.length === 0;
+      clearButton.disabled = busy || files.length === 0;
+      convertButton.disabled = busy || files.length === 0;
+    }
+    function addFiles(newFiles) {
+      const accepted = Array.from(newFiles).filter(file => file.type.startsWith("image/"));
+      if (accepted.length !== newFiles.length) setStatus(t("invalid"));
+      files.push(...accepted);
+      refreshList();
+      input.value = "";
+    }
+    input.addEventListener("change", event => addFiles(event.target.files));
+    clearButton.addEventListener("click", () => {
+      if (busy) return;
+      files = [];
+      refreshList();
+      setStatus(t("cleared"));
+    });
+
+    function loadImage(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Image load failed")); };
+        img.src = url;
+      });
+    }
+    async function imageToJpeg(file) {
+      const img = await loadImage(file);
+      const maxSide = 2000;
+      const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+      const ctx = canvas.getContext("2d", {alpha:false});
+      if (!ctx) throw new Error("Canvas unavailable");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const data = canvas.toDataURL("image/jpeg", 0.88);
+      canvas.width = 1;
+      canvas.height = 1;
+      return {data, width:img.naturalWidth, height:img.naturalHeight};
+    }
+    function safeFileName(value) {
+      return value.trim().replace(/[\\/:*?"<>|]/g, "_").replace(/[. ]+$/g, "") || "Image to PDF";
+    }
+    async function createPdf() {
+      if (busy) return;
+      if (!files.length) { setStatus(t("none")); return; }
+      const pdfName = safeFileName(nameInput.value);
+      if (!nameInput.value.trim()) { setStatus(t("nameError")); nameInput.focus(); return; }
+      if (!window.jspdf || !window.jspdf.jsPDF) { setStatus(t("libraryError")); return; }
+
+      busy = true;
+      refreshList();
+      progressWrap.hidden = false;
+      progressBar.style.width = "0%";
+      setStatus(t("working"));
+      let doc = null;
+      const total = files.length;
+      try {
+        for (let i = 0; i < total; i++) {
+          setStatus(t("processing")(i + 1, total));
+          const image = await imageToJpeg(files[i]);
+          const orientation = image.width > image.height ? "landscape" : "portrait";
+          if (!doc) {
+            doc = new window.jspdf.jsPDF({orientation, unit:"pt", format:"a4", compress:true});
+          } else {
+            doc.addPage("a4", orientation);
+          }
+          const pageWidth = doc.internal.pageSize.getWidth();
+          const pageHeight = doc.internal.pageSize.getHeight();
+          const margin = 24;
+          const ratio = Math.min((pageWidth - margin * 2) / image.width, (pageHeight - margin * 2) / image.height);
+          const drawWidth = image.width * ratio;
+          const drawHeight = image.height * ratio;
+          doc.addImage(image.data, "JPEG", (pageWidth - drawWidth) / 2, (pageHeight - drawHeight) / 2, drawWidth, drawHeight, undefined, "FAST");
+          progressBar.style.width = `${Math.round(((i + 1) / total) * 100)}%`;
+          await new Promise(resolve => setTimeout(resolve, 0));
+        }
+        doc.save(`${pdfName}.pdf`);
+        setStatus(t("done"));
+      } catch (error) {
+        console.error("Image to PDF error:", error);
+        setStatus(t("failed"));
+      } finally {
+        doc = null;
+        busy = false;
+        refreshList();
+      }
+    }
+    convertButton.addEventListener("click", createPdf);
+
+    const menuButton = $("menuButton"), menuPanel = $("menuPanel");
+    menuButton.addEventListener("click", () => {
+      menuPanel.hidden = !menuPanel.hidden;
+      menuButton.setAttribute("aria-expanded", String(!menuPanel.hidden));
+    });
+    document.addEventListener("click", event => {
+      if (!menuPanel.hidden && !menuPanel.contains(event.target) && !menuButton.contains(event.target)) {
+        menuPanel.hidden = true;
+        menuButton.setAttribute("aria-expanded", "false");
+      }
+    });
+    function applyLanguage() {
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.dataset.i18n;
+        if (words[language][key] && typeof words[language][key] === "string") el.textContent = t(key);
+      });
+      $("languageButton").textContent = language === "ur" ? "زبان: اردو" : "Language: English";
+      document.documentElement.lang = language;
+      document.documentElement.dir = "ltr";
+      document.querySelector(".calculator-heading").textContent = "Image to PDF";
+      $("shareButton").textContent = language === "ur" ? "ویب سائٹ شیئر کریں" : "Share Website";
+      $("footerShareButton").textContent = language === "ur" ? "ویب سائٹ شیئر کریں" : "Share Website";
+      nameInput.placeholder = t("enterName");
+      refreshList();
+    }
+    try { language = localStorage.getItem("rde-language") === "ur" ? "ur" : "en"; } catch {}
+    $("languageButton").addEventListener("click", () => {
+      language = language === "en" ? "ur" : "en";
+      try { localStorage.setItem("rde-language", language); } catch {}
+      applyLanguage();
+      menuPanel.hidden = true;
+      menuButton.setAttribute("aria-expanded", "false");
+    });
+
+    async function shareWebsite() {
+      const url = window.location.href;
+      try {
+        if (navigator.share) await navigator.share({title:"Image to PDF", text:"Image to PDF by RAZA DIGITAL EMPIRE", url});
+        else if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(url);
+          setStatus(language === "ur" ? "لنک کاپی ہوگیا۔" : "Page link copied.");
+        } else window.prompt("Copy page link:", url);
+      } catch (error) {
+        if (error.name !== "AbortError") setStatus(language === "ur" ? "شیئر نہیں ہو سکا۔" : "Sharing failed.");
+      }
+    }
+    $("shareButton").addEventListener("click", () => { menuPanel.hidden = true; shareWebsite(); });
+    $("footerShareButton").addEventListener("click", shareWebsite);
+
+    applyLanguage();
+    refreshList();
+  })();
+  </script>
+</body>
+</html>
