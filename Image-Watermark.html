@@ -21,6 +21,7 @@
 .wm-stage{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;width:100%;min-width:0;box-sizing:border-box;min-height:240px;padding:12px;background:#071a3d}
 .wm-stage canvas{grid-column:1;grid-row:1;display:block;max-width:100%;max-height:48vh;width:auto;height:auto;touch-action:none;cursor:move}
 .wm-empty{display:block;grid-column:1;grid-row:1;width:100%;min-width:0;max-width:100%;box-sizing:border-box;min-height:210px;margin:0;padding:28px 12px;text-align:center;direction:inherit;unicode-bidi:plaintext;white-space:normal;word-break:normal;overflow-wrap:break-word;color:#fff0b5}
+.wm-empty[hidden]{display:none!important}
 .wm-toolbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:7px;background:#08265f;border-top:1px solid rgba(242,194,48,.4)}
 .wm-tab{min-width:0;min-height:48px;border:0;border-radius:8px;background:transparent;color:#fff;font:inherit;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
 .wm-tab span:first-child{font-size:19px;color:#f2c230}
