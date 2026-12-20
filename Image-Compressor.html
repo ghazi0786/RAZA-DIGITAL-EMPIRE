@@ -250,8 +250,8 @@ document.documentElement.lang=language;
 document.documentElement.dir="ltr";
 }
 $("imageInput").addEventListener("change",()=>{
-reset();
 const file=$("imageInput").files[0];
+reset();
 if(!file)return;
 if(!file.type.startsWith("image/")){
 $("status").textContent=t("select");return;
