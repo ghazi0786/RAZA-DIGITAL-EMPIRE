@@ -117,7 +117,7 @@ share:"Share Website",contact:"Contact Us",home:"Home",games:"Games",
 apps:"Apps",wallpapers:"Images",tools:"Tools",islamic:"Islamic",
 language:"Language: English",select:"Please select at least two PDF files.",
 invalid:"Only PDF files are allowed.",working:"Merging PDF files...",
-done:"PDF files merged successfully.",failed:"Could not merge these PDF files.",
+done:"PDF files merged successfully.",failed:"Could not merge these PDF files.",libraryMissing:"PDF library could not load. Check your internet connection and reload the page.",errorDetail:"Technical detail: ",
 needTwo:"Please select at least two PDF files."
 },
 ur:{
@@ -131,7 +131,7 @@ select:"کم از کم دو پی ڈی ایف فائلیں منتخب کریں۔"
 invalid:"صرف پی ڈی ایف فائلیں منتخب کریں۔",
 working:"پی ڈی ایف فائلیں جوڑی جا رہی ہیں...",
 done:"پی ڈی ایف فائلیں کامیابی سے جڑ گئیں۔",
-failed:"پی ڈی ایف فائلیں نہیں جڑ سکیں۔",
+failed:"پی ڈی ایف فائلیں نہیں جڑ سکیں۔",libraryMissing:"پی ڈی ایف لائبریری لوڈ نہیں ہوئی۔ انٹرنیٹ چیک کرکے صفحہ دوبارہ کھولیں۔",errorDetail:"خرابی کی تفصیل: ",
 needTwo:"براہ کرم کم از کم دو پی ڈی ایف فائلیں منتخب کریں۔"
 }
 };
@@ -180,7 +180,7 @@ showStatus(t("select"));
 return;
 }
 if(!window.PDFLib){
-showStatus(t("failed"));
+showStatus(t("libraryMissing"));
 return;
 }
 
@@ -209,8 +209,9 @@ link.remove();
 setTimeout(()=>URL.revokeObjectURL(url),1000);
 showStatus(t("done"));
 }catch(error){
-console.error(error);
-showStatus(t("failed"));
+console.error("PDF Merger error:",error);
+const detail=error&&error.message?error.message:String(error);
+showStatus(t("failed")+" "+t("errorDetail")+detail);
 }
 $("mergeButton").disabled=selectedFiles.length<2;
 });
