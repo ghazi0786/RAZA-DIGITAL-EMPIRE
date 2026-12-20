@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#092f78">
+<meta name="description" content="Add text, logos and borders to images with Image Watermark by RAZA DIGITAL EMPIRE.">
+<title>Image Watermark | RAZA DIGITAL EMPIRE</title>
+<link rel="stylesheet" href="style.css">
+<script src="android-back.js" defer></script>
+<style>
+.watermark-main{width:min(900px,calc(100% - 24px));margin:24px auto 38px}
+.wm-heading{margin:0 0 18px;text-align:center;color:#fff0b5;font-size:clamp(23px,5vw,32px)}
+.wm-back{display:inline-block;margin-bottom:14px;padding:10px 18px;border:1px solid #e8bd55;border-radius:8px;background:#061e50;color:#e8bd55;text-decoration:none}
+.wm-card{padding:clamp(13px,3vw,22px);border:2px solid #e8bd55;border-radius:16px;background:linear-gradient(145deg,#0b347e,#061e50);box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.wm-section{margin:0 0 15px;padding:13px;border:1px solid rgba(232,189,85,.7);border-radius:11px;background:#08265f}
+.wm-section h3{margin:0 0 11px;color:#fff0b5;font-size:17px}
+.wm-row{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+.wm-field{display:flex;flex:1 1 145px;flex-direction:column;gap:5px;min-width:0;color:#fff;font-size:13px}
+.wm-field input,.wm-field select,.wm-field textarea{width:100%;min-height:40px;padding:8px;border:1px solid #e8bd55;border-radius:7px;background:#fff;color:#14213d;font:inherit}
+.wm-field input[type=color]{padding:3px;min-height:40px}
+.wm-field input[type=range]{padding:0;accent-color:#e8bd55}
+.wm-btn{min-height:40px;padding:9px 13px;border:1px solid #e8bd55;border-radius:8px;background:#0b347e;color:#fff0b5;font:inherit;font-weight:700;cursor:pointer}
+.wm-btn.primary{background:linear-gradient(145deg,#e8bd55,#f5d987);color:#061e50}
+.wm-btn:disabled{opacity:.45;cursor:not-allowed}
+.wm-preview-wrap{display:flex;justify-content:center;align-items:center;min-height:180px;padding:12px;border:1px dashed #e8bd55;border-radius:9px;background-color:#f3f5f8;background-image:linear-gradient(45deg,#dce1e8 25%,transparent 25%),linear-gradient(-45deg,#dce1e8 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#dce1e8 75%),linear-gradient(-45deg,transparent 75%,#dce1e8 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0}
+#wmCanvas{display:block;max-width:100%;max-height:65vh;width:auto;height:auto;touch-action:pan-y;cursor:grab}
+#wmCanvas.dragging{cursor:grabbing}
+.wm-hint{margin:9px 0 0;color:#e6edff;font-size:12px;text-align:center}
+.wm-status{min-height:20px;margin:10px 0 0;color:#fff0b5;text-align:center;font-size:13px}
+.wm-color-row{display:flex;flex-wrap:wrap;gap:7px}
+.wm-color{width:27px;height:27px;border:2px solid #fff;border-radius:50%;cursor:pointer}
+.wm-color:focus{outline:2px solid #e8bd55;outline-offset:2px}
+.wm-hidden{display:none!important}
+@media(max-width:480px){.watermark-main{width:calc(100% - 16px);margin-top:16px}.wm-card{padding:10px}.wm-section{padding:10px}.wm-field{flex-basis:calc(50% - 8px)}}
+</style>
+</head>
+<body>
+<header class="header" id="home">
+  <a class="brand" href="index.html" aria-label="RAZA DIGITAL EMPIRE Home">
+    <div class="brand-logo"><img src="rde-logo.png" alt="RDE Logo" style="display:block;width:70px;height:70px;object-fit:contain;"></div>
+    <div class="brand-text"><h1>RAZA DIGITAL EMPIRE</h1><p>Building a Smarter Digital World</p></div>
+  </a>
+  <div class="header-actions">
+    <button id="menuButton" class="menu-button" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
+    <div id="menuPanel" class="menu-panel" hidden>
+      <button id="languageButton" type="button">Language: English</button>
+      <a href="about.html" data-menu="about">About Us</a>
+      <a href="privacy.html" data-menu="privacy">Privacy Policy</a>
+      <button id="shareButton" data-menu="share" type="button">Share Website</button>
+      <a href="about.html#contact" data-menu="contact">Contact Us</a>
+    </div>
+  </div>
+</header>
+<nav class="navigation" aria-label="Main Navigation">
+  <a href="index.html" data-nav="home">Home</a>
+  <a href="index.html#category-online-games" data-nav="games">Games</a>
+  <a href="index.html#category-online-apps" data-nav="apps">Apps</a>
+  <a href="index.html#category-wallpapers" data-nav="wallpapers">Images</a>
+  <a href="index.html#category-digital-tools" data-nav="tools" aria-current="page">Tools</a>
+  <a href="islamic.html" data-nav="islamic">Islamic</a>
+</nav>
+
+<main class="watermark-main">
+  <a class="wm-back" href="index.html#category-digital-tools">← <span data-i18n="back">Back to Tools</span></a>
+  <h2 class="wm-heading" data-i18n="title">Image Watermark</h2>
+  <section class="wm-card">
+    <section class="wm-section">
+      <h3 data-i18n="chooseImage">1. Choose Image</h3>
+      <div class="wm-row">
+        <label class="wm-field"><span data-i18n="imageFile">Select image</span><input id="imageInput" type="file" accept="image/*"></label>
+        <button class="wm-btn" id="resetButton" type="button" disabled data-i18n="reset">Reset</button>
+      </div>
+    </section>
+
+    <section class="wm-section">
+      <h3 data-i18n="addText">2. Add Text</h3>
+      <div class="wm-row">
+        <label class="wm-field"><span data-i18n="yourText">Your text</span><input id="textInput" type="text" maxlength="120" placeholder="Write your text here"></label>
+        <label class="wm-field"><span data-i18n="font">Font style (20)</span>
+          <select id="fontSelect">
+            <option value="Arial">1. Arial</option><option value="Georgia">2. Georgia</option><option value="Times New Roman">3. Times New Roman</option><option value="Verdana">4. Verdana</option><option value="Tahoma">5. Tahoma</option><option value="Trebuchet MS">6. Trebuchet MS</option><option value="Impact">7. Impact</option><option value="Courier New">8. Courier New</option><option value="Garamond">9. Garamond</option><option value="Palatino Linotype">10. Palatino</option><option value="Comic Sans MS">11. Comic Sans</option><option value="Lucida Sans">12. Lucida Sans</option><option value="Brush Script MT">13. Brush Script</option><option value="Franklin Gothic Medium">14. Franklin Gothic</option><option value="Century Gothic">15. Century Gothic</option><option value="Lucida Console">16. Lucida Console</option><option value="Book Antiqua">17. Book Antiqua</option><option value="Copperplate">18. Copperplate</option><option value=" monospace">19. Monospace</option><option value="serif">20. Serif</option>
+          </select>
+        </label>
+      </div>
+      <div class="wm-row" style="margin-top:9px">
+        <label class="wm-field"><span data-i18n="textColor">Text color</span><input id="textColor" type="color" value="#ffffff"></label>
+        <label class="wm-field"><span data-i18n="textSize">Text size</span><input id="textSize" type="range" min="12" max="180" value="48"></label>
+        <label class="wm-field"><span data-i18n="opacity">Opacity</span><input id="textOpacity" type="range" min="5" max="100" value="85"></label>
+        <label class="wm-field"><span data-i18n="rotation">Rotation</span><input id="textRotation" type="range" min="-180" max="180" value="0"></label>
+      </div>
+      <div class="wm-row" style="margin-top:9px">
+        <label class="wm-field"><span data-i18n="outlineColor">Outline color</span><input id="outlineColor" type="color" value="#000000"></label>
+        <label class="wm-field"><span data-i18n="outlineWidth">Outline width</span><input id="outlineWidth" type="range" min="0" max="12" value="0"></label>
+        <label class="wm-field"><span data-i18n="shadow">Text shadow</span><select id="textShadow"><option value="0">Off</option><option value="1">On</option></select></label>
+      </div>
+      <button class="wm-btn primary" id="addTextButton" type="button" style="margin-top:10px" disabled data-i18n="applyText">Add / Update Text</button>
+    </section>
+
+    <section class="wm-section">
+      <h3 data-i18n="addLogo">3. Add Your Logo</h3>
+      <div class="wm-row">
+        <label class="wm-field"><span data-i18n="logoFile">Choose logo from gallery</span><input id="logoInput" type="file" accept="image/*"></label>
+        <label class="wm-field"><span data-i18n="logoSize">Logo size</span><input id="logoSize" type="range" min="5" max="70" value="25"></label>
+        <label class="wm-field"><span data-i18n="logoOpacity">Logo opacity</span><input id="logoOpacity" type="range" min="5" max="100" value="90"></label>
+      </div>
+      <button class="wm-btn" id="removeLogoButton" type="button" disabled data-i18n="removeLogo">Remove Logo</button>
+    </section>
+
+    <section class="wm-section">
+      <h3 data-i18n="border">4. Image Border</h3>
+      <div class="wm-row">
+        <label class="wm-field"><span data-i18n="borderStyle">Border style</span><select id="borderStyle"><option value="none">None</option><option value="solid">Solid</option><option value="double">Double</option><option value="dashed">Dashed</option><option value="dotted">Dotted</option></select></label>
+        <label class="wm-field"><span data-i18n="borderColor">Border color</span><input id="borderColor" type="color" value="#e8bd55"></label>
+        <label class="wm-field"><span data-i18n="borderWidth">Border width</span><input id="borderWidth" type="range" min="1" max="50" value="10"></label>
+        <label class="wm-field"><span data-i18n="borderInset">Inset</span><input id="borderInset" type="range" min="0" max="80" value="12"></label>
+      </div>
+    </section>
+
+    <section class="wm-section">
+      <h3 data-i18n="preview">5. Preview & Download</h3>
+      <div class="wm-preview-wrap"><canvas id="wmCanvas" aria-label="Image preview"></canvas></div>
+      <p class="wm-hint" data-i18n="dragHint">Drag the text or logo on the image to move it.</p>
+      <div class="wm-row" style="margin-top:12px">
+        <button class="wm-btn primary" id="downloadPng" type="button" disabled>Download PNG</button>
+        <button class="wm-btn" id="downloadJpg" type="button" disabled>Download JPG</button>
+      </div>
+      <p class="wm-status" id="status" role="status" aria-live="polite"></p>
+    </section>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="brand-footer"><div class="footer-logo"><img src="rde-logo.png" alt="RDE Logo" style="display:block;width:70px;height:70px;object-fit:contain;"></div><h2>RAZA DIGITAL EMPIRE</h2><p>Building a Smarter Digital World</p></div>
+  <p class="copyright">© 2026 RAZA DIGITAL EMPIRE. All Rights Reserved.</p>
+</footer>
+
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const canvas = $("wmCanvas"), ctx = canvas.getContext("2d");
+let baseImage = null, logoImage = null, textPos = null, logoPos = null, activeDrag = null;
+let language = "en";
+const translations = {
+ en:{back:"Back to Tools",title:"Image Watermark",chooseImage:"1. Choose Image",imageFile:"Select image",reset:"Reset",addText:"2. Add Text",yourText:"Your text",font:"Font style (20)",textColor:"Text color",textSize:"Text size",opacity:"Opacity",rotation:"Rotation",outlineColor:"Outline color",outlineWidth:"Outline width",shadow:"Text shadow",applyText:"Add / Update Text",addLogo:"3. Add Your Logo",logoFile:"Choose logo from gallery",logoSize:"Logo size",logoOpacity:"Logo opacity",removeLogo:"Remove Logo",border:"4. Image Border",borderStyle:"Border style",borderColor:"Border color",borderWidth:"Border width",borderInset:"Inset",preview:"5. Preview & Download",dragHint:"Drag the text or logo on the image to move it.",needImage:"Please choose an image first.",imageReady:"Image loaded. Add text or a logo.",badImage:"This image could not be opened.",textAdded:"Text updated.",logoAdded:"Logo added.",downloaded:"Image downloaded.",resetDone:"Reset complete.",about:"About Us",privacy:"Privacy Policy",share:"Share Website",contact:"Contact Us",language:"Language: English",home:"Home",games:"Games",apps:"Apps",wallpapers:"Images",tools:"Tools",islamic:"Islamic"},
+ ur:{back:"ٹولز پر واپس",title:"امیج واٹرمارک",chooseImage:"1۔ تصویر منتخب کریں",imageFile:"تصویر منتخب کریں",reset:"ری سیٹ",addText:"2۔ تصویر پر لکھیں",yourText:"اپنا متن لکھیں",font:"فونٹ اسٹائل (20)",textColor:"تحریر کا رنگ",textSize:"تحریر کا سائز",opacity:"شفافیت",rotation:"گھماؤ",outlineColor:"آؤٹ لائن کا رنگ",outlineWidth:"آؤٹ لائن کی موٹائی",shadow:"تحریر کا سایہ",applyText:"تحریر شامل / اپ ڈیٹ کریں",addLogo:"3۔ اپنا لوگو لگائیں",logoFile:"گیلری سے لوگو منتخب کریں",logoSize:"لوگو کا سائز",logoOpacity:"لوگو کی شفافیت",removeLogo:"لوگو ہٹائیں",border:"4۔ تصویر کا بارڈر",borderStyle:"بارڈر اسٹائل",borderColor:"بارڈر کا رنگ",borderWidth:"بارڈر کی موٹائی",borderInset:"اندرونی فاصلہ",preview:"5۔ پیش منظر اور ڈاؤن لوڈ",dragHint:"تحریر یا لوگو کو انگلی یا ماؤس سے کھینچ کر جگہ بدلیں۔",needImage:"پہلے تصویر منتخب کریں۔",imageReady:"تصویر لوڈ ہوگئی۔ اب تحریر یا لوگو شامل کریں۔",badImage:"یہ تصویر نہیں کھل سکی۔",textAdded:"تحریر اپ ڈیٹ ہوگئی۔",logoAdded:"لوگو شامل ہوگیا۔",downloaded:"تصویر ڈاؤن لوڈ ہوگئی۔",resetDone:"ری سیٹ مکمل ہوگیا۔",about:"ہمارے بارے میں",privacy:"رازداری کی پالیسی",share:"ویب سائٹ شیئر کریں",contact:"رابطہ کریں",language:"زبان: اردو",home:"ہوم",games:"گیمز",apps:"ایپس",wallpapers:"تصاویر",tools:"ٹولز",islamic:"اسلامی"}
+};
+const t = key => translations[language][key] || key;
+function status(key){$("status").textContent=t(key);}
+function setEnabled(on){["resetButton","addTextButton","downloadPng","downloadJpg"].forEach(id=>$(id).disabled=!on);}
+function loadImage(file, callback){
+ if(!file || !file.type.startsWith("image/")) return;
+ const url=URL.createObjectURL(file), img=new Image();
+ img.onload=()=>{URL.revokeObjectURL(url);callback(img);};
+ img.onerror=()=>{URL.revokeObjectURL(url);status("badImage");};
+ img.src=url;
+}
+function render(){
+ if(!baseImage)return;
+ const w=baseImage.naturalWidth,h=baseImage.naturalHeight;
+ canvas.width=w;canvas.height=h;
+ ctx.clearRect(0,0,w,h);ctx.drawImage(baseImage,0,0,w,h);
+ const style=$("borderStyle").value, bw=Number($("borderWidth").value), inset=Number($("borderInset").value);
+ if(style!=="none"){
+  ctx.save();ctx.strokeStyle=$("borderColor").value;ctx.lineWidth=bw;
+  ctx.setLineDash(style==="dashed"?[bw*2,bw]:style==="dotted"?[bw,bw*1.5]:[]);
+  const x=inset+bw/2,y=inset+bw/2,ww=Math.max(1,w-2*inset-bw),hh=Math.max(1,h-2*inset-bw);
+  ctx.strokeRect(x,y,ww,hh);
+  if(style==="double"){ctx.lineWidth=Math.max(1,bw/3);ctx.strokeRect(x+bw*.65,y+bw*.65,Math.max(1,ww-bw*1.3),Math.max(1,hh-bw*1.3));}
+  ctx.restore();
+ }
+ if(logoImage){
+  const targetW=w*Number($("logoSize").value)/100, ratio=logoImage.naturalHeight/logoImage.naturalWidth;
+  const targetH=targetW*ratio, p=logoPos||{x:w*.78,y:h*.78};
+  ctx.save();ctx.globalAlpha=Number($("logoOpacity").value)/100;ctx.drawImage(logoImage,p.x-targetW/2,p.y-targetH/2,targetW,targetH);ctx.restore();
+ }
+ const text=$("textInput").value;
+ if(text){
+  const size=Math.max(12,Number($("textSize").value)*w/Math.max(500,Math.min(w,1200)));
+  const p=textPos||{x:w/2,y:h*.88};
+  ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Number($("textRotation").value)*Math.PI/180);
+  ctx.globalAlpha=Number($("textOpacity").value)/100;
+  ctx.font=`bold ${size}px "${$("fontSelect").value.trim()}"`;
+  ctx.textAlign="center";ctx.textBaseline="middle";
+  const outline=Number($("outlineWidth").value);
+  if(outline>0){ctx.lineWidth=outline*Math.max(1,w/900);ctx.strokeStyle=$("outlineColor").value;ctx.lineJoin="round";ctx.strokeText(text,0,0);}
+  if($("textShadow").value==="1"){ctx.shadowColor="rgba(0,0,0,.75)";ctx.shadowBlur=size*.12;ctx.shadowOffsetX=size*.04;ctx.shadowOffsetY=size*.04;}
+  ctx.fillStyle=$("textColor").value;ctx.fillText(text,0,0);ctx.restore();
+ }
+}
+$("imageInput").addEventListener("change",e=>{
+ const file=e.target.files[0];loadImage(file,img=>{
+  baseImage=img;textPos=null;logoImage=null;logoPos=null;
+  $("logoInput").value="";$("removeLogoButton").disabled=true;setEnabled(true);render();status("imageReady");
+ });
+});
+$("logoInput").addEventListener("change",e=>{
+ if(!baseImage){status("needImage");e.target.value="";return;}
+ loadImage(e.target.files[0],img=>{logoImage=img;logoPos=null;$("removeLogoButton").disabled=false;render();status("logoAdded");});
+});
+$("removeLogoButton").addEventListener("click",()=>{logoImage=null;logoPos=null;$("logoInput").value="";$("removeLogoButton").disabled=true;render();});
+$("addTextButton").addEventListener("click",()=>{if(!baseImage){status("needImage");return;}if($("textInput").value.trim()){textPos=textPos||{x:baseImage.naturalWidth/2,y:baseImage.naturalHeight*.88};render();status("textAdded");}});
+const controls=["textInput","fontSelect","textColor","textSize","textOpacity","textRotation","outlineColor","outlineWidth","textShadow","logoSize","logoOpacity","borderStyle","borderColor","borderWidth","borderInset"];
+controls.forEach(id=>$(id).addEventListener("input",()=>{if(baseImage)render();}));
+function pointerPosition(e){
+ const r=canvas.getBoundingClientRect();
+ return {x:(e.clientX-r.left)*(canvas.width/r.width),y:(e.clientY-r.top)*(canvas.height/r.height)};
+}
+function hitLogo(p){
+ if(!logoImage||!logoPos)return false;
+ const tw=canvas.width*Number($("logoSize").value)/100,th=tw*logoImage.naturalHeight/logoImage.naturalWidth;
+ return Math.abs(p.x-logoPos.x)<tw/2&&Math.abs(p.y-logoPos.y)<th/2;
+}
+function hitText(p){
+ if(!$("textInput").value.trim()||!textPos)return false;
+ const size=Number($("textSize").value)*canvas.width/Math.max(500,Math.min(canvas.width,1200));
+ ctx.save();ctx.font=`bold ${size}px "${$("fontSelect").value.trim()}"`;
+ const width=ctx.measureText($("textInput").value).width;ctx.restore();
+ return Math.abs(p.x-textPos.x)<width/2+20&&Math.abs(p.y-textPos.y)<size;
+}
+canvas.addEventListener("pointerdown",e=>{
+ if(!baseImage)return;
+ const p=pointerPosition(e);
+ if(hitLogo(p))activeDrag="logo";
+ else if(hitText(p))activeDrag="text";
+ else if(logoImage){logoPos=p;activeDrag="logo";}
+ else if($("textInput").value.trim()){textPos=p;activeDrag="text";}
+ else return;
+ canvas.setPointerCapture(e.pointerId);canvas.classList.add("dragging");render();
+});
+canvas.addEventListener("pointermove",e=>{
+ if(!activeDrag)return;const p=pointerPosition(e);
+ if(activeDrag==="logo")logoPos=p;else textPos=p;render();
+});
+function endDrag(){activeDrag=null;canvas.classList.remove("dragging");}
+canvas.addEventListener("pointerup",endDrag);canvas.addEventListener("pointercancel",endDrag);
+function download(type){
+ if(!baseImage){status("needImage");return;}
+ const mime=type==="jpg"?"image/jpeg":"image/png";
+ const out=document.createElement("canvas");out.width=canvas.width;out.height=canvas.height;
+ const ox=out.getContext("2d");
+ if(type==="jpg"){ox.fillStyle="#ffffff";ox.fillRect(0,0,out.width,out.height);}
+ ox.drawImage(canvas,0,0);
+ const a=document.createElement("a");a.download=`image-watermark.${type}`;a.href=out.toDataURL(mime,.94);a.click();status("downloaded");
+}
+$("downloadPng").addEventListener("click",()=>download("png"));
+$("downloadJpg").addEventListener("click",()=>download("jpg"));
+$("resetButton").addEventListener("click",()=>{
+ baseImage=null;logoImage=null;textPos=null;logoPos=null;ctx.clearRect(0,0,canvas.width,canvas.height);
+ canvas.width=0;canvas.height=0;
+ ["imageInput","logoInput","textInput"].forEach(id=>$(id).value="");
+ $("removeLogoButton").disabled=true;setEnabled(false);status("resetDone");
+});
+const menuButton=$("menuButton"),menuPanel=$("menuPanel");
+menuButton.addEventListener("click",()=>{menuPanel.hidden=!menuPanel.hidden;menuButton.setAttribute("aria-expanded",String(!menuPanel.hidden));});
+document.addEventListener("click",e=>{if(!menuPanel.hidden&&!menuPanel.contains(e.target)&&!menuButton.contains(e.target)){menuPanel.hidden=true;menuButton.setAttribute("aria-expanded","false");}});
+function applyLanguage(){
+ document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(translations[language][k])el.textContent=t(k);});
+ document.querySelectorAll("[data-nav]").forEach(el=>{const k=el.dataset.nav;if(translations[language][k])el.textContent=t(k);});
+ document.querySelectorAll("[data-menu]").forEach(el=>{const k=el.dataset.menu;if(translations[language][k])el.textContent=t(k);});
+ $("languageButton").textContent=t("language");document.documentElement.lang=language;document.documentElement.dir="ltr";
+}
+try{language=localStorage.getItem("rde-language")==="ur"?"ur":"en";}catch{}
+$("languageButton").addEventListener("click",()=>{language=language==="en"?"ur":"en";try{localStorage.setItem("rde-language",language);}catch{}applyLanguage();menuPanel.hidden=true;menuButton.setAttribute("aria-expanded","false");});
+$("shareButton").addEventListener("click",async()=>{
+ menuPanel.hidden=true;
+ try{if(navigator.share)await navigator.share({title:"Image Watermark",text:"Image Watermark by RAZA DIGITAL EMPIRE",url:location.href});
+ else{await navigator.clipboard.writeText(location.href);status("downloaded");}}catch(e){}
+});
+applyLanguage();
+})();
+</script>
+</body>
+</html>
