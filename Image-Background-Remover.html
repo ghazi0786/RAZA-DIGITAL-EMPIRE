@@ -208,9 +208,8 @@ catch(error){loadingLibrary=null;throw error}
 }
 
 $("imageInput").addEventListener("change",()=>{
-reset();
-
 const file=$("imageInput").files[0];
+reset();
 if(!file)return;
 
 if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
