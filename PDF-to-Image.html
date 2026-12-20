@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#092f78">
+<meta name="description" content="PDF to Image by RAZA DIGITAL EMPIRE.">
+<title>PDF to Image | RAZA DIGITAL EMPIRE</title>
+<link rel="stylesheet" href="style.css">
+<script src="android-back.js" defer></script>
+
+<style>
+.calculator-main{width:min(620px,calc(100% - 24px));margin:26px auto 38px}
+.calculator-heading{margin:0 0 18px;color:#fff0b5;text-align:center;font-size:clamp(24px,5vw,32px)}
+.calculator-card{padding:clamp(14px,3vw,24px);border:2px solid #e8bd55;border-radius:16px;background:linear-gradient(145deg,#0b347e,#061e50);box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.pdf-pick{display:block;padding:18px 12px;border:1.5px dashed #e8bd55;border-radius:10px;background:#08265f;color:#fff0b5;text-align:center;font-weight:700;cursor:pointer}
+.pdf-pick input{display:block;width:100%;margin-top:12px;color:#fff}
+.pdf-options{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.pdf-options label{flex:1 1 150px;color:#fff0b5;font-size:14px}
+.pdf-options select,.pdf-options input{box-sizing:border-box;width:100%;margin-top:6px;padding:10px;border:1px solid #e8bd55;border-radius:8px;background:#08265f;color:#fff}
+.pdf-actions{display:flex;gap:10px;margin-top:15px}
+.pdf-button{flex:1;padding:12px 8px;border:1px solid #e8bd55;border-radius:8px;background:#08265f;color:#fff0b5;font-weight:700}
+.pdf-button.primary{background:linear-gradient(145deg,#e8bd55,#f5d987);color:#061e50}
+.pdf-button:disabled{opacity:.5}
+.pdf-preview{display:block;max-width:100%;max-height:340px;margin:16px auto 0;border:1px solid #e8bd55;border-radius:8px}
+.pdf-status{min-height:22px;margin:12px 2px 0;color:#fff0b5;font-size:13px;text-align:center}
+@media(max-width:420px){.calculator-main{width:calc(100% - 18px);margin-top:18px}.calculator-card{padding:11px}.pdf-actions{flex-direction:column}}
+
+/* Calculator کی منظور شدہ نیویگیشن ڈیزائن */
+.navigation{
+background:#F2C230!important;border:0!important;min-height:58px!important;
+padding:5px 6px!important;gap:0!important;align-items:center!important
+}
+.navigation a{
+display:flex!important;flex:1 1 0!important;min-width:0!important;
+flex-direction:column!important;align-items:center!important;justify-content:center!important;
+gap:3px!important;padding:2px 0!important;border:0!important;border-radius:0!important;
+background:transparent!important;color:#111!important;font-size:13px!important;
+font-weight:600!important;line-height:1.1!important;white-space:nowrap!important;
+text-decoration:none!important
+}
+.navigation a::before{
+display:block;width:27px;height:27px;content:"";background-color:currentColor;
+-webkit-mask:var(--nav-icon) center/contain no-repeat;
+mask:var(--nav-icon) center/contain no-repeat;flex:0 0 27px
+}
+.navigation a[data-nav="home"]{--nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 10.5 12 3l9 7.5M5.5 9.5V21h13V9.5M9.5 21v-7h5v7' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.navigation a[data-nav="games"]{--nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 8h10a4 4 0 0 1 3.8 5l-1 4a2 2 0 0 1-3.3 1l-2.2-2H9.7l-2.2 2a2 2 0 0 1-3.3-1l-1-4A4 4 0 0 1 7 8Z' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M8 11v4m-2-2h4m6-1h.01M18 14h.01' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")}
+.navigation a[data-nav="apps"]{--nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='4' y='4' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='14' y='4' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='4' y='14' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='14' y='14' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E")}
+.navigation a[data-nav="wallpapers"]{--nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='4' width='18' height='16' rx='2' fill='none' stroke='%23000' stroke-width='2'/%3E%3Ccircle cx='16' cy='9' r='2' fill='%23000'/%3E%3Cpath d='m4 17 5-5 4 4 2-2 5 5' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.navigation a[data-nav="tools"]{--nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 6h4M13 6h8M3 12h10M19 12h2M3 18h2M11 18h10' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'/%3E%3Ccircle cx='10' cy='6' r='3' fill='%23000'/%3E%3Ccircle cx='16' cy='12' r='3' fill='%23000'/%3E%3Ccircle cx='8' cy='18' r='3' fill='%23000'/%3E%3C/svg%3E")}
+.navigation a[data-nav="islamic"]{--nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15.5 3.5a9 9 0 1 0 5 15.5A9 9 0 0 1 15.5 3.5Z' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='m18.5 4 .8 2 2 .2-1.6 1.2.5 2-1.7-1.1-1.7 1.1.5-2-1.6-1.2 2-.2Z' fill='%23000'/%3E%3C/svg%3E")}
+.navigation a.is-selected,.navigation a[aria-current="page"]{color:#003399!important;font-weight:600!important}
+.navigation a.is-selected::before,.navigation a[aria-current="page"]::before{background-color:#003399!important}
+.navigation a:hover,.navigation a:focus-visible{background:transparent!important;color:#111!important;outline:none!important}
+.navigation a.is-selected:hover,.navigation a.is-selected:focus-visible,.navigation a[aria-current="page"]:hover,.navigation a[aria-current="page"]:focus-visible{color:#003399!important}
+@media(max-width:600px){.navigation a{font-size:12px!important}.navigation a::before{width:26px;height:26px;flex-basis:26px}}
+@media(max-width:380px){.navigation{padding-left:2px!important;padding-right:2px!important}.navigation a{font-size:13px!important}.navigation a::before{width:28px;height:28px;flex-basis:28px}}
+</style>
+</head>
+
+<body>
+<header class="header" id="home">
+<a class="brand" href="index.html" aria-label="RAZA DIGITAL EMPIRE Home">
+<div class="brand-logo"><img src="rde-logo.png" alt="RDE Logo" style="display:block;width:70px;height:70px;object-fit:contain;"></div>
+<div class="brand-text">
+<h1>RAZA DIGITAL EMPIRE</h1>
+<p>Building a Smarter Digital World</p>
+</div>
+</a>
+<div class="header-actions">
+<button id="menuButton" class="menu-button" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
+<div id="menuPanel" class="menu-panel" hidden>
+<button id="languageButton" type="button">Language: English</button>
+<a href="about.html" data-menu="about">About Us</a>
+<a href="privacy.html" data-menu="privacy">Privacy Policy</a>
+<button id="shareButton" data-menu="share" type="button">Share Website</button>
+<a href="about.html#contact" data-menu="contact">Contact Us</a>
+</div>
+</div>
+</header>
+
+<nav class="navigation" aria-label="Main Navigation">
+<a href="index.html" data-nav="home">Home</a>
+<a href="index.html#category-online-games" data-nav="games">Games</a>
+<a href="index.html#category-online-apps" data-nav="apps">Apps</a>
+<a href="index.html#category-wallpapers" data-nav="wallpapers">Images</a>
+<a href="index.html#category-digital-tools" data-nav="tools" aria-current="page">Tools</a>
+<a href="islamic.html" data-nav="islamic">Islamic</a>
+</nav>
+
+<main class="calculator-main">
+<a class="calc-back-link" href="index.html#category-digital-tools" id="backHome">← <span data-i18n="back">Back to Tools</span></a>
+<h2 class="calculator-heading">PDF to Image</h2>
+
+<section class="calculator-card" aria-label="PDF to Image Converter">
+<label class="pdf-pick" for="pdfFile">
+<span data-i18n="choose">＋ Select PDF File</span>
+<input id="pdfFile" type="file" accept="application/pdf,.pdf">
+</label>
+
+<div class="pdf-options">
+<label><span data-i18n="format">Image Format</span>
+<select id="imageFormat">
+<option value="png">PNG</option>
+<option value="jpeg">JPG</option>
+</select>
+</label>
+<label><span data-i18n="pages">Pages (e.g. 1-3)</span>
+<input id="pageRange" type="text" placeholder="All pages" autocomplete="off">
+</label>
+</div>
+
+<div class="pdf-actions">
+<button class="pdf-button" id="clearButton" type="button" data-i18n="clear" disabled>Clear</button>
+<button class="pdf-button primary" id="convertButton" type="button" data-i18n="convert" disabled>Convert & Download</button>
+</div>
+
+<img class="pdf-preview" id="preview" alt="PDF page preview" hidden>
+<p class="pdf-status" id="pdfStatus" role="status" aria-live="polite"></p>
+<p class="pdf-status" data-i18n="privacy">Your PDF is processed in this browser and is not uploaded to the website.</p>
+</section>
+</main>
+
+<footer class="footer">
+<div class="brand-footer">
+<div class="footer-logo"><img src="rde-logo.png" alt="RDE Logo" style="display:block;width:70px;height:70px;object-fit:contain;"></div>
+<h2>RAZA DIGITAL EMPIRE</h2>
+<p>Building a Smarter Digital World</p>
+</div>
+<p class="copyright">© 2026 RAZA DIGITAL EMPIRE. All Rights Reserved.</p>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+<script>
+(() => {
+"use strict";
+
+const $ = id => document.getElementById(id);
+const fileInput = $("pdfFile");
+const formatInput = $("imageFormat");
+const rangeInput = $("pageRange");
+const preview = $("preview");
+const clearButton = $("clearButton");
+const convertButton = $("convertButton");
+const status = $("pdfStatus");
+
+let pdfFile = null;
+let language = "en";
+let busy = false;
+let previewUrl = "";
+
+const words = {
+en:{
+back:"Back",home:"Home",games:"Games",apps:"Apps",wallpapers:"Images",tools:"Tools",islamic:"Islamic",
+about:"About Us",privacyMenu:"Privacy Policy",share:"Share Website",contact:"Contact Us",
+language:"Language: English",choose:"＋ Select PDF File",format:"Image Format",
+pages:"Pages (e.g. 1-3)",clear:"Clear",convert:"Convert & Download",
+privacy:"Your PDF is processed in this browser and is not uploaded to the website.",
+none:"Please select a PDF file.",bad:"Enter a valid page range, for example 1-3.",
+loading:"Loading PDF…",working:"Converting pages…",done:"Images created and downloaded.",
+failed:"Could not convert this PDF. Please try another file.",
+library:"Converter libraries could not load. Check your internet connection.",
+selected:"PDF selected: "
+},
+ur:{
+back:"واپس",home:"ہوم",games:"گیمز",apps:"ایپس",wallpapers:"تصاویر",tools:"ٹولز",islamic:"اسلامی",
+about:"ہمارے بارے میں",privacyMenu:"رازداری کی پالیسی",share:"ویب سائٹ شیئر کریں",contact:"رابطہ کریں",
+language:"زبان: اردو",choose:"＋ پی ڈی ایف فائل منتخب کریں",format:"تصویر کی قسم",
+pages:"صفحات (مثلاً 1-3)",clear:"صاف کریں",convert:"تبدیل اور ڈاؤن لوڈ",
+privacy:"آپ کی PDF اسی براؤزر میں تیار ہوتی ہے، ویب سائٹ پر اپ لوڈ نہیں ہوتی۔",
+none:"براہِ کرم PDF فائل منتخب کریں۔",bad:"درست صفحات درج کریں، مثال: 1-3۔",
+loading:"PDF لوڈ ہو رہی ہے…",working:"صفحات تبدیل ہو رہے ہیں…",
+done:"تصاویر بن گئیں اور ڈاؤن لوڈ ہوگئیں۔",
+failed:"PDF تبدیل نہیں ہو سکی۔ دوسری فائل آزمائیں۔",
+library:"کنورٹر لوڈ نہیں ہو سکا۔ انٹرنیٹ چیک کریں۔",
+selected:"منتخب PDF: "
+}
+};
+
+const t = key => words[language][key] || key;
+
+function setStatus(message){
+status.textContent = message;
+}
+
+function refresh(){
+clearButton.disabled = !pdfFile || busy;
+convertButton.disabled = !pdfFile || busy;
+}
+
+function clearPreview(){
+if(previewUrl) URL.revokeObjectURL(previewUrl);
+previewUrl = "";
+preview.removeAttribute("src");
+preview.hidden = true;
+}
+
+fileInput.addEventListener("change",()=>{
+pdfFile = fileInput.files[0] || null;
+clearPreview();
+setStatus(pdfFile ? t("selected") + pdfFile.name : "");
+refresh();
+if(pdfFile) showPreview();
+});
+
+clearButton.addEventListener("click",()=>{
+if(busy) return;
+pdfFile = null;
+fileInput.value = "";
+rangeInput.value = "";
+clearPreview();
+setStatus("");
+refresh();
+});
+
+async function loadPdf(){
+if(!window.pdfjsLib) throw new Error("PDF.js missing");
+
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+return pdfjsLib.getDocument({
+data:await pdfFile.arrayBuffer()
+}).promise;
+}
+
+async function renderPage(pdf,pageNumber,type){
+const page = await pdf.getPage(pageNumber);
+const viewport = page.getViewport({scale:1.6});
+const canvas = document.createElement("canvas");
+
+canvas.width = Math.ceil(viewport.width);
+canvas.height = Math.ceil(viewport.height);
+
+const ctx = canvas.getContext("2d");
+await page.render({canvasContext:ctx,viewport}).promise;
+
+const blob = await new Promise(resolve=>{
+canvas.toBlob(resolve,type === "jpeg" ? "image/jpeg" : "image/png",.92);
+});
+
+canvas.width = 1;
+canvas.height = 1;
+
+if(!blob) throw new Error("Image creation failed");
+return blob;
+}
+
+async function showPreview(){
+let pdf;
+try{
+pdf = await loadPdf();
+const blob = await renderPage(pdf,1,formatInput.value);
+clearPreview();
+previewUrl = URL.createObjectURL(blob);
+preview.src = previewUrl;
+preview.hidden = false;
+if(!rangeInput.value) rangeInput.placeholder = "1-" + pdf.numPages;
+}catch{
+setStatus(t("failed"));
+}finally{
+if(pdf) await pdf.destroy();
+}
+}
+
+function getPages(total){
+const value = rangeInput.value.trim();
+
+if(!value){
+return Array.from({length:total},(_,i)=>i+1);
+}
+
+const match = value.match(/^(\d+)\s*-\s*(\d+)$/);
+if(!match) throw new Error("range");
+
+const first = Number(match[1]);
+const last = Number(match[2]);
+
+if(first < 1 || last < first || last > total){
+throw new Error("range");
+}
+
+return Array.from({length:last-first+1},(_,i)=>first+i);
+}
+
+function downloadBlob(blob,name){
+const url = URL.createObjectURL(blob);
+const link = document.createElement("a");
+
+link.href = url;
+link.download = name;
+document.body.appendChild(link);
+link.click();
+link.remove();
+
+setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+
+async function convert(){
+if(!pdfFile || busy){
+setStatus(t("none"));
+return;
+}
+
+if(!window.JSZip || !window.pdfjsLib){
+setStatus(t("library"));
+return;
+}
+
+busy = true;
+refresh();
+setStatus(t("loading"));
+
+let pdf;
+
+try{
+pdf = await loadPdf();
+
+const pages = getPages(pdf.numPages);
+const type = formatInput.value;
+const ext = type === "jpeg" ? "jpg" : "png";
+
+if(pages.length === 1){
+const blob = await renderPage(pdf,pages[0],type);
+downloadBlob(blob,"page-" + pages[0] + "." + ext);
+}else{
+const zip = new JSZip();
+
+for(let i=0;i<pages.length;i++){
+setStatus(t("working") + " " + (i+1) + "/" + pages.length);
+const blob = await renderPage(pdf,pages[i],type);
+zip.file("page-" + String(pages[i]).padStart(3,"0") + "." + ext,blob);
+}
+
+const output = await zip.generateAsync({type:"blob"});
+downloadBlob(output,"PDF-to-Image.zip");
+}
+
+setStatus(t("done"));
+
+}catch(error){
+setStatus(error.message === "range" ? t("bad") : t("failed"));
+}finally{
+if(pdf) await pdf.destroy();
+busy = false;
+refresh();
+}
+}
+
+convertButton.addEventListener("click",convert);
+
+const menuButton = $("menuButton");
+const menuPanel = $("menuPanel");
+
+menuButton.addEventListener("click",()=>{
+menuPanel.hidden = !menuPanel.hidden;
+menuButton.setAttribute("aria-expanded",String(!menuPanel.hidden));
+});
+
+document.addEventListener("click",event=>{
+if(!menuPanel.hidden &&
+!menuPanel.contains(event.target) &&
+!menuButton.contains(event.target)){
+menuPanel.hidden = true;
+menuButton.setAttribute("aria-expanded","false");
+}
+});
+
+function applyLanguage(){
+document.querySelectorAll("[data-i18n]").forEach(el=>{
+const key = el.dataset.i18n;
+if(words[language][key]) el.textContent = t(key);
+});
+
+document.querySelectorAll("[data-nav]").forEach(el=>{
+const key = el.dataset.nav;
+if(words[language][key]) el.textContent = t(key);
+});
+
+document.querySelectorAll("[data-menu]").forEach(el=>{
+const key = el.dataset.menu;
+const map = {
+about:"about",
+privacy:"privacyMenu",
+share:"share",
+contact:"contact"
+};
+if(map[key]) el.textContent = t(map[key]);
+});
+
+$("languageButton").textContent = t("language");
+
+document.querySelector(".calculator-heading").textContent =
+language === "ur" ? "پی ڈی ایف ٹو امیج" : "PDF to Image";
+
+document.documentElement.lang = language;
+document.documentElement.dir = "ltr";
+}
+
+try{
+language = localStorage.getItem("rde-language") === "ur" ? "ur" : "en";
+}catch{}
+
+$("languageButton").addEventListener("click",()=>{
+language = language === "en" ? "ur" : "en";
+
+try{
+localStorage.setItem("rde-language",language);
+}catch{}
+
+applyLanguage();
+menuPanel.hidden = true;
+menuButton.setAttribute("aria-expanded","false");
+});
+
+$("shareButton").addEventListener("click",async()=>{
+menuPanel.hidden = true;
+
+try{
+if(navigator.share){
+await navigator.share({title:"PDF to Image",url:location.href});
+}else if(navigator.clipboard?.writeText){
+await navigator.clipboard.writeText(location.href);
+setStatus(language === "ur" ? "لنک کاپی ہوگیا۔" : "Page link copied.");
+}
+}catch{}
+});
+
+applyLanguage();
+refresh();
+
+})();
+</script>
+</body>
+</html>
