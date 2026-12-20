@@ -110,19 +110,11 @@
 </section>
 
 <div class="tool-actions">
-<button class="tool-button primary" id="removeButton" type="button" disabled data-i18n="remove">Remove Background</button>
 <button class="tool-button" id="resetButton" type="button" data-i18n="reset">Reset</button>
 </div>
 
-<div class="preview-box" id="resultBox" hidden>
-<strong data-i18n="result">Background Removed</strong>
-<img id="resultPreview" alt="Image with transparent background">
-<div class="file-info" id="resultInfo"></div>
-<button class="tool-button primary" id="downloadButton" type="button" data-i18n="download">Download PNG</button>
-</div>
-
 <p class="tool-status" id="status" role="status" aria-live="polite"></p>
-<p class="note" data-i18n="note">Your image is processed in your browser. It is not uploaded to our server. An internet connection is required to load the AI model.</p>
+<p class="note" data-i18n="note">Your image stays in your browser. Mark the area you want to erase; it is not uploaded to our server.</p>
 </section>
 </main>
 
@@ -144,7 +136,7 @@ const $ = id => document.getElementById(id);
 const words = {
 en:{
 back:"Back",choose:"Choose Image",original:"Original Image",
-remove:"Remove Background",manual:"Manual Eraser",brushSize:"Brush Size",erase:"Erase",restore:"Restore",undo:"Undo",restoreAll:"Restore All",manualPreview:"Mark the part you want to remove",reset:"Reset",result:"Background Removed",
+manual:"Manual Eraser",brushSize:"Brush Size",erase:"Erase",restore:"Restore",undo:"Undo",restoreAll:"Restore All",manualPreview:"Mark the part you want to remove",reset:"Reset",result:"Background Removed",
 download:"Download PNG",about:"About Us",privacy:"Privacy Policy",
 share:"Share Website",contact:"Contact Us",home:"Home",games:"Games",
 apps:"Apps",wallpapers:"Images",tools:"Tools",islamic:"Islamic",
@@ -152,29 +144,25 @@ language:"Language: English",note:"Your image is processed in your browser. It i
 select:"Please choose an image first.",invalid:"Please select a JPG, PNG or WebP image.",
 loading:"Loading AI engine. Please wait...",working:"Removing background. This may take a little while...",
 done:"Background removed successfully!",failed:"Could not remove the background. Please try another image.",
-originalSize:"Original size",resultReady:"Transparent PNG is ready to download."
+originalSize:"Original size"
 },
 ur:{
 back:"واپس",choose:"تصویر منتخب کریں",original:"اصل تصویر",
-remove:"بیک گراؤنڈ خودکار ختم کریں",manual:"خود نشان لگا کر مٹائیں",brushSize:"برش کا سائز",erase:"مٹائیں",restore:"واپس لائیں",undo:"واپس کریں",restoreAll:"اصل تصویر بحال کریں",manualPreview:"جس حصے کو ختم کرنا ہے اس پر انگلی پھیریں",reset:"دوبارہ شروع کریں",result:"بیک گراؤنڈ ختم ہوگیا",
+manual:"خود نشان لگا کر مٹائیں",brushSize:"برش کا سائز",erase:"مٹائیں",restore:"واپس لائیں",undo:"واپس کریں",restoreAll:"اصل تصویر بحال کریں",manualPreview:"جس حصے کو ختم کرنا ہے اس پر انگلی پھیریں",reset:"دوبارہ شروع کریں",result:"بیک گراؤنڈ ختم ہوگیا",
 download:"PNG ڈاؤن لوڈ کریں",about:"ہمارے بارے میں",privacy:"رازداری کی پالیسی",
 share:"ویب سائٹ شیئر کریں",contact:"رابطہ کریں",home:"ہوم",games:"گیمز",
 apps:"ایپس",wallpapers:"تصاویر",tools:"ٹولز",islamic:"اسلامی",
-language:"زبان: اردو",note:"آپ کی تصویر براؤزر میں پروسیس ہوگی۔ ہمارے سرور پر اپ لوڈ نہیں ہوگی۔ AI ماڈل لوڈ کرنے کے لیے انٹرنیٹ ضروری ہے۔",
+language:"زبان: اردو",note:"آپ کی تصویر براؤزر میں ہی رہے گی۔ جس حصے کو مٹانا ہو اسے انگلی سے نشان لگائیں۔ تصویر سرور پر اپ لوڈ نہیں ہوگی۔",
 select:"براہ کرم پہلے تصویر منتخب کریں۔",invalid:"براہ کرم JPG، PNG یا WebP تصویر منتخب کریں۔",
 loading:"AI انجن لوڈ ہو رہا ہے، انتظار کریں...",working:"بیک گراؤنڈ ختم کیا جا رہا ہے، کچھ وقت لگ سکتا ہے...",
 done:"بیک گراؤنڈ کامیابی سے ختم ہوگیا!",failed:"بیک گراؤنڈ ختم نہیں ہو سکا۔ دوسری تصویر آزمائیں۔",
-originalSize:"اصل سائز",resultReady:"شفاف PNG ڈاؤن لوڈ کے لیے تیار ہے۔"
+originalSize:"اصل سائز"
 }
 };
 
 let language="en";
 let originalFile=null;
 let originalURL=null;
-let resultURL=null;
-let resultBlob=null;
-let removeBackgroundFunction=null;
-let loadingLibrary=null;
 let manualImage=null;
 let manualMode="erase";
 let manualDrawing=false;
@@ -187,10 +175,7 @@ function showStatus(message){$("status").textContent=message}
 
 function clearURLs(){
 if(originalURL)URL.revokeObjectURL(originalURL);
-if(resultURL)URL.revokeObjectURL(resultURL);
 originalURL=null;
-resultURL=null;
-resultBlob=null;
 }
 
 function reset(){
@@ -199,7 +184,6 @@ originalFile=null;
 $("imageInput").value="";
 $("originalBox").hidden=true;
 $("resultBox").hidden=true;
-$("removeButton").disabled=true;
 showStatus("");
 }
 
@@ -314,126 +298,19 @@ link.href=url;link.download="manually-edited.png";link.click();URL.revokeObjectU
 }, "image/png");
 });
 
-async function convertImageToPNG(file){
-let bitmap=null;
-let temporaryURL=null;
-try{
-if(typeof createImageBitmap==="function"){
-bitmap=await createImageBitmap(file);
-}else{
-bitmap=await new Promise((resolve,reject)=>{
-const image=new Image();
-temporaryURL=URL.createObjectURL(file);
-image.onload=()=>resolve(image);
-image.onerror=()=>reject(new Error("Browser could not read this image file."));
-image.src=temporaryURL;
-});
-}
-const canvas=document.createElement("canvas");
-canvas.width=bitmap.width;
-canvas.height=bitmap.height;
-if(!canvas.width||!canvas.height)throw new Error("Image dimensions are invalid.");
-const context=canvas.getContext("2d");
-if(!context)throw new Error("Could not prepare image conversion.");
-context.drawImage(bitmap,0,0);
-const png=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
-if(!png||png.size===0)throw new Error("Could not convert image to PNG.");
-return png;
-}finally{
-if(bitmap&&typeof bitmap.close==="function")bitmap.close();
-if(temporaryURL)URL.revokeObjectURL(temporaryURL);
-}
-}
-
-async function loadAI(){
-if(removeBackgroundFunction)return removeBackgroundFunction;
-if(loadingLibrary)return loadingLibrary;
-
-loadingLibrary=(async()=>{
-const library=await import("https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm");
-if(typeof library.removeBackground!=="function")throw new Error("AI engine unavailable");
-removeBackgroundFunction=library.removeBackground;
-return removeBackgroundFunction;
-})();
-
-try{return await loadingLibrary}
-catch(error){loadingLibrary=null;throw error}
-}
-
 $("imageInput").addEventListener("change",()=>{
 const file=$("imageInput").files[0];
 reset();
 if(!file)return;
-
 if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
 showStatus(t("invalid"));
 return;
 }
-
 originalFile=file;
 originalURL=URL.createObjectURL(file);
 $("originalPreview").src=originalURL;
 $("originalInfo").textContent=t("originalSize")+": "+(file.size/1024/1024).toFixed(2)+" MB";
 $("originalBox").hidden=false;
-$("removeButton").disabled=false;
-});
-
-$("removeButton").addEventListener("click",async()=>{
-if(!originalFile){showStatus(t("select"));return}
-
-$("removeButton").disabled=true;
-$("resetButton").disabled=true;
-showStatus(t("loading"));
-
-try{
-const removeBackground=await loadAI();
-showStatus(t("working"));
-
-const normalizedImage=await convertImageToPNG(originalFile);
-const blob=await removeBackground(normalizedImage,{
-publicPath:"https://staticimgly.com/@imgly/background-removal-data/1.5.5/dist/",
-debug:true,
-model:"small",
-progress:(key,current,total)=>{
-const percent=total>0?Math.round((current/total)*100):0;
-showStatus(t("loading")+" "+key+" ("+percent+"%)");
-},
-output:{
-format:"image/png",
-quality:1,
-type:"foreground"
-}
-});
-
-if(!(blob instanceof Blob)||blob.size===0)throw new Error("Empty output");
-
-if(resultURL)URL.revokeObjectURL(resultURL);
-resultBlob=blob;
-resultURL=URL.createObjectURL(blob);
-
-$("resultPreview").src=resultURL;
-$("resultInfo").textContent=t("resultReady")+" ("+(blob.size/1024/1024).toFixed(2)+" MB)";
-$("resultBox").hidden=false;
-showStatus(t("done"));
-
-}catch(error){
-console.error("Background removal error:",error);
-showStatus(t("failed")+" ("+(error&&error.message?error.message:String(error))+")");
-}finally{
-$("removeButton").disabled=!originalFile;
-$("resetButton").disabled=false;
-}
-});
-
-$("downloadButton").addEventListener("click",()=>{
-if(!resultBlob||!resultURL)return;
-
-const link=document.createElement("a");
-link.href=resultURL;
-link.download="background-removed.png";
-document.body.appendChild(link);
-link.click();
-link.remove();
 });
 
 $("resetButton").addEventListener("click",reset);
