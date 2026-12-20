@@ -1,0 +1,301 @@
+
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#092f78">
+<meta name="description" content="Image Compressor - RAZA DIGITAL EMPIRE">
+<title>Image Compressor | RAZA DIGITAL EMPIRE</title>
+<link rel="stylesheet" href="style.css">
+<script src="android-back.js" defer></script>
+
+<style>
+.compressor-main{width:min(620px,calc(100% - 24px));margin:26px auto 38px}
+.compressor-heading{margin:0 0 18px;color:#fff0b5;text-align:center;font-size:clamp(24px,5vw,32px)}
+.compressor-card{padding:clamp(14px,3vw,24px);border:2px solid #e8bd55;border-radius:16px;background:linear-gradient(145deg,#0b347e,#061e50);box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.calc-back-link{display:inline-block;margin-bottom:14px;padding:10px 18px;border:1px solid #e8bd55;border-radius:8px;background:#061e50;color:#e8bd55;font:inherit;text-decoration:none}
+.tool-label{display:block;margin:14px 0 7px;color:#fff0b5;font-weight:700}
+.tool-input,.tool-select{width:100%;padding:12px;border:1px solid #e8bd55;border-radius:8px;background:#08265f;color:white;font:inherit}
+.tool-button{padding:12px 15px;border:1px solid #e8bd55;border-radius:8px;background:#08265f;color:#fff0b5;font-weight:700;font:inherit;cursor:pointer}
+.tool-button.primary{background:linear-gradient(145deg,#e8bd55,#f5d987);color:#061e50}
+.tool-button:disabled{opacity:.5;cursor:not-allowed}
+.tool-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.tool-actions button{flex:1}
+.preview-box{margin-top:16px;padding:12px;border:1px solid #e8bd55;border-radius:10px;background:#08265f;text-align:center;color:white}
+.preview-box img{display:block;max-width:100%;max-height:260px;margin:10px auto;object-fit:contain}
+.preview-box[hidden]{display:none}
+.file-info{margin-top:10px;color:#fff0b5;line-height:1.8;font-size:14px}
+.range-value{color:#fff0b5;text-align:center;margin-top:7px}
+.tool-status{min-height:22px;margin:12px 2px 0;color:#fff0b5;text-align:center;font-size:14px}
+@media(max-width:420px){.compressor-main{width:calc(100% - 18px);margin-top:18px}.compressor-card{padding:11px}}
+.navigation{background:#F2C230!important;border:0!important;min-height:58px!important;padding:5px 6px!important;gap:0!important;align-items:center!important}
+.navigation a{display:flex!important;flex:1 1 0!important;min-width:0!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;padding:2px 0!important;border:0!important;border-radius:0!important;background:transparent!important;color:#111!important;font-size:13px!important;font-weight:600!important;line-height:1.1!important;white-space:nowrap!important;text-decoration:none!important}
+.navigation a::before{display:block;width:27px;height:27px;content:"";background-color:currentColor;-webkit-mask:var(--nav-icon) center/contain no-repeat;mask:var(--nav-icon) center/contain no-repeat;flex:0 0 27px}
+.navigation a[data-nav="home"]{--nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 10.5 12 3l9 7.5M5.5 9.5V21h13V9.5M9.5 21v-7h5v7' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E")}
+.navigation a[data-nav="games"]{--nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 8h10a4 4 0 0 1 3.8 5l-1 4a2 2 0 0 1-3.3 1l-2.2-2H9.7l-2.2 2a2 2 0 0 1-3.3-1l-1-4A4 4 0 0 1 7 8Z' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E")}
+.navigation a[data-nav="apps"]{--nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='4' y='4' width='6' height='6' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='14' y='4' width='6' height='6' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='4' y='14' width='6' height='6' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='14' y='14' width='6' height='6' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E")}
+.navigation a[data-nav="wallpapers"]{--nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='4' width='18' height='16' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E")}
+.navigation a[data-nav="tools"]{--nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 6h18M3 12h18M3 18h18' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E")}
+.navigation a[data-nav="islamic"]{--nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15.5 3.5a9 9 0 1 0 5 15.5A9 9 0 0 1 15.5 3.5Z' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E")}
+.navigation a.is-selected,.navigation a[aria-current="page"]{color:#003399!important}
+.navigation a.is-selected::before,.navigation a[aria-current="page"]::before{background-color:#003399!important}
+@media(max-width:600px){.navigation a{font-size:12px!important}.navigation a::before{width:26px;height:26px;flex-basis:26px}}
+</style>
+</head>
+
+<body>
+<header class="header" id="home">
+<a class="brand" href="index.html" aria-label="RAZA DIGITAL EMPIRE Home">
+<div class="brand-logo"><img src="rde-logo.png" alt="RDE Logo" style="display:block;width:70px;height:70px;object-fit:contain"></div>
+<div class="brand-text"><h1>RAZA DIGITAL EMPIRE</h1><p>Building a Smarter Digital World</p></div>
+</a>
+<div class="header-actions">
+<button id="menuButton" class="menu-button" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
+<div id="menuPanel" class="menu-panel" hidden>
+<button id="languageButton" type="button">Language: English</button>
+<a href="about.html" data-menu="about">About Us</a>
+<a href="privacy.html" data-menu="privacy">Privacy Policy</a>
+<button id="shareButton" data-menu="share" type="button">Share Website</button>
+<a href="about.html#contact" data-menu="contact">Contact Us</a>
+</div>
+</div>
+</header>
+
+<nav class="navigation" aria-label="Main Navigation">
+<a href="index.html" data-nav="home">Home</a>
+<a href="index.html#category-online-games" data-nav="games">Games</a>
+<a href="index.html#category-online-apps" data-nav="apps">Apps</a>
+<a href="index.html#category-wallpapers" data-nav="wallpapers">Images</a>
+<a href="index.html#category-digital-tools" data-nav="tools" aria-current="page">Tools</a>
+<a href="islamic.html" data-nav="islamic">Islamic</a>
+</nav>
+
+<main class="compressor-main">
+<a class="calc-back-link" href="index.html#category-digital-tools">← <span data-i18n="back">Back to Tools</span></a>
+<h2 class="compressor-heading" id="pageHeading">Image Compressor</h2>
+
+<section class="compressor-card">
+<label class="tool-label" for="imageInput" data-i18n="choose">Choose Image</label>
+<input class="tool-input" type="file" id="imageInput" accept="image/*">
+
+<div class="preview-box" id="originalBox" hidden>
+<strong data-i18n="original">Original Image</strong>
+<img id="originalPreview" alt="Original image preview">
+<div class="file-info" id="originalInfo"></div>
+</div>
+
+<label class="tool-label" for="quality" data-i18n="quality">Image Quality</label>
+<input class="tool-input" type="range" id="quality" min="10" max="95" value="75">
+<div class="range-value"><span id="qualityValue">75%</span></div>
+
+<label class="tool-label" for="format" data-i18n="format">Output Format</label>
+<select class="tool-select" id="format">
+<option value="image/jpeg">JPEG</option>
+<option value="image/webp">WebP</option>
+</select>
+
+<div class="tool-actions">
+<button class="tool-button primary" id="compressButton" type="button" disabled data-i18n="compress">Compress Image</button>
+<button class="tool-button" id="resetButton" type="button" data-i18n="reset">Reset</button>
+</div>
+
+<div class="preview-box" id="resultBox" hidden>
+<strong data-i18n="compressed">Compressed Image</strong>
+<img id="resultPreview" alt="Compressed image preview">
+<div class="file-info" id="resultInfo"></div>
+<button class="tool-button primary" id="downloadButton" type="button" data-i18n="download">Download Image</button>
+</div>
+<p class="tool-status" id="status" role="status"></p>
+</section>
+</main>
+
+<footer class="footer">
+<div class="brand-footer">
+<div class="footer-logo"><img src="rde-logo.png" alt="RDE Logo" style="display:block;width:70px;height:70px;object-fit:contain"></div>
+<h2>RAZA DIGITAL EMPIRE</h2>
+<p>Building a Smarter Digital World</p>
+</div>
+<p class="copyright">© 2026 RAZA DIGITAL EMPIRE. All Rights Reserved.</p>
+</footer>
+
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const words = {
+en:{
+back:"Back to Tools",choose:"Choose Image",original:"Original Image",
+quality:"Image Quality",format:"Output Format",compress:"Compress Image",
+reset:"Reset",compressed:"Compressed Image",download:"Download Image",
+about:"About Us",privacy:"Privacy Policy",share:"Share Website",
+contact:"Contact Us",home:"Home",games:"Games",apps:"Apps",
+wallpapers:"Images",tools:"Tools",islamic:"Islamic",
+language:"Language: English",select:"Please select an image.",
+working:"Compressing image...",done:"Image compressed successfully.",
+failed:"Could not compress this image.",originalSize:"Original size",
+newSize:"New size",dimensions:"Dimensions",saved:"Size reduced by",
+noReduction:"The new image is not smaller. Try lower quality."
+},
+ur:{
+back:"ٹولز پر واپس",choose:"تصویر منتخب کریں",original:"اصل تصویر",
+quality:"تصویر کا معیار",format:"فائل فارمیٹ",compress:"تصویر کا سائز کم کریں",
+reset:"دوبارہ شروع کریں",compressed:"کم سائز والی تصویر",download:"تصویر ڈاؤن لوڈ کریں",
+about:"ہمارے بارے میں",privacy:"رازداری کی پالیسی",share:"ویب سائٹ شیئر کریں",
+contact:"رابطہ کریں",home:"ہوم",games:"گیمز",apps:"ایپس",
+wallpapers:"تصاویر",tools:"ٹولز",islamic:"اسلامی",
+language:"زبان: اردو",select:"براہ کرم تصویر منتخب کریں۔",
+working:"تصویر کا سائز کم ہو رہا ہے...",done:"تصویر کا سائز کم ہوگیا۔",
+failed:"تصویر کا سائز کم نہیں ہو سکا۔",originalSize:"اصل سائز",
+newSize:"نیا سائز",dimensions:"تصویر کے ابعاد",saved:"سائز میں کمی",
+noReduction:"نئی تصویر کا سائز کم نہیں ہوا۔ معیار مزید کم کریں۔"
+}
+};
+let language="en",originalFile=null,originalURL=null,resultURL=null,resultBlob=null;
+
+function t(key){return words[language][key]||key}
+function sizeText(bytes){
+if(bytes<1024)return bytes+" B";
+if(bytes<1048576)return (bytes/1024).toFixed(1)+" KB";
+return (bytes/1048576).toFixed(2)+" MB";
+}
+function clearURLs(){
+if(originalURL)URL.revokeObjectURL(originalURL);
+if(resultURL)URL.revokeObjectURL(resultURL);
+originalURL=null;resultURL=null;resultBlob=null;
+}
+function reset(){
+clearURLs();originalFile=null;
+$("imageInput").value="";
+$("originalBox").hidden=true;
+$("resultBox").hidden=true;
+$("compressButton").disabled=true;
+$("status").textContent="";
+}
+function applyLanguage(){
+document.querySelectorAll("[data-i18n]").forEach(el=>{
+el.textContent=t(el.dataset.i18n);
+});
+document.querySelectorAll("[data-nav]").forEach(el=>{
+el.textContent=t(el.dataset.nav);
+});
+document.querySelectorAll("[data-menu]").forEach(el=>{
+el.textContent=t(el.dataset.menu);
+});
+$("languageButton").textContent=t("language");
+$("pageHeading").textContent=language==="ur"?"امیج کمپریسر":"Image Compressor";
+document.documentElement.lang=language;
+document.documentElement.dir="ltr";
+}
+$("imageInput").addEventListener("change",()=>{
+reset();
+const file=$("imageInput").files[0];
+if(!file)return;
+if(!file.type.startsWith("image/")){
+$("status").textContent=t("select");return;
+}
+originalFile=file;
+originalURL=URL.createObjectURL(file);
+$("originalPreview").src=originalURL;
+$("originalInfo").textContent=
+t("originalSize")+": "+sizeText(file.size);
+$("originalBox").hidden=false;
+$("compressButton").disabled=false;
+});
+$("quality").addEventListener("input",()=>{
+$("qualityValue").textContent=$("quality").value+"%";
+});
+$("compressButton").addEventListener("click",()=>{
+if(!originalFile){$("status").textContent=t("select");return}
+$("compressButton").disabled=true;
+$("status").textContent=t("working");
+const image=new Image();
+image.onload=()=>{
+try{
+const canvas=document.createElement("canvas");
+canvas.width=image.naturalWidth;
+canvas.height=image.naturalHeight;
+const ctx=canvas.getContext("2d");
+if(!$("format").value.includes("png")){
+ctx.fillStyle="#ffffff";
+ctx.fillRect(0,0,canvas.width,canvas.height);
+}
+ctx.drawImage(image,0,0);
+canvas.toBlob(blob=>{
+if(!blob){
+$("status").textContent=t("failed");
+$("compressButton").disabled=false;
+return;
+}
+if(resultURL)URL.revokeObjectURL(resultURL);
+resultBlob=blob;
+resultURL=URL.createObjectURL(blob);
+$("resultPreview").src=resultURL;
+const reduction=Math.max(0,(1-blob.size/originalFile.size)*100);
+$("resultInfo").textContent=
+t("newSize")+": "+sizeText(blob.size)+" | "+
+t("dimensions")+": "+canvas.width+" × "+canvas.height+
+" | "+t("saved")+": "+reduction.toFixed(1)+"%";
+$("resultBox").hidden=false;
+$("status").textContent=blob.size<originalFile.size?t("done"):t("noReduction");
+$("compressButton").disabled=false;
+},$("format").value,Number($("quality").value)/100);
+}catch{
+$("status").textContent=t("failed");
+$("compressButton").disabled=false;
+}
+};
+image.onerror=()=>{
+$("status").textContent=t("failed");
+$("compressButton").disabled=false;
+};
+image.src=originalURL;
+});
+$("downloadButton").addEventListener("click",()=>{
+if(!resultBlob||!resultURL)return;
+const extension=$("format").value==="image/webp"?"webp":"jpg";
+const link=document.createElement("a");
+link.href=resultURL;
+link.download="compressed-image."+extension;
+document.body.appendChild(link);
+link.click();
+link.remove();
+});
+$("resetButton").addEventListener("click",reset);
+
+const menuButton=$("menuButton"),menuPanel=$("menuPanel");
+menuButton.addEventListener("click",()=>{
+menuPanel.hidden=!menuPanel.hidden;
+menuButton.setAttribute("aria-expanded",String(!menuPanel.hidden));
+});
+document.addEventListener("click",event=>{
+if(!menuPanel.hidden&&!menuPanel.contains(event.target)&&!menuButton.contains(event.target)){
+menuPanel.hidden=true;
+menuButton.setAttribute("aria-expanded","false");
+}
+});
+$("languageButton").addEventListener("click",()=>{
+language=language==="en"?"ur":"en";
+try{localStorage.setItem("rde-language",language)}catch{}
+applyLanguage();
+menuPanel.hidden=true;
+menuButton.setAttribute("aria-expanded","false");
+});
+$("shareButton").addEventListener("click",async()=>{
+menuPanel.hidden=true;
+try{
+if(navigator.share)await navigator.share({
+title:"Image Compressor",
+text:"Image Compressor by RAZA DIGITAL EMPIRE",
+url:location.href
+});
+else await navigator.clipboard.writeText(location.href);
+}catch{}
+});
+try{language=localStorage.getItem("rde-language")==="ur"?"ur":"en"}catch{}
+applyLanguage();
+window.addEventListener("pagehide",clearURLs);
+})();
+</script>
+</body>
+</html>
