@@ -379,7 +379,7 @@
       $("languageButton").textContent = t("language");
       document.documentElement.lang = language;
       document.documentElement.dir = "ltr";
-      document.querySelector(".calculator-heading").textContent = "Image to PDF";
+      document.querySelector(".calculator-heading").textContent = language === "ur" ? "امیج ٹو پی ڈی ایف" : "Image to PDF";
       nameInput.placeholder = t("enterName");
       refreshList();
     }
