@@ -222,7 +222,9 @@
 
     const words = {
       en: {
-        back:"Back to Tools", description:"Select one or multiple images and convert them into a single PDF file.",
+        back:"Back", home:"Home", games:"Games", apps:"Apps", wallpapers:"Images", tools:"Tools", islamic:"Islamic",
+        about:"About Us", privacy:"Privacy Policy", share:"Share Website", contact:"Contact Us", language:"Language: English",
+        description:"Select one or multiple images and convert them into a single PDF file.",
         selectImages:"＋ Select Images", pdfName:"PDF File Name", enterName:"Enter PDF name",
         clear:"Clear Images", convert:"Convert to PDF", note:"Images are processed on your device. Large collections may take longer and need sufficient memory.",
         selected:n=>`${n} image${n===1?"":"s"} selected`, none:"Please select at least one image.",
@@ -232,7 +234,9 @@
         invalid:"Some selected files are not supported image files.", working:"Please wait…"
       },
       ur: {
-        back:"واپس ٹولز", description:"ایک یا متعدد تصاویر منتخب کریں اور انہیں ایک ہی PDF فائل میں تبدیل کریں۔",
+        back:"واپس", home:"ہوم", games:"گیمز", apps:"ایپس", wallpapers:"تصاویر", tools:"ٹولز", islamic:"اسلامی",
+        about:"ہمارے بارے میں", privacy:"رازداری کی پالیسی", share:"ویب سائٹ شیئر کریں", contact:"رابطہ کریں", language:"زبان: اردو",
+        description:"ایک یا متعدد تصاویر منتخب کریں اور انہیں ایک ہی PDF فائل میں تبدیل کریں۔",
         selectImages:"＋ تصاویر منتخب کریں", pdfName:"PDF فائل کا نام", enterName:"PDF کا نام درج کریں",
         clear:"تصاویر صاف کریں", convert:"PDF بنائیں", note:"تصاویر آپ کے آلے پر تیار ہوتی ہیں۔ زیادہ تصاویر کے لیے وقت اور مناسب میموری درکار ہو سکتی ہے۔",
         selected:n=>`${n} تصاویر منتخب ہیں`, none:"براہِ کرم پہلے کم از کم ایک تصویر منتخب کریں۔",
@@ -364,11 +368,18 @@
         const key = el.dataset.i18n;
         if (words[language][key] && typeof words[language][key] === "string") el.textContent = t(key);
       });
-      $("languageButton").textContent = language === "ur" ? "زبان: اردو" : "Language: English";
+      document.querySelectorAll("[data-nav]").forEach(el => {
+        const key = el.dataset.nav;
+        if (words[language][key]) el.textContent = t(key);
+      });
+      document.querySelectorAll("[data-menu]").forEach(el => {
+        const key = el.dataset.menu;
+        if (words[language][key]) el.textContent = t(key);
+      });
+      $("languageButton").textContent = t("language");
       document.documentElement.lang = language;
       document.documentElement.dir = "ltr";
       document.querySelector(".calculator-heading").textContent = "Image to PDF";
-      $("shareButton").textContent = language === "ur" ? "ویب سائٹ شیئر کریں" : "Share Website";
       nameInput.placeholder = t("enterName");
       refreshList();
     }
