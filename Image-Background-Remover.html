@@ -22,7 +22,7 @@
 .tool-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .tool-actions button{flex:1}
 .preview-box{margin-top:16px;padding:12px;border:1px solid #e8bd55;border-radius:10px;background-color:#08265f;background-image:linear-gradient(45deg,#123b79 25%,transparent 25%),linear-gradient(-45deg,#123b79 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#123b79 75%),linear-gradient(-45deg,transparent 75%,#123b79 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0;text-align:center;color:white}
-.preview-box img{display:block;max-width:100%;max-height:320px;margin:10px auto;object-fit:contain}
+.preview-box canvas{display:block;max-width:100%;height:auto;margin:10px auto;touch-action:none;cursor:crosshair}\n.preview-box img{display:block;max-width:100%;max-height:320px;margin:10px auto;object-fit:contain}
 .preview-box[hidden]{display:none}
 .file-info{margin-top:10px;color:#fff0b5;line-height:1.8;font-size:14px;overflow-wrap:anywhere}
 .tool-status{min-height:24px;margin:12px 2px 0;color:#fff0b5;text-align:center;font-size:14px;line-height:1.6}
@@ -122,7 +122,7 @@ const $ = id => document.getElementById(id);
 const words = {
 en:{
 back:"Back",choose:"Choose Image",original:"Original Image",
-remove:"Remove Background",reset:"Reset",result:"Background Removed",
+remove:"Remove Background",manual:"Manual Eraser",brushSize:"Brush Size",erase:"Erase",restore:"Restore",undo:"Undo",restoreAll:"Restore All",manualPreview:"Mark the part you want to remove",reset:"Reset",result:"Background Removed",
 download:"Download PNG",about:"About Us",privacy:"Privacy Policy",
 share:"Share Website",contact:"Contact Us",home:"Home",games:"Games",
 apps:"Apps",wallpapers:"Images",tools:"Tools",islamic:"Islamic",
@@ -134,7 +134,7 @@ originalSize:"Original size",resultReady:"Transparent PNG is ready to download."
 },
 ur:{
 back:"واپس",choose:"تصویر منتخب کریں",original:"اصل تصویر",
-remove:"بیک گراؤنڈ ختم کریں",reset:"دوبارہ شروع کریں",result:"بیک گراؤنڈ ختم ہوگیا",
+remove:"بیک گراؤنڈ خودکار ختم کریں",manual:"خود نشان لگا کر مٹائیں",brushSize:"برش کا سائز",erase:"مٹائیں",restore:"واپس لائیں",undo:"واپس کریں",restoreAll:"اصل تصویر بحال کریں",manualPreview:"جس حصے کو ختم کرنا ہے اس پر انگلی پھیریں",reset:"دوبارہ شروع کریں",result:"بیک گراؤنڈ ختم ہوگیا",
 download:"PNG ڈاؤن لوڈ کریں",about:"ہمارے بارے میں",privacy:"رازداری کی پالیسی",
 share:"ویب سائٹ شیئر کریں",contact:"رابطہ کریں",home:"ہوم",games:"گیمز",
 apps:"ایپس",wallpapers:"تصاویر",tools:"ٹولز",islamic:"اسلامی",
@@ -152,7 +152,7 @@ let originalURL=null;
 let resultURL=null;
 let resultBlob=null;
 let removeBackgroundFunction=null;
-let loadingLibrary=null;
+let loadingLibrary=null;\nlet manualImage=null;\nlet manualMode="erase";\nlet manualDrawing=false;\nlet manualUndo=[];\nlet manualLastPoint=null;
 
 function t(key){return words[language][key]||key}
 
@@ -192,7 +192,101 @@ document.documentElement.lang=language;
 document.documentElement.dir="ltr";
 }
 
-async function convertImageToPNG(file){
+
+function setupManualEditor(){
+const canvas=$("manualCanvas");
+const ctx=canvas.getContext("2d",{willReadFrequently:true});
+if(!ctx||!originalURL)return;
+const image=new Image();
+image.onload=()=>{
+manualImage=image;
+canvas.width=image.naturalWidth;
+canvas.height=image.naturalHeight;
+ctx.clearRect(0,0,canvas.width,canvas.height);
+ctx.drawImage(image,0,0);
+manualUndo=[];
+$("undoManual").disabled=true;
+$("manualPanel").hidden=false;
+};
+image.onerror=()=>showStatus(t("failed"));
+image.src=originalURL;
+}
+function saveManualUndo(){
+try{
+manualUndo.push($("manualCanvas").getContext("2d").getImageData(0,0,$("manualCanvas").width,$("manualCanvas").height));
+if(manualUndo.length>12)manualUndo.shift();
+$("undoManual").disabled=false;
+}catch(error){showStatus("Undo is unavailable for this image size.");}
+}
+function manualPoint(event){
+const canvas=$("manualCanvas");
+const rect=canvas.getBoundingClientRect();
+return {x:(event.clientX-rect.left)*canvas.width/rect.width,y:(event.clientY-rect.top)*canvas.height/rect.height};
+}
+function paintManual(point){
+const canvas=$("manualCanvas"),ctx=canvas.getContext("2d");
+const radius=Number($("brushSize").value)/2*(canvas.width/canvas.getBoundingClientRect().width);
+ctx.save();
+ctx.beginPath();ctx.arc(point.x,point.y,radius,0,Math.PI*2);ctx.closePath();
+if(manualMode==="erase"){
+ctx.globalCompositeOperation="destination-out";
+ctx.fill();
+}else if(manualImage){
+ctx.clip();
+ctx.globalCompositeOperation="source-over";
+ctx.drawImage(manualImage,0,0);
+}
+ctx.restore();
+}
+$("manualButton").addEventListener("click",()=>{
+if(!originalFile){showStatus(t("select"));return;}
+setupManualEditor();
+});
+$("eraseMode").addEventListener("click",()=>{manualMode="erase";$("eraseMode").classList.add("primary");$("restoreMode").classList.remove("primary");});
+$("restoreMode").addEventListener("click",()=>{manualMode="restore";$("restoreMode").classList.add("primary");$("eraseMode").classList.remove("primary");});
+$("manualCanvas").addEventListener("pointerdown",event=>{
+if(!manualImage)return;
+event.preventDefault();
+saveManualUndo();
+manualDrawing=true;
+$("manualCanvas").setPointerCapture(event.pointerId);
+manualLastPoint=manualPoint(event);
+paintManual(manualLastPoint);
+});
+$("manualCanvas").addEventListener("pointermove",event=>{
+if(!manualDrawing)return;
+event.preventDefault();
+const point=manualPoint(event);
+const dx=point.x-manualLastPoint.x,dy=point.y-manualLastPoint.y;
+const distance=Math.hypot(dx,dy);
+const steps=Math.max(1,Math.ceil(distance/Math.max(2,Number($("brushSize").value)/4)));
+for(let i=1;i<=steps;i++)paintManual({x:manualLastPoint.x+dx*i/steps,y:manualLastPoint.y+dy*i/steps});
+manualLastPoint=point;
+});
+function stopManualDrawing(){manualDrawing=false;manualLastPoint=null;}
+$("manualCanvas").addEventListener("pointerup",stopManualDrawing);
+$("manualCanvas").addEventListener("pointercancel",stopManualDrawing);
+$("undoManual").addEventListener("click",()=>{
+if(!manualUndo.length)return;
+const ctx=$("manualCanvas").getContext("2d");
+ctx.putImageData(manualUndo.pop(),0,0);
+$("undoManual").disabled=manualUndo.length===0;
+});
+$("resetManual").addEventListener("click",()=>{
+if(!manualImage)return;
+const canvas=$("manualCanvas"),ctx=canvas.getContext("2d");
+ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(manualImage,0,0);
+manualUndo=[];$("undoManual").disabled=true;
+});
+$("downloadManual").addEventListener("click",()=>{
+const canvas=$("manualCanvas");
+canvas.toBlob(blob=>{
+if(!blob){showStatus(t("failed"));return;}
+const url=URL.createObjectURL(blob),link=document.createElement("a");
+link.href=url;link.download="manually-edited.png";link.click();URL.revokeObjectURL(url);
+}, "image/png");
+});
+\nasync function convertImageToPNG(file){
 let bitmap=null;
 let temporaryURL=null;
 try{
