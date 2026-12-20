@@ -259,7 +259,7 @@ showStatus(t("done"));
 
 }catch(error){
 console.error("Background removal error:",error);
-showStatus(t("failed"));
+showStatus(t("failed")+" ("+(error&&error.message?error.message:String(error))+")");
 }finally{
 $("removeButton").disabled=!originalFile;
 $("resetButton").disabled=false;
