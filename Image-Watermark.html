@@ -9,30 +9,42 @@
 <link rel="stylesheet" href="style.css">
 <script src="android-back.js" defer></script>
 <style>
-.watermark-main{width:min(620px,calc(100% - 24px));margin:26px auto 38px}
-.wm-heading{margin:0 0 18px;text-align:center;color:#fff0b5;font-size:clamp(24px,5vw,32px)}
-.wm-back{display:inline-block;margin-bottom:14px;padding:10px 18px;border:1px solid #e8bd55;border-radius:8px;background:#061e50;color:#e8bd55;font:inherit}
-.wm-card{padding:clamp(14px,3vw,24px);border:2px solid #e8bd55;border-radius:16px;background:linear-gradient(145deg,#0b347e,#061e50);box-shadow:0 8px 24px rgba(0,0,0,.22)}
-.wm-section{margin:0 0 15px;padding:13px;border:1px solid rgba(232,189,85,.7);border-radius:11px;background:#08265f}
-.wm-section h3{margin:0 0 11px;color:#fff0b5;font-size:17px}
-.wm-row{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
-.wm-field{display:flex;flex:1 1 145px;flex-direction:column;gap:5px;min-width:0;color:#fff;font-size:13px}
-.wm-field input,.wm-field select,.wm-field textarea{width:100%;min-height:40px;padding:8px;border:1px solid #e8bd55;border-radius:7px;background:#fff;color:#14213d;font:inherit}
-.wm-field input[type=color]{padding:3px;min-height:40px}
-.wm-field input[type=range]{padding:0;accent-color:#e8bd55}
-.wm-btn{min-height:40px;padding:9px 13px;border:1px solid #e8bd55;border-radius:8px;background:#0b347e;color:#fff0b5;font:inherit;font-weight:700;cursor:pointer}
-.wm-btn.primary{background:linear-gradient(145deg,#e8bd55,#f5d987);color:#061e50}
-.wm-btn:disabled{opacity:.45;cursor:not-allowed}
-.wm-preview-wrap{display:flex;justify-content:center;align-items:center;min-height:180px;padding:12px;border:1px dashed #e8bd55;border-radius:9px;background-color:#f3f5f8;background-image:linear-gradient(45deg,#dce1e8 25%,transparent 25%),linear-gradient(-45deg,#dce1e8 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#dce1e8 75%),linear-gradient(-45deg,transparent 75%,#dce1e8 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0}
-#wmCanvas{display:block;max-width:100%;max-height:65vh;width:auto;height:auto;touch-action:pan-y;cursor:grab}
-#wmCanvas.dragging{cursor:grabbing}
-.wm-hint{margin:9px 0 0;color:#e6edff;font-size:12px;text-align:center}
-.wm-status{min-height:20px;margin:10px 0 0;color:#fff0b5;text-align:center;font-size:13px}
-.wm-color-row{display:flex;flex-wrap:wrap;gap:7px}
-.wm-color{width:27px;height:27px;border:2px solid #fff;border-radius:50%;cursor:pointer}
-.wm-color:focus{outline:2px solid #e8bd55;outline-offset:2px}
+
+/* Image Watermark editor workspace only */
+.watermark-main{width:min(620px,calc(100% - 24px));margin:16px auto 28px}
+.wm-heading{margin:0 0 12px;text-align:center;color:#fff0b5;font-size:clamp(23px,5vw,30px)}
+.wm-back{display:inline-block;margin-bottom:10px;padding:10px 18px;border:1px solid #e8bd55;border-radius:8px;background:#061e50;color:#e8bd55;font:inherit}
+.wm-editor{overflow:hidden;border:2px solid #e8bd55;border-radius:16px;background:linear-gradient(145deg,#0b347e,#061e50);box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.wm-stage{display:flex;align-items:center;justify-content:center;min-height:240px;padding:12px;background:#071a3d}
+.wm-stage canvas{display:block;max-width:100%;max-height:48vh;width:auto;height:auto;touch-action:none;cursor:move}
+.wm-empty{color:#fff0b5;text-align:center;padding:28px 12px}
+.wm-toolbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:7px;background:#08265f;border-top:1px solid rgba(242,194,48,.4)}
+.wm-tab{min-width:0;min-height:48px;border:0;border-radius:8px;background:transparent;color:#fff;font:inherit;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
+.wm-tab span:first-child{font-size:19px;color:#f2c230}
+.wm-tab.active{background:#f2c230;color:#061e50}
+.wm-tab.active span:first-child{color:#061e50}
+.wm-panel{padding:13px;background:#0b347e;min-height:178px}
+.wm-panel[hidden]{display:none!important}
+.wm-panel-title{margin:0 0 11px;color:#fff0b5;font-size:15px}
+.wm-controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.wm-field{display:flex;flex:1 1 135px;flex-direction:column;gap:5px;min-width:0;color:#fff;font-size:13px}
+.wm-field input,.wm-field select,.wm-field textarea{width:100%;min-height:39px;padding:8px;border:1px solid #e8bd55;border-radius:7px;background:#fff;color:#14213d;font:inherit}
+.wm-field input[type=color]{padding:3px}
+.wm-field input[type=range]{padding:0;accent-color:#f2c230}
+.wm-action{min-height:39px;padding:8px 12px;border:1px solid #e8bd55;border-radius:8px;background:#061e50;color:#fff0b5;font:inherit;font-weight:700;cursor:pointer}
+.wm-action.primary{background:#f2c230;color:#061e50}
+.wm-action:disabled{opacity:.45;cursor:not-allowed}
+.wm-presets{display:flex;gap:7px;overflow-x:auto;padding:2px 0 8px}
+.wm-preset{flex:0 0 auto;min-width:105px;min-height:48px;padding:8px;border:1px solid rgba(242,194,48,.5);border-radius:8px;background:#061e50;color:#fff;font-weight:800;cursor:pointer}
+.wm-preset.active{outline:2px solid #f2c230}
+.wm-colors{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.wm-color{width:29px;height:29px;border:2px solid #fff;border-radius:50%;cursor:pointer}
+.wm-hint,.wm-status{margin:8px 0 0;color:#e6edff;font-size:12px;text-align:center}
+.wm-bottom{display:flex;flex-wrap:wrap;gap:8px;padding:12px;border-top:1px solid rgba(242,194,48,.4)}
+.wm-bottom .wm-action{flex:1 1 110px}
 .wm-hidden{display:none!important}
-@media(max-width:420px){.watermark-main{width:calc(100% - 18px);margin-top:18px}.wm-card{padding:11px}.wm-section{padding:10px}.wm-field{flex-basis:calc(50% - 8px)}}
+@media(max-width:420px){.watermark-main{width:calc(100% - 18px);margin-top:12px}.wm-stage{min-height:210px;padding:7px}.wm-stage canvas{max-height:43vh}.wm-panel{padding:10px}.wm-toolbar{gap:2px;padding:5px}.wm-tab{font-size:10px}.wm-tab span:first-child{font-size:17px}}
+
 /* APPROVED NAVIGATION BAR DESIGN */
     .navigation {
       background: #F2C230 !important;
@@ -140,69 +152,93 @@
 <main class="watermark-main">
   <a class="wm-back" href="index.html#category-digital-tools">← <span data-i18n="back">Back</span></a>
   <h2 class="wm-heading" data-i18n="title">Image Watermark</h2>
-  <section class="wm-card">
-    <section class="wm-section">
-      <h3 data-i18n="chooseImage">1. Choose Image</h3>
-      <div class="wm-row">
-        <label class="wm-field"><span data-i18n="imageFile">Select image</span><input id="imageInput" type="file" accept="image/*"></label>
-        <button class="wm-btn" id="resetButton" type="button" disabled data-i18n="reset">Reset</button>
+  <section class="wm-editor" aria-label="Image watermark editor">
+    <div class="wm-stage" id="wmStage">
+      <div class="wm-empty" id="wmEmpty">تصویر منتخب کریں تاکہ ایڈیٹنگ شروع ہو</div>
+      <canvas id="wmCanvas" aria-label="Image preview" hidden></canvas>
+    </div>
+    <div class="wm-toolbar" role="tablist" aria-label="Watermark options">
+      <button class="wm-tab active" type="button" data-tab="text"><span>Ｔ</span><span data-i18n="tabText">تحریر</span></button>
+      <button class="wm-tab" type="button" data-tab="style"><span>✦</span><span data-i18n="tabStyle">اسٹائل</span></button>
+      <button class="wm-tab" type="button" data-tab="font"><span>Aa</span><span data-i18n="tabFont">فونٹ</span></button>
+      <button class="wm-tab" type="button" data-tab="color"><span>◉</span><span data-i18n="tabColor">رنگ</span></button>
+      <button class="wm-tab" type="button" data-tab="logo"><span>▧</span><span data-i18n="tabLogo">لوگو</span></button>
+      <button class="wm-tab" type="button" data-tab="more"><span>☷</span><span data-i18n="tabMore">مزید</span></button>
+    </div>
+    <section class="wm-panel" data-panel="text">
+      <h3 class="wm-panel-title" data-i18n="textPanel">تحریر شامل کریں</h3>
+      <div class="wm-controls">
+        <label class="wm-field"><span data-i18n="yourText">اپنا متن لکھیں</span><input id="textInput" type="text" maxlength="120" placeholder="Your watermark"></label>
+        <button class="wm-action primary" id="addTextButton" type="button" data-i18n="addTextBtn">تحریر لگائیں</button>
+      </div>
+      <div class="wm-presets" style="margin-top:10px">
+        <button class="wm-preset" data-preset="GOLDEN TIME" type="button">GOLDEN TIME</button>
+        <button class="wm-preset" data-preset="CARTOON" type="button">CARTOON</button>
+        <button class="wm-preset" data-preset="RAINBOW" type="button">RAINBOW</button>
+        <button class="wm-preset" data-preset="The End" type="button">The End</button>
+        <button class="wm-preset" data-preset="NEON" type="button">NEON</button>
+      </div>
+      <p class="wm-hint" data-i18n="dragHint">تصویر پر تحریر کو انگلی سے کھینچ کر جگہ بدلیں۔</p>
+    </section>
+    <section class="wm-panel" data-panel="style" hidden>
+      <h3 class="wm-panel-title" data-i18n="stylePanel">تحریر کی شکل</h3>
+      <div class="wm-controls">
+        <label class="wm-field"><span data-i18n="size">سائز</span><input id="textSize" type="range" min="12" max="180" value="48"></label>
+        <label class="wm-field"><span data-i18n="rotation">گھماؤ</span><input id="textRotation" type="range" min="-180" max="180" value="0"></label>
+        <label class="wm-field"><span data-i18n="opacity">شفافیت</span><input id="textOpacity" type="range" min="5" max="100" value="90"></label>
+        <label class="wm-field"><span data-i18n="letterSpacing">حروف کا فاصلہ</span><input id="letterSpacing" type="range" min="-5" max="30" value="0"></label>
+      </div>
+      <div class="wm-controls" style="margin-top:10px">
+        <button class="wm-action" id="boldButton" type="button">B</button>
+        <button class="wm-action" id="italicButton" type="button"><i>I</i></button>
+        <button class="wm-action" id="underlineButton" type="button"><u>U</u></button>
+        <select id="textAlign" class="wm-action" aria-label="Text alignment"><option value="center">Center</option><option value="left">Left</option><option value="right">Right</option></select>
       </div>
     </section>
-
-    <section class="wm-section">
-      <h3 data-i18n="addText">2. Add Text</h3>
-      <div class="wm-row">
-        <label class="wm-field"><span data-i18n="yourText">Your text</span><input id="textInput" type="text" maxlength="120" placeholder="Write your text here"></label>
-        <label class="wm-field"><span data-i18n="font">Font style (20)</span>
-          <select id="fontSelect">
-            <option value="Arial">1. Arial</option><option value="Georgia">2. Georgia</option><option value="Times New Roman">3. Times New Roman</option><option value="Verdana">4. Verdana</option><option value="Tahoma">5. Tahoma</option><option value="Trebuchet MS">6. Trebuchet MS</option><option value="Impact">7. Impact</option><option value="Courier New">8. Courier New</option><option value="Garamond">9. Garamond</option><option value="Palatino Linotype">10. Palatino</option><option value="Comic Sans MS">11. Comic Sans</option><option value="Lucida Sans">12. Lucida Sans</option><option value="Brush Script MT">13. Brush Script</option><option value="Franklin Gothic Medium">14. Franklin Gothic</option><option value="Century Gothic">15. Century Gothic</option><option value="Lucida Console">16. Lucida Console</option><option value="Book Antiqua">17. Book Antiqua</option><option value="Copperplate">18. Copperplate</option><option value=" monospace">19. Monospace</option><option value="serif">20. Serif</option>
-          </select>
-        </label>
-      </div>
-      <div class="wm-row" style="margin-top:9px">
-        <label class="wm-field"><span data-i18n="textColor">Text color</span><input id="textColor" type="color" value="#ffffff"></label>
-        <label class="wm-field"><span data-i18n="textSize">Text size</span><input id="textSize" type="range" min="12" max="180" value="48"></label>
-        <label class="wm-field"><span data-i18n="opacity">Opacity</span><input id="textOpacity" type="range" min="5" max="100" value="85"></label>
-        <label class="wm-field"><span data-i18n="rotation">Rotation</span><input id="textRotation" type="range" min="-180" max="180" value="0"></label>
-      </div>
-      <div class="wm-row" style="margin-top:9px">
-        <label class="wm-field"><span data-i18n="outlineColor">Outline color</span><input id="outlineColor" type="color" value="#000000"></label>
-        <label class="wm-field"><span data-i18n="outlineWidth">Outline width</span><input id="outlineWidth" type="range" min="0" max="12" value="0"></label>
-        <label class="wm-field"><span data-i18n="shadow">Text shadow</span><select id="textShadow"><option value="0">Off</option><option value="1">On</option></select></label>
-      </div>
-      <button class="wm-btn primary" id="addTextButton" type="button" style="margin-top:10px" disabled data-i18n="applyText">Add / Update Text</button>
+    <section class="wm-panel" data-panel="font" hidden>
+      <h3 class="wm-panel-title" data-i18n="fontPanel">فونٹ منتخب کریں</h3>
+      <label class="wm-field"><span data-i18n="font">فونٹ</span><select id="fontSelect">
+        <option value="Arial">Arial</option><option value="Georgia">Georgia</option><option value="Times New Roman">Times New Roman</option><option value="Verdana">Verdana</option><option value="Tahoma">Tahoma</option><option value="Trebuchet MS">Trebuchet MS</option><option value="Impact">Impact</option><option value="Courier New">Courier New</option><option value="Garamond">Garamond</option><option value="Palatino Linotype">Palatino</option><option value="Comic Sans MS">Comic Sans</option><option value="Lucida Sans">Lucida Sans</option><option value="Brush Script MT">Brush Script</option><option value="Franklin Gothic Medium">Franklin Gothic</option><option value="Century Gothic">Century Gothic</option><option value="Lucida Console">Lucida Console</option><option value="Book Antiqua">Book Antiqua</option><option value="Copperplate">Copperplate</option><option value="monospace">Monospace</option><option value="serif">Serif</option>
+      </select></label>
     </section>
-
-    <section class="wm-section">
-      <h3 data-i18n="addLogo">3. Add Your Logo</h3>
-      <div class="wm-row">
-        <label class="wm-field"><span data-i18n="logoFile">Choose logo from gallery</span><input id="logoInput" type="file" accept="image/*"></label>
-        <label class="wm-field"><span data-i18n="logoSize">Logo size</span><input id="logoSize" type="range" min="5" max="70" value="25"></label>
-        <label class="wm-field"><span data-i18n="logoOpacity">Logo opacity</span><input id="logoOpacity" type="range" min="5" max="100" value="90"></label>
+    <section class="wm-panel" data-panel="color" hidden>
+      <h3 class="wm-panel-title" data-i18n="colorPanel">رنگ اور ایفیکٹس</h3>
+      <div class="wm-controls">
+        <label class="wm-field"><span data-i18n="textColor">تحریر کا رنگ</span><input id="textColor" type="color" value="#ffffff"></label>
+        <label class="wm-field"><span data-i18n="outlineColor">آؤٹ لائن</span><input id="outlineColor" type="color" value="#061e50"></label>
+        <label class="wm-field"><span data-i18n="outlineWidth">آؤٹ لائن موٹائی</span><input id="outlineWidth" type="range" min="0" max="12" value="0"></label>
+        <label class="wm-field"><span data-i18n="shadow">سایہ</span><select id="textShadow"><option value="0">Off</option><option value="1">Shadow</option><option value="2">Glow</option></select></label>
       </div>
-      <button class="wm-btn" id="removeLogoButton" type="button" disabled data-i18n="removeLogo">Remove Logo</button>
-    </section>
-
-    <section class="wm-section">
-      <h3 data-i18n="border">4. Image Border</h3>
-      <div class="wm-row">
-        <label class="wm-field"><span data-i18n="borderStyle">Border style</span><select id="borderStyle"><option value="none">None</option><option value="solid">Solid</option><option value="double">Double</option><option value="dashed">Dashed</option><option value="dotted">Dotted</option></select></label>
-        <label class="wm-field"><span data-i18n="borderColor">Border color</span><input id="borderColor" type="color" value="#e8bd55"></label>
-        <label class="wm-field"><span data-i18n="borderWidth">Border width</span><input id="borderWidth" type="range" min="1" max="50" value="10"></label>
-        <label class="wm-field"><span data-i18n="borderInset">Inset</span><input id="borderInset" type="range" min="0" max="80" value="12"></label>
+      <div class="wm-colors" aria-label="Quick colors">
+        <button class="wm-color" type="button" data-color="#ffffff" style="background:#fff"></button><button class="wm-color" type="button" data-color="#f2c230" style="background:#f2c230"></button><button class="wm-color" type="button" data-color="#061e50" style="background:#061e50"></button><button class="wm-color" type="button" data-color="#003399" style="background:#003399"></button><button class="wm-color" type="button" data-color="#ff3b30" style="background:#ff3b30"></button><button class="wm-color" type="button" data-color="#00c9a7" style="background:#00c9a7"></button><button class="wm-color" type="button" data-color="#000000" style="background:#000"></button>
       </div>
     </section>
-
-    <section class="wm-section">
-      <h3 data-i18n="preview">5. Preview & Download</h3>
-      <div class="wm-preview-wrap"><canvas id="wmCanvas" aria-label="Image preview"></canvas></div>
-      <p class="wm-hint" data-i18n="dragHint">Drag the text or logo on the image to move it.</p>
-      <div class="wm-row" style="margin-top:12px">
-        <button class="wm-btn primary" id="downloadPng" type="button" disabled>Download PNG</button>
-        <button class="wm-btn" id="downloadJpg" type="button" disabled>Download JPG</button>
+    <section class="wm-panel" data-panel="logo" hidden>
+      <h3 class="wm-panel-title" data-i18n="logoPanel">اپنا لوگو لگائیں</h3>
+      <div class="wm-controls">
+        <label class="wm-field"><span data-i18n="logoFile">گیلری سے لوگو منتخب کریں</span><input id="logoInput" type="file" accept="image/*"></label>
+        <label class="wm-field"><span data-i18n="logoSize">لوگو سائز</span><input id="logoSize" type="range" min="5" max="70" value="25"></label>
+        <label class="wm-field"><span data-i18n="logoOpacity">لوگو شفافیت</span><input id="logoOpacity" type="range" min="5" max="100" value="90"></label>
+        <button class="wm-action" id="removeLogoButton" type="button" disabled data-i18n="removeLogo">لوگو ہٹائیں</button>
       </div>
-      <p class="wm-status" id="status" role="status" aria-live="polite"></p>
     </section>
+    <section class="wm-panel" data-panel="more" hidden>
+      <h3 class="wm-panel-title" data-i18n="morePanel">بارڈر اور مزید</h3>
+      <div class="wm-controls">
+        <label class="wm-field"><span data-i18n="borderStyle">تصویر کا بارڈر</span><select id="borderStyle"><option value="none">None</option><option value="solid">Solid</option><option value="double">Double</option><option value="dashed">Dashed</option><option value="dotted">Dotted</option></select></label>
+        <label class="wm-field"><span data-i18n="borderColor">بارڈر کا رنگ</span><input id="borderColor" type="color" value="#f2c230"></label>
+        <label class="wm-field"><span data-i18n="borderWidth">بارڈر موٹائی</span><input id="borderWidth" type="range" min="1" max="50" value="10"></label>
+        <label class="wm-field"><span data-i18n="borderInset">اندرونی فاصلہ</span><input id="borderInset" type="range" min="0" max="80" value="12"></label>
+      </div>
+    </section>
+    <div class="wm-bottom">
+      <label class="wm-action" for="imageInput" data-i18n="chooseImageBtn">تصویر منتخب کریں</label>
+      <input id="imageInput" type="file" accept="image/*" hidden>
+      <button class="wm-action" id="resetButton" type="button" disabled data-i18n="reset">ری سیٹ</button>
+      <button class="wm-action primary" id="downloadPng" type="button" disabled>PNG محفوظ کریں</button>
+      <button class="wm-action" id="downloadJpg" type="button" disabled>JPG محفوظ کریں</button>
+    </div>
+    <p class="wm-status" id="status" role="status" aria-live="polite"></p>
   </section>
 </main>
 
@@ -214,137 +250,74 @@
 <script>
 (() => {
 "use strict";
-const $ = id => document.getElementById(id);
-const canvas = $("wmCanvas"), ctx = canvas.getContext("2d");
-let baseImage = null, logoImage = null, textPos = null, logoPos = null, activeDrag = null;
-let language = "en";
-const translations = {
- en:{back:"Back",title:"Image Watermark",chooseImage:"1. Choose Image",imageFile:"Select image",reset:"Reset",addText:"2. Add Text",yourText:"Your text",font:"Font style (20)",textColor:"Text color",textSize:"Text size",opacity:"Opacity",rotation:"Rotation",outlineColor:"Outline color",outlineWidth:"Outline width",shadow:"Text shadow",applyText:"Add / Update Text",addLogo:"3. Add Your Logo",logoFile:"Choose logo from gallery",logoSize:"Logo size",logoOpacity:"Logo opacity",removeLogo:"Remove Logo",border:"4. Image Border",borderStyle:"Border style",borderColor:"Border color",borderWidth:"Border width",borderInset:"Inset",preview:"5. Preview & Download",dragHint:"Drag the text or logo on the image to move it.",needImage:"Please choose an image first.",imageReady:"Image loaded. Add text or a logo.",badImage:"This image could not be opened.",textAdded:"Text updated.",logoAdded:"Logo added.",downloaded:"Image downloaded.",resetDone:"Reset complete.",about:"About Us",privacy:"Privacy Policy",share:"Share Website",contact:"Contact Us",language:"Language: English",home:"Home",games:"Games",apps:"Apps",wallpapers:"Images",tools:"Tools",islamic:"Islamic"},
- ur:{back:"واپس",title:"امیج واٹرمارک",chooseImage:"1۔ تصویر منتخب کریں",imageFile:"تصویر منتخب کریں",reset:"ری سیٹ",addText:"2۔ تصویر پر لکھیں",yourText:"اپنا متن لکھیں",font:"فونٹ اسٹائل (20)",textColor:"تحریر کا رنگ",textSize:"تحریر کا سائز",opacity:"شفافیت",rotation:"گھماؤ",outlineColor:"آؤٹ لائن کا رنگ",outlineWidth:"آؤٹ لائن کی موٹائی",shadow:"تحریر کا سایہ",applyText:"تحریر شامل / اپ ڈیٹ کریں",addLogo:"3۔ اپنا لوگو لگائیں",logoFile:"گیلری سے لوگو منتخب کریں",logoSize:"لوگو کا سائز",logoOpacity:"لوگو کی شفافیت",removeLogo:"لوگو ہٹائیں",border:"4۔ تصویر کا بارڈر",borderStyle:"بارڈر اسٹائل",borderColor:"بارڈر کا رنگ",borderWidth:"بارڈر کی موٹائی",borderInset:"اندرونی فاصلہ",preview:"5۔ پیش منظر اور ڈاؤن لوڈ",dragHint:"تحریر یا لوگو کو انگلی یا ماؤس سے کھینچ کر جگہ بدلیں۔",needImage:"پہلے تصویر منتخب کریں۔",imageReady:"تصویر لوڈ ہوگئی۔ اب تحریر یا لوگو شامل کریں۔",badImage:"یہ تصویر نہیں کھل سکی۔",textAdded:"تحریر اپ ڈیٹ ہوگئی۔",logoAdded:"لوگو شامل ہوگیا۔",downloaded:"تصویر ڈاؤن لوڈ ہوگئی۔",resetDone:"ری سیٹ مکمل ہوگیا۔",about:"ہمارے بارے میں",privacy:"رازداری کی پالیسی",share:"ویب سائٹ شیئر کریں",contact:"رابطہ کریں",language:"زبان: اردو",home:"ہوم",games:"گیمز",apps:"ایپس",wallpapers:"تصاویر",tools:"ٹولز",islamic:"اسلامی"}
+const $=id=>document.getElementById(id), canvas=$("wmCanvas"),ctx=canvas.getContext("2d");
+let baseImage=null,logoImage=null,textPos=null,logoPos=null,drag=null,language="en";
+let bold=true,italic=false,underline=false,activePreset="";
+const words={
+ en:{back:"Back",title:"Image Watermark",tabText:"Text",tabStyle:"Style",tabFont:"Font",tabColor:"Color",tabLogo:"Logo",tabMore:"More",textPanel:"Add watermark text",yourText:"Your text",addTextBtn:"Add text",stylePanel:"Text controls",size:"Size",rotation:"Rotation",opacity:"Opacity",letterSpacing:"Letter spacing",fontPanel:"Choose font",font:"Font",colorPanel:"Color and effects",textColor:"Text color",outlineColor:"Outline",outlineWidth:"Outline width",shadow:"Shadow / Glow",logoPanel:"Add your logo",logoFile:"Choose logo from gallery",logoSize:"Logo size",logoOpacity:"Logo opacity",removeLogo:"Remove logo",morePanel:"Border and more",borderStyle:"Image border",borderColor:"Border color",borderWidth:"Border width",borderInset:"Inset",chooseImageBtn:"Choose image",reset:"Reset",dragHint:"Drag text or logo directly on the image. Use sliders to resize and rotate.",needImage:"Please choose an image first.",imageReady:"Image loaded. Add text or logo.",badImage:"This image could not be opened.",downloaded:"Image saved.",resetDone:"Editor reset.",about:"About Us",privacy:"Privacy Policy",share:"Share Website",contact:"Contact Us",language:"Language: English",home:"Home",games:"Games",apps:"Apps",wallpapers:"Images",tools:"Tools",islamic:"Islamic"},
+ ur:{back:"واپس",title:"امیج واٹرمارک",tabText:"تحریر",tabStyle:"اسٹائل",tabFont:"فونٹ",tabColor:"رنگ",tabLogo:"لوگو",tabMore:"مزید",textPanel:"واٹرمارک تحریر",yourText:"اپنی تحریر لکھیں",addTextBtn:"تحریر لگائیں",stylePanel:"تحریر کی ترتیب",size:"سائز",rotation:"گھماؤ",opacity:"شفافیت",letterSpacing:"حروف کا فاصلہ",fontPanel:"فونٹ منتخب کریں",font:"فونٹ",colorPanel:"رنگ اور ایفیکٹس",textColor:"تحریر کا رنگ",outlineColor:"آؤٹ لائن",outlineWidth:"آؤٹ لائن موٹائی",shadow:"سایہ / چمک",logoPanel:"اپنا لوگو لگائیں",logoFile:"گیلری سے لوگو منتخب کریں",logoSize:"لوگو سائز",logoOpacity:"لوگو شفافیت",removeLogo:"لوگو ہٹائیں",morePanel:"بارڈر اور مزید",borderStyle:"تصویر کا بارڈر",borderColor:"بارڈر کا رنگ",borderWidth:"بارڈر موٹائی",borderInset:"اندرونی فاصلہ",chooseImageBtn:"تصویر منتخب کریں",reset:"ری سیٹ",dragHint:"تحریر یا لوگو کو تصویر پر انگلی سے کھینچیں۔ سائز اور گھماؤ نیچے سے بدلیں۔",needImage:"پہلے تصویر منتخب کریں۔",imageReady:"تصویر لوڈ ہوگئی۔ تحریر یا لوگو لگائیں۔",badImage:"یہ تصویر نہیں کھل سکی۔",downloaded:"تصویر محفوظ ہوگئی۔",resetDone:"ایڈیٹر ری سیٹ ہوگیا۔",about:"ہمارے بارے میں",privacy:"رازداری کی پالیسی",share:"ویب سائٹ شیئر کریں",contact:"رابطہ کریں",language:"زبان: اردو",home:"ہوم",games:"گیمز",apps:"ایپس",wallpapers:"تصاویر",tools:"ٹولز",islamic:"اسلامی"}
 };
-const t = key => translations[language][key] || key;
-function status(key){$("status").textContent=t(key);}
-function setEnabled(on){["resetButton","addTextButton","downloadPng","downloadJpg"].forEach(id=>$(id).disabled=!on);}
-function loadImage(file, callback){
- if(!file || !file.type.startsWith("image/")) return;
- const url=URL.createObjectURL(file), img=new Image();
- img.onload=()=>{URL.revokeObjectURL(url);callback(img);};
- img.onerror=()=>{URL.revokeObjectURL(url);status("badImage");};
- img.src=url;
+const tr=k=>words[language][k]||k;
+function msg(s){$("status").textContent=s;}
+function enabled(v){["resetButton","downloadPng","downloadJpg"].forEach(id=>$(id).disabled=!v);}
+function showTab(name){document.querySelectorAll(".wm-tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));document.querySelectorAll("[data-panel]").forEach(p=>p.hidden=p.dataset.panel!==name);}
+document.querySelectorAll(".wm-tab").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
+function loadImage(file,cb){if(!file||!file.type.startsWith("image/"))return;const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);cb(im)};im.onerror=()=>{URL.revokeObjectURL(u);msg(tr("badImage"))};im.src=u;}
+function fontSize(){return Math.max(12,Number($("textSize").value)*canvas.width/Math.max(500,Math.min(canvas.width,1200)));}
+function drawText(){
+ const text=$("textInput").value;if(!text)return;
+ const p=textPos||{x:canvas.width/2,y:canvas.height*.82},size=fontSize();
+ ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Number($("textRotation").value)*Math.PI/180);
+ ctx.globalAlpha=Number($("textOpacity").value)/100;
+ const weight=bold?"bold":"normal",slant=italic?"italic ":"";
+ ctx.font=slant+weight+" "+size+"px '"+$("fontSelect").value+"'";
+ ctx.textAlign=$("textAlign").value;ctx.textBaseline="middle";
+ const textWidth=ctx.measureText(text).width,spacing=Number($("letterSpacing").value);
+ let x=0; if(ctx.textAlign==="center")x=-textWidth/2;else if(ctx.textAlign==="right")x=-textWidth;
+ const outline=Number($("outlineWidth").value);
+ if(outline){ctx.lineWidth=outline*Math.max(1,canvas.width/900);ctx.strokeStyle=$("outlineColor").value;ctx.lineJoin="round";ctx.strokeText(text,0,0);}
+ if($("textShadow").value==="1"){ctx.shadowColor="rgba(0,0,0,.8)";ctx.shadowBlur=size*.16;ctx.shadowOffsetX=2;ctx.shadowOffsetY=3;}
+ if($("textShadow").value==="2"){ctx.shadowColor=$("textColor").value;ctx.shadowBlur=size*.45;}
+ ctx.fillStyle=$("textColor").value;
+ if(spacing===0)ctx.fillText(text,0,0);else{for(const ch of text){ctx.fillText(ch,x,0);x+=ctx.measureText(ch).width+spacing;}}
+ if(underline){ctx.beginPath();ctx.lineWidth=Math.max(2,size*.06);ctx.strokeStyle=$("textColor").value;ctx.moveTo(-textWidth/2,size*.42);ctx.lineTo(textWidth/2,size*.42);ctx.stroke();}
+ ctx.restore();
 }
 function render(){
  if(!baseImage)return;
- const w=baseImage.naturalWidth,h=baseImage.naturalHeight;
- canvas.width=w;canvas.height=h;
- ctx.clearRect(0,0,w,h);ctx.drawImage(baseImage,0,0,w,h);
- const style=$("borderStyle").value, bw=Number($("borderWidth").value), inset=Number($("borderInset").value);
- if(style!=="none"){
-  ctx.save();ctx.strokeStyle=$("borderColor").value;ctx.lineWidth=bw;
-  ctx.setLineDash(style==="dashed"?[bw*2,bw]:style==="dotted"?[bw,bw*1.5]:[]);
-  const x=inset+bw/2,y=inset+bw/2,ww=Math.max(1,w-2*inset-bw),hh=Math.max(1,h-2*inset-bw);
-  ctx.strokeRect(x,y,ww,hh);
-  if(style==="double"){ctx.lineWidth=Math.max(1,bw/3);ctx.strokeRect(x+bw*.65,y+bw*.65,Math.max(1,ww-bw*1.3),Math.max(1,hh-bw*1.3));}
-  ctx.restore();
- }
- if(logoImage){
-  const targetW=w*Number($("logoSize").value)/100, ratio=logoImage.naturalHeight/logoImage.naturalWidth;
-  const targetH=targetW*ratio, p=logoPos||{x:w*.78,y:h*.78};
-  ctx.save();ctx.globalAlpha=Number($("logoOpacity").value)/100;ctx.drawImage(logoImage,p.x-targetW/2,p.y-targetH/2,targetW,targetH);ctx.restore();
- }
- const text=$("textInput").value;
- if(text){
-  const size=Math.max(12,Number($("textSize").value)*w/Math.max(500,Math.min(w,1200)));
-  const p=textPos||{x:w/2,y:h*.88};
-  ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Number($("textRotation").value)*Math.PI/180);
-  ctx.globalAlpha=Number($("textOpacity").value)/100;
-  ctx.font=`bold ${size}px "${$("fontSelect").value.trim()}"`;
-  ctx.textAlign="center";ctx.textBaseline="middle";
-  const outline=Number($("outlineWidth").value);
-  if(outline>0){ctx.lineWidth=outline*Math.max(1,w/900);ctx.strokeStyle=$("outlineColor").value;ctx.lineJoin="round";ctx.strokeText(text,0,0);}
-  if($("textShadow").value==="1"){ctx.shadowColor="rgba(0,0,0,.75)";ctx.shadowBlur=size*.12;ctx.shadowOffsetX=size*.04;ctx.shadowOffsetY=size*.04;}
-  ctx.fillStyle=$("textColor").value;ctx.fillText(text,0,0);ctx.restore();
- }
+ const w=baseImage.naturalWidth,h=baseImage.naturalHeight;canvas.width=w;canvas.height=h;ctx.clearRect(0,0,w,h);ctx.drawImage(baseImage,0,0,w,h);
+ const style=$("borderStyle").value,bw=Number($("borderWidth").value),inset=Number($("borderInset").value);
+ if(style!=="none"){ctx.save();ctx.strokeStyle=$("borderColor").value;ctx.lineWidth=bw;ctx.setLineDash(style==="dashed"?[bw*2,bw]:style==="dotted"?[bw,bw*1.5]:[]);const x=inset+bw/2,y=inset+bw/2,ww=Math.max(1,w-2*inset-bw),hh=Math.max(1,h-2*inset-bw);ctx.strokeRect(x,y,ww,hh);if(style==="double"){ctx.lineWidth=Math.max(1,bw/3);ctx.strokeRect(x+bw*.65,y+bw*.65,Math.max(1,ww-bw*1.3),Math.max(1,hh-bw*1.3));}ctx.restore();}
+ if(logoImage){const tw=w*Number($("logoSize").value)/100,th=tw*logoImage.naturalHeight/logoImage.naturalWidth,p=logoPos||{x:w*.78,y:h*.78};ctx.save();ctx.globalAlpha=Number($("logoOpacity").value)/100;ctx.drawImage(logoImage,p.x-tw/2,p.y-th/2,tw,th);ctx.restore();}
+ drawText();
 }
-$("imageInput").addEventListener("change",e=>{
- const file=e.target.files[0];loadImage(file,img=>{
-  baseImage=img;textPos=null;logoImage=null;logoPos=null;
-  $("logoInput").value="";$("removeLogoButton").disabled=true;setEnabled(true);render();status("imageReady");
- });
-});
-$("logoInput").addEventListener("change",e=>{
- if(!baseImage){status("needImage");e.target.value="";return;}
- loadImage(e.target.files[0],img=>{logoImage=img;logoPos=null;$("removeLogoButton").disabled=false;render();status("logoAdded");});
-});
+$("imageInput").addEventListener("change",e=>loadImage(e.target.files[0],im=>{baseImage=im;logoImage=null;textPos=null;logoPos=null;$("wmEmpty").hidden=true;canvas.hidden=false;$("logoInput").value="";$("removeLogoButton").disabled=true;enabled(true);render();msg(tr("imageReady"));}));
+$("addTextButton").addEventListener("click",()=>{if(!baseImage){msg(tr("needImage"));return;}if(!$("textInput").value.trim())return;textPos=textPos||{x:canvas.width/2,y:canvas.height*.82};render();});
+$("logoInput").addEventListener("change",e=>{if(!baseImage){msg(tr("needImage"));e.target.value="";return;}loadImage(e.target.files[0],im=>{logoImage=im;logoPos=null;$("removeLogoButton").disabled=false;render();});});
 $("removeLogoButton").addEventListener("click",()=>{logoImage=null;logoPos=null;$("logoInput").value="";$("removeLogoButton").disabled=true;render();});
-$("addTextButton").addEventListener("click",()=>{if(!baseImage){status("needImage");return;}if($("textInput").value.trim()){textPos=textPos||{x:baseImage.naturalWidth/2,y:baseImage.naturalHeight*.88};render();status("textAdded");}});
-const controls=["textInput","fontSelect","textColor","textSize","textOpacity","textRotation","outlineColor","outlineWidth","textShadow","logoSize","logoOpacity","borderStyle","borderColor","borderWidth","borderInset"];
-controls.forEach(id=>$(id).addEventListener("input",()=>{if(baseImage)render();}));
-function pointerPosition(e){
- const r=canvas.getBoundingClientRect();
- return {x:(e.clientX-r.left)*(canvas.width/r.width),y:(e.clientY-r.top)*(canvas.height/r.height)};
-}
-function hitLogo(p){
- if(!logoImage||!logoPos)return false;
- const tw=canvas.width*Number($("logoSize").value)/100,th=tw*logoImage.naturalHeight/logoImage.naturalWidth;
- return Math.abs(p.x-logoPos.x)<tw/2&&Math.abs(p.y-logoPos.y)<th/2;
-}
-function hitText(p){
- if(!$("textInput").value.trim()||!textPos)return false;
- const size=Number($("textSize").value)*canvas.width/Math.max(500,Math.min(canvas.width,1200));
- ctx.save();ctx.font=`bold ${size}px "${$("fontSelect").value.trim()}"`;
- const width=ctx.measureText($("textInput").value).width;ctx.restore();
- return Math.abs(p.x-textPos.x)<width/2+20&&Math.abs(p.y-textPos.y)<size;
-}
-canvas.addEventListener("pointerdown",e=>{
- if(!baseImage)return;
- const p=pointerPosition(e);
- if(hitLogo(p))activeDrag="logo";
- else if(hitText(p))activeDrag="text";
- else if(logoImage){logoPos=p;activeDrag="logo";}
- else if($("textInput").value.trim()){textPos=p;activeDrag="text";}
- else return;
- canvas.setPointerCapture(e.pointerId);canvas.classList.add("dragging");render();
-});
-canvas.addEventListener("pointermove",e=>{
- if(!activeDrag)return;const p=pointerPosition(e);
- if(activeDrag==="logo")logoPos=p;else textPos=p;render();
-});
-function endDrag(){activeDrag=null;canvas.classList.remove("dragging");}
-canvas.addEventListener("pointerup",endDrag);canvas.addEventListener("pointercancel",endDrag);
-function download(type){
- if(!baseImage){status("needImage");return;}
- const mime=type==="jpg"?"image/jpeg":"image/png";
- const out=document.createElement("canvas");out.width=canvas.width;out.height=canvas.height;
- const ox=out.getContext("2d");
- if(type==="jpg"){ox.fillStyle="#ffffff";ox.fillRect(0,0,out.width,out.height);}
- ox.drawImage(canvas,0,0);
- const a=document.createElement("a");a.download=`image-watermark.${type}`;a.href=out.toDataURL(mime,.94);a.click();status("downloaded");
-}
-$("downloadPng").addEventListener("click",()=>download("png"));
-$("downloadJpg").addEventListener("click",()=>download("jpg"));
-$("resetButton").addEventListener("click",()=>{
- baseImage=null;logoImage=null;textPos=null;logoPos=null;ctx.clearRect(0,0,canvas.width,canvas.height);
- canvas.width=0;canvas.height=0;
- ["imageInput","logoInput","textInput"].forEach(id=>$(id).value="");
- $("removeLogoButton").disabled=true;setEnabled(false);status("resetDone");
-});
-const menuButton=$("menuButton"),menuPanel=$("menuPanel");
-menuButton.addEventListener("click",()=>{menuPanel.hidden=!menuPanel.hidden;menuButton.setAttribute("aria-expanded",String(!menuPanel.hidden));});
+const controls=["textInput","fontSelect","textColor","textSize","textOpacity","textRotation","letterSpacing","outlineColor","outlineWidth","textShadow","logoSize","logoOpacity","borderStyle","borderColor","borderWidth","borderInset","textAlign"];
+controls.forEach(id=>$(id).addEventListener("input",()=>{if(baseImage){if(id==="textInput"&&$("textInput").value.trim()&&!textPos)textPos={x:canvas.width/2,y:canvas.height*.82};render();}}));
+$("boldButton").addEventListener("click",()=>{bold=!bold;$("boldButton").classList.toggle("primary",bold);if(baseImage)render();});
+$("italicButton").addEventListener("click",()=>{italic=!italic;$("italicButton").classList.toggle("primary",italic);if(baseImage)render();});
+$("underlineButton").addEventListener("click",()=>{underline=!underline;$("underlineButton").classList.toggle("primary",underline);if(baseImage)render();});
+document.querySelectorAll("[data-color]").forEach(b=>b.addEventListener("click",()=>{$("textColor").value=b.dataset.color;if(baseImage)render();}));
+document.querySelectorAll("[data-preset]").forEach(b=>b.addEventListener("click",()=>{$("textInput").value=b.dataset.preset;$("textColor").value=b.dataset.preset==="GOLDEN TIME"?"#f2c230":"#ffffff";activePreset=b.dataset.preset;textPos=textPos||{x:canvas.width/2,y:canvas.height*.82};document.querySelectorAll("[data-preset]").forEach(x=>x.classList.toggle("active",x===b));if(baseImage)render();}));
+function point(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};}
+function hitLogo(p){if(!logoImage||!logoPos)return false;const w=canvas.width*Number($("logoSize").value)/100,h=w*logoImage.naturalHeight/logoImage.naturalWidth;return Math.abs(p.x-logoPos.x)<w/2&&Math.abs(p.y-logoPos.y)<h/2;}
+function hitText(p){if(!$("textInput").value.trim()||!textPos)return false;ctx.save();ctx.font=(italic?"italic ":"")+(bold?"bold ":"normal ")+fontSize()+"px '"+$("fontSelect").value+"'";const w=ctx.measureText($("textInput").value).width;ctx.restore();return Math.abs(p.x-textPos.x)<w/2+24&&Math.abs(p.y-textPos.y)<fontSize();}
+canvas.addEventListener("pointerdown",e=>{if(!baseImage)return;const p=point(e);if(hitLogo(p))drag="logo";else if(hitText(p))drag="text";else if(logoImage){logoPos=p;drag="logo";}else if($("textInput").value.trim()){textPos=p;drag="text";}else return;canvas.setPointerCapture(e.pointerId);render();});
+canvas.addEventListener("pointermove",e=>{if(!drag)return;const p=point(e),pad=4;p.x=Math.max(pad,Math.min(canvas.width-pad,p.x));p.y=Math.max(pad,Math.min(canvas.height-pad,p.y));if(drag==="logo")logoPos=p;else textPos=p;render();});
+function stopDrag(){drag=null;}canvas.addEventListener("pointerup",stopDrag);canvas.addEventListener("pointercancel",stopDrag);canvas.addEventListener("lostpointercapture",stopDrag);
+function download(type){if(!baseImage)return;const out=document.createElement("canvas");out.width=canvas.width;out.height=canvas.height;const c=out.getContext("2d");if(type==="jpg"){c.fillStyle="#fff";c.fillRect(0,0,out.width,out.height);}c.drawImage(canvas,0,0);const a=document.createElement("a");a.download="image-watermark."+type;a.href=out.toDataURL(type==="jpg"?"image/jpeg":"image/png",.94);a.click();msg(tr("downloaded"));}
+$("downloadPng").addEventListener("click",()=>download("png"));$("downloadJpg").addEventListener("click",()=>download("jpg"));
+$("resetButton").addEventListener("click",()=>{baseImage=null;logoImage=null;textPos=null;logoPos=null;canvas.width=0;canvas.height=0;canvas.hidden=true;$("wmEmpty").hidden=false;["imageInput","logoInput","textInput"].forEach(id=>$(id).value="");$("removeLogoButton").disabled=true;enabled(false);msg(tr("resetDone"));});
+const menuButton=$("menuButton"),menuPanel=$("menuPanel");menuButton.addEventListener("click",()=>{menuPanel.hidden=!menuPanel.hidden;menuButton.setAttribute("aria-expanded",String(!menuPanel.hidden));});
 document.addEventListener("click",e=>{if(!menuPanel.hidden&&!menuPanel.contains(e.target)&&!menuButton.contains(e.target)){menuPanel.hidden=true;menuButton.setAttribute("aria-expanded","false");}});
-function applyLanguage(){
- document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(translations[language][k])el.textContent=t(k);});
- document.querySelectorAll("[data-nav]").forEach(el=>{const k=el.dataset.nav;if(translations[language][k])el.textContent=t(k);});
- document.querySelectorAll("[data-menu]").forEach(el=>{const k=el.dataset.menu;if(translations[language][k])el.textContent=t(k);});
- $("languageButton").textContent=t("language");document.documentElement.lang=language;document.documentElement.dir=language==="ur"?"rtl":"ltr";
-}
+function applyLanguage(){document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(words[language][k])el.textContent=tr(k);});document.querySelectorAll("[data-nav],[data-menu]").forEach(el=>{const k=el.dataset.nav||el.dataset.menu;if(words[language][k])el.textContent=tr(k);});$("languageButton").textContent=tr("language");document.documentElement.lang=language;document.documentElement.dir=language==="ur"?"rtl":"ltr";}
 try{language=localStorage.getItem("rde-language")==="ur"?"ur":"en";}catch{}
 $("languageButton").addEventListener("click",()=>{language=language==="en"?"ur":"en";try{localStorage.setItem("rde-language",language);}catch{}applyLanguage();menuPanel.hidden=true;menuButton.setAttribute("aria-expanded","false");});
-$("shareButton").addEventListener("click",async()=>{
- menuPanel.hidden=true;
- try{if(navigator.share)await navigator.share({title:"Image Watermark",text:"Image Watermark by RAZA DIGITAL EMPIRE",url:location.href});
- else{await navigator.clipboard.writeText(location.href);status("downloaded");}}catch(e){}
-});
-applyLanguage();
+$("shareButton").addEventListener("click",async()=>{menuPanel.hidden=true;try{if(navigator.share)await navigator.share({title:"Image Watermark",text:"Image Watermark by RAZA DIGITAL EMPIRE",url:location.href});else await navigator.clipboard.writeText(location.href);}catch(e){}});
+applyLanguage();showTab("text");
 })();
 </script>
 </body>
