@@ -259,7 +259,7 @@ function applyLanguage(){
  document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(translations[language][k])el.textContent=t(k);});
  document.querySelectorAll("[data-nav]").forEach(el=>{const k=el.dataset.nav;if(translations[language][k])el.textContent=t(k);});
  document.querySelectorAll("[data-menu]").forEach(el=>{const k=el.dataset.menu;if(translations[language][k])el.textContent=t(k);});
- $("languageButton").textContent=t("language");document.documentElement.lang=language;document.documentElement.dir="ltr";
+ $("languageButton").textContent=t("language");document.documentElement.lang=language;document.documentElement.dir=language==="ur"?"rtl":"ltr";
 }
 try{language=localStorage.getItem("rde-language")==="ur"?"ur":"en";}catch{}
 $("languageButton").addEventListener("click",()=>{language=language==="en"?"ur":"en";try{localStorage.setItem("rde-language",language);}catch{}applyLanguage();menuPanel.hidden=true;menuButton.setAttribute("aria-expanded","false");});
