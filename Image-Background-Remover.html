@@ -192,6 +192,37 @@ document.documentElement.lang=language;
 document.documentElement.dir="ltr";
 }
 
+async function convertImageToPNG(file){
+let bitmap=null;
+let temporaryURL=null;
+try{
+if(typeof createImageBitmap==="function"){
+bitmap=await createImageBitmap(file);
+}else{
+bitmap=await new Promise((resolve,reject)=>{
+const image=new Image();
+temporaryURL=URL.createObjectURL(file);
+image.onload=()=>resolve(image);
+image.onerror=()=>reject(new Error("Browser could not read this image file."));
+image.src=temporaryURL;
+});
+}
+const canvas=document.createElement("canvas");
+canvas.width=bitmap.width;
+canvas.height=bitmap.height;
+if(!canvas.width||!canvas.height)throw new Error("Image dimensions are invalid.");
+const context=canvas.getContext("2d");
+if(!context)throw new Error("Could not prepare image conversion.");
+context.drawImage(bitmap,0,0);
+const png=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+if(!png||png.size===0)throw new Error("Could not convert image to PNG.");
+return png;
+}finally{
+if(bitmap&&typeof bitmap.close==="function")bitmap.close();
+if(temporaryURL)URL.revokeObjectURL(temporaryURL);
+}
+}
+
 async function loadAI(){
 if(removeBackgroundFunction)return removeBackgroundFunction;
 if(loadingLibrary)return loadingLibrary;
@@ -236,7 +267,8 @@ try{
 const removeBackground=await loadAI();
 showStatus(t("working"));
 
-const blob=await removeBackground(originalFile,{
+const normalizedImage=await convertImageToPNG(originalFile);
+const blob=await removeBackground(normalizedImage,{
 publicPath:"https://staticimgly.com/@imgly/background-removal-data/1.5.5/dist/",
 model:"medium",
 output:{
