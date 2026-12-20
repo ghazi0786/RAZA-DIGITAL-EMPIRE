@@ -7,6 +7,9 @@
 <meta name="description" content="Add text, logos and borders to images with Image Watermark by RAZA DIGITAL EMPIRE.">
 <title>Image Watermark | RAZA DIGITAL EMPIRE</title>
 <link rel="stylesheet" href="style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Abril+Fatface&family=Bangers&family=Bebas+Neue&family=Bungee&family=Caveat:wght@400;700&family=Cinzel:wght@400;700;900&family=Dancing+Script:wght@400;700&family=Great+Vibes&family=Lobster&family=Merriweather:wght@400;700;900&family=Monoton&family=Oswald:wght@400;700&family=Pacifico&family=Permanent+Marker&family=Playfair+Display:wght@400;700;900&family=Press+Start+2P&family=Righteous&family=Roboto+Mono:wght@400;700&family=Satisfy&display=swap" rel="stylesheet">
 <script src="android-back.js" defer></script>
 <style>
 
@@ -188,7 +191,26 @@
     <section class="wm-panel" data-panel="font" hidden>
       <h3 class="wm-panel-title" data-i18n="fontPanel">فونٹ منتخب کریں</h3>
       <label class="wm-field"><span data-i18n="font">فونٹ</span><select id="fontSelect">
-        <option value="Arial">Arial</option><option value="Georgia">Georgia</option><option value="Times New Roman">Times New Roman</option><option value="Verdana">Verdana</option><option value="Tahoma">Tahoma</option><option value="Trebuchet MS">Trebuchet MS</option><option value="Impact">Impact</option><option value="Courier New">Courier New</option><option value="Garamond">Garamond</option><option value="Palatino Linotype">Palatino</option><option value="Comic Sans MS">Comic Sans</option><option value="Lucida Sans">Lucida Sans</option><option value="Brush Script MT">Brush Script</option><option value="Franklin Gothic Medium">Franklin Gothic</option><option value="Century Gothic">Century Gothic</option><option value="Lucida Console">Lucida Console</option><option value="Book Antiqua">Book Antiqua</option><option value="Copperplate">Copperplate</option><option value="monospace">Monospace</option><option value="serif">Serif</option>
+        <option value="Anton">Anton — Bold Display</option>
+        <option value="Bebas Neue">Bebas Neue — Tall Modern</option>
+        <option value="Bangers">Bangers — Comic</option>
+        <option value="Bungee">Bungee — Block</option>
+        <option value="Cinzel">Cinzel — Classic Roman</option>
+        <option value="Dancing Script">Dancing Script — Handwriting</option>
+        <option value="Great Vibes">Great Vibes — Elegant Calligraphy</option>
+        <option value="Lobster">Lobster — Retro Script</option>
+        <option value="Pacifico">Pacifico — Rounded Script</option>
+        <option value="Playfair Display">Playfair Display — Editorial</option>
+        <option value="Oswald">Oswald — Condensed</option>
+        <option value="Righteous">Righteous — Geometric</option>
+        <option value="Abril Fatface">Abril Fatface — Decorative Serif</option>
+        <option value="Permanent Marker">Permanent Marker — Marker</option>
+        <option value="Satisfy">Satisfy — Signature</option>
+        <option value="Merriweather">Merriweather — Book Serif</option>
+        <option value="Roboto Mono">Roboto Mono — Typewriter</option>
+        <option value="Press Start 2P">Press Start 2P — Pixel</option>
+        <option value="Monoton">Monoton — Outline Neon</option>
+        <option value="Caveat">Caveat — Casual Handwriting</option>
       </select></label>
     </section>
     <section class="wm-panel" data-panel="color" hidden>
@@ -291,6 +313,7 @@ $("logoInput").addEventListener("change",e=>{if(!baseImage){msg(tr("needImage"))
 $("removeLogoButton").addEventListener("click",()=>{logoImage=null;logoPos=null;$("logoInput").value="";$("removeLogoButton").disabled=true;render();});
 const controls=["textInput","fontSelect","textColor","textSize","textOpacity","textRotation","letterSpacing","outlineColor","outlineWidth","textShadow","logoSize","logoOpacity","borderStyle","borderColor","borderWidth","borderInset","textAlign"];
 controls.forEach(id=>$(id).addEventListener("input",()=>{if(baseImage){if(id==="textInput"&&$("textInput").value.trim()&&!textPos)textPos={x:canvas.width/2,y:canvas.height*.82};render();}}));
+$("fontSelect").addEventListener("change",()=>{const family=$("fontSelect").value;document.fonts.load(`700 ${fontSize()}px "${family}"`).then(()=>{if(baseImage)render();}).catch(()=>{if(baseImage)render();});});
 $("boldButton").addEventListener("click",()=>{bold=!bold;$("boldButton").classList.toggle("primary",bold);if(baseImage)render();});
 $("italicButton").addEventListener("click",()=>{italic=!italic;$("italicButton").classList.toggle("primary",italic);if(baseImage)render();});
 $("underlineButton").addEventListener("click",()=>{underline=!underline;$("underlineButton").classList.toggle("primary",underline);if(baseImage)render();});
