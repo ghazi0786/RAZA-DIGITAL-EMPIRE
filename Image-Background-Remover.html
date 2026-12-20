@@ -270,7 +270,12 @@ showStatus(t("working"));
 const normalizedImage=await convertImageToPNG(originalFile);
 const blob=await removeBackground(normalizedImage,{
 publicPath:"https://staticimgly.com/@imgly/background-removal-data/1.5.5/dist/",
-model:"medium",
+debug:true,
+model:"small",
+progress:(key,current,total)=>{
+const percent=total>0?Math.round((current/total)*100):0;
+showStatus(t("loading")+" "+key+" ("+percent+"%)");
+},
 output:{
 format:"image/png",
 quality:1,
