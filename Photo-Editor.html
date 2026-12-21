@@ -155,6 +155,17 @@
     .pe-tool-tab.active{background:#164b9c;color:#fff0b5}
     .pe-tool-tab.active .pe-tool-icon{color:#E8BD55}
     .pe-note{margin:0;color:#cbd8f2;font-size:11px;text-align:center}.pe-bg-swatch{min-width:68px}.pe-sticker{min-width:46px;min-height:44px;font-size:22px;padding:5px}
+    .pe-ratio-strip{display:flex;gap:9px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:10px 2px 7px;margin:0 -2px}
+    .pe-ratio-strip::-webkit-scrollbar{display:none}
+    .pe-ratio-card{flex:0 0 91px;min-width:91px;min-height:108px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:9px 5px;border:1px solid rgba(232,189,85,.35);border-radius:9px;background:#164b9c;color:#fff0b5}
+    .pe-ratio-card strong{font-size:13px}.pe-ratio-card small{font-size:10px;color:#dbe6fa}
+    .pe-ratio-card.active{background:linear-gradient(145deg,#f5d987,#e8bd55);color:#061e50;border-color:#fff}
+    .pe-ratio-card.active small{color:#061e50}
+    .pe-ratio-preview{height:38px;width:38px;display:flex;align-items:center;justify-content:center;font-size:30px;line-height:1;color:#E8BD55}
+    .pe-ratio-card.active .pe-ratio-preview{color:#061e50}
+    .pe-ratio-preview.square{font-size:38px}.pe-ratio-preview.portrait45{font-size:34px}
+    .pe-ratio-preview.story916,.pe-ratio-preview.wallpaper,.pe-ratio-preview.portrait23,.pe-ratio-preview.portrait34{font-size:38px}
+    .pe-ratio-preview.wide169,.pe-ratio-preview.wide32,.pe-ratio-preview.wide43{font-size:38px}
     @media(max-width:390px){.pe-controls{grid-template-columns:1fr}.pe-btn{font-size:13px}.pe-panel-stack{min-height:150px}.pe-preview{height:34vh;min-height:200px}}
 
   </style>
@@ -206,7 +217,18 @@
         </div>
         <p class="pe-status" id="peStatus" aria-live="polite">Your photo stays on this device.</p>
         <div class="pe-panel-stack">
-          <section class="pe-panel active" data-panel="ratio"><h3 class="pe-section-title">Ratio &amp; Size</h3><div class="pe-control"><label for="peRatio">Aspect ratio</label><select id="peRatio"><option value="original">Original photo</option><option value="1:1">1:1 Square</option><option value="4:5">4:5 Portrait</option><option value="3:4">3:4 Portrait</option><option value="2:3">2:3 Photo</option><option value="9:16">9:16 Story</option><option value="3:2">3:2 Landscape</option><option value="4:3">4:3 Landscape</option><option value="16:9">16:9 Widescreen</option><option value="custom">Custom ratio</option></select></div><div class="pe-controls"><div class="pe-control"><label for="peRatioW">Custom width</label><input id="peRatioW" type="number" min="1" max="10000" value="1"></div><div class="pe-control"><label for="peRatioH">Custom height</label><input id="peRatioH" type="number" min="1" max="10000" value="1"></div></div><button class="pe-btn" id="peApplyRatio" type="button">Apply Ratio</button><button class="pe-btn" id="peFit" type="button">Fit Photo</button></section>
+          <section class="pe-panel active" data-panel="ratio"><h3 class="pe-section-title">Choose Image Size</h3><p class="pe-note">Tap any size to apply it to your photo.</p><div class="pe-ratio-strip" id="peRatioCards">
+<button type="button" class="pe-ratio-card active" data-ratio="original"><span class="pe-ratio-preview">↗</span><strong>Original</strong><small>No crop</small></button>
+<button type="button" class="pe-ratio-card" data-ratio="1:1"><span class="pe-ratio-preview square">□</span><strong>1:1</strong><small>Square</small></button>
+<button type="button" class="pe-ratio-card" data-ratio="4:5"><span class="pe-ratio-preview portrait45">▯</span><strong>4:5</strong><small>Instagram</small></button>
+<button type="button" class="pe-ratio-card" data-ratio="9:16"><span class="pe-ratio-preview story916">▯</span><strong>9:16</strong><small>Story / Reel</small></button>
+<button type="button" class="pe-ratio-card" data-ratio="9:19.5"><span class="pe-ratio-preview wallpaper">▯</span><strong>Wallpaper</strong><small>9:19.5</small></button>
+<button type="button" class="pe-ratio-card" data-ratio="16:9"><span class="pe-ratio-preview wide169">▱</span><strong>16:9</strong><small>Widescreen</small></button>
+<button type="button" class="pe-ratio-card" data-ratio="3:2"><span class="pe-ratio-preview wide32">▱</span><strong>3:2</strong><small>Photo</small></button>
+<button type="button" class="pe-ratio-card" data-ratio="4:3"><span class="pe-ratio-preview wide43">▱</span><strong>4:3</strong><small>Landscape</small></button>
+<button type="button" class="pe-ratio-card" data-ratio="2:3"><span class="pe-ratio-preview portrait23">▯</span><strong>2:3</strong><small>Portrait</small></button>
+<button type="button" class="pe-ratio-card" data-ratio="3:4"><span class="pe-ratio-preview portrait34">▯</span><strong>3:4</strong><small>Portrait</small></button>
+</div></section>
           <section class="pe-panel" data-panel="filters"><h3 class="pe-section-title">Professional Filters</h3><div class="pe-control"><label for="peFilter">Select Filter</label><select id="peFilter"><option value="none">Original</option><option value="contrast(1.12) saturate(1.18) brightness(1.04)">Clean Pro</option><option value="contrast(1.12) saturate(1.35) brightness(1.03)">Vivid Pop</option><option value="sepia(.22) saturate(1.18) contrast(1.06) brightness(1.04)">Golden Hour</option><option value="contrast(1.2) saturate(.88) brightness(.94) sepia(.12)">Cinematic</option><option value="sepia(.38) contrast(1.08) saturate(.82)">Vintage</option><option value="saturate(.72) contrast(1.08) brightness(1.08)">Soft Matte</option><option value="saturate(1.55) contrast(1.08)">Rich Color</option><option value="brightness(1.08) saturate(.82) sepia(.12)">Soft Glow</option><option value="grayscale(1) contrast(1.16)">Classic B&amp;W</option><option value="grayscale(1) contrast(1.32) brightness(.94)">Dramatic Noir</option><option value="hue-rotate(185deg) saturate(.82) contrast(1.06)">Cool Tone</option></select></div></section>
           <section class="pe-panel" data-panel="adjust"><h3 class="pe-section-title">Adjust</h3><div class="pe-controls"><div class="pe-control"><label for="peBrightness">Brightness <output id="peBrightnessVal">100%</output></label><input id="peBrightness" type="range" min="0" max="200" value="100"></div><div class="pe-control"><label for="peContrast">Contrast <output id="peContrastVal">100%</output></label><input id="peContrast" type="range" min="0" max="200" value="100"></div><div class="pe-control"><label for="peSaturation">Saturation <output id="peSaturationVal">100%</output></label><input id="peSaturation" type="range" min="0" max="200" value="100"></div><div class="pe-control"><label for="peBlur">Blur <output id="peBlurVal">0px</output></label><input id="peBlur" type="range" min="0" max="10" value="0"></div></div></section>
           <section class="pe-panel" data-panel="effect"><h3 class="pe-section-title">Effects</h3><div class="pe-actions"><button class="pe-btn" id="peSharpen" type="button">Sharpen</button><button class="pe-btn" id="peVignette" type="button">Vignette</button><button class="pe-btn" id="peGrain" type="button">Film Grain</button></div></section>
@@ -311,7 +333,7 @@
       }
       function drawBase(useOriginal=false){
         const base=useOriginal&&original?original:image;if(!base)return;const w=base.naturalWidth,h=base.naturalHeight,swap=Math.abs(rotation%180)===90,iw=swap?h:w,ih=swap?w:h;let rw=iw,rh=ih;
-        if(ratio!=="original"){const p=ratio==="custom"?[+el("peRatioW").value,+el("peRatioH").value]:ratio.split(":").map(Number);if(p[0]>0&&p[1]>0){const ar=p[0]/p[1];if(iw/ih>ar)rw=Math.round(ih*ar);else rh=Math.round(iw/ar);}}
+        if(ratio!=="original"){const p=ratio.split(":").map(Number);if(p[0]>0&&p[1]>0){const ar=p[0]/p[1];if(iw/ih>ar)rw=Math.round(ih*ar);else rh=Math.round(iw/ar);}}
         const margin=frameStyle==="none"?0:Math.max(28,Math.round(Math.min(rw,rh)*.07)),scale=Math.min(1,2600/Math.max(rw+margin*2,rh+margin*2));canvas.width=Math.max(1,Math.round((rw+margin*2)*scale));canvas.height=Math.max(1,Math.round((rh+margin*2)*scale));
         ctx.save();ctx.fillStyle=bgColor;ctx.fillRect(0,0,canvas.width,canvas.height);if(bgImage){const bw=bgImage.naturalWidth,bh=bgImage.naturalHeight,k=Math.max(canvas.width/bw,canvas.height/bh);ctx.drawImage(bgImage,(canvas.width-bw*k)/2,(canvas.height-bh*k)/2,bw*k,bh*k);}
         if(portraitMode&&!useOriginal){ctx.save();ctx.filter="blur("+portraitBlur+"px)";ctx.drawImage(base,0,0,canvas.width,canvas.height);ctx.restore();}
@@ -351,7 +373,7 @@
       function restore(index){
         const st=history[index];if(!st)return;
         historyIndex=index;rotation=st.rotation;flipped=st.flipped;sharpened=st.sharpened;strokes=JSON.parse(JSON.stringify(st.strokes));
-        bgColor=st.bgColor;frameOn=st.frameOn;vignette=st.vignette;grain=st.grain;ratio=st.ratio||"original";frameStyle=st.frameStyle||"none";portraitMode=!!st.portraitMode;portraitBlur=st.portraitBlur||12;portraitScale=st.portraitScale||.82;el("peRatio").value=ratio;el("peFrameStyle").value=frameStyle;el("pePortraitBlur").value=portraitBlur;el("pePortraitScale").value=Math.round(portraitScale*100);
+        bgColor=st.bgColor;frameOn=st.frameOn;vignette=st.vignette;grain=st.grain;ratio=st.ratio||"original";frameStyle=st.frameStyle||"none";portraitMode=!!st.portraitMode;portraitBlur=st.portraitBlur||12;portraitScale=st.portraitScale||.82;document.querySelectorAll(".pe-ratio-card").forEach(b=>b.classList.toggle("active",b.dataset.ratio===ratio));el("peFrameStyle").value=frameStyle;el("pePortraitBlur").value=portraitBlur;el("pePortraitScale").value=Math.round(portraitScale*100);
         controls.forEach(id=>el(id).value=st.settings[id]);updateRangeLabels();
         const im=new Image();im.onload=()=>{image=im;const finish=()=>{if(st.pipSrc){pipImage=new Image();pipImage.onload=()=>{render();updateHistory();};pipImage.src=st.pipSrc;}else{pipImage=null;render();updateHistory();}};if(st.bgSrc){bgImage=new Image();bgImage.onload=finish;bgImage.onerror=()=>{bgImage=null;finish();};bgImage.src=st.bgSrc;}else{bgImage=null;finish();}};
         im.src=st.src;
@@ -386,7 +408,7 @@
       el("peFit").addEventListener("click",()=>{if(!image)return;rotation=0;flipped=false;canvas.style.width="auto";canvas.style.height="auto";render();snapshot();status("Full photo fitted inside the preview.");});
       document.querySelectorAll(".pe-bg-swatch").forEach(b=>b.addEventListener("click",()=>{bgColor=b.dataset.color;render();snapshot();}));
       el("peBgFile").addEventListener("change",e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(!file.type.startsWith("image/")){status("Choose an image file.");return;}const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{bgImage=im;URL.revokeObjectURL(url);render();snapshot();status("Background photo added behind your picture.");};im.onerror=()=>{URL.revokeObjectURL(url);status("Could not open background photo.");};im.src=url;});el("peBgClear").addEventListener("click",()=>{bgImage=null;render();snapshot();});
-      el("peApplyRatio").addEventListener("click",()=>{if(!image)return;ratio=el("peRatio").value;if(ratio==="custom"&&(+el("peRatioW").value<1||+el("peRatioH").value<1)){status("Enter valid custom dimensions.");return;}render();snapshot();});
+      document.querySelectorAll(".pe-ratio-card").forEach(b=>b.addEventListener("click",()=>{ratio=b.dataset.ratio;document.querySelectorAll(".pe-ratio-card").forEach(card=>card.classList.toggle("active",card===b));if(image){render();snapshot();status(b.querySelector("strong").textContent+" size applied.");}else{status("Choose a photo first; this size is selected.");}}));
       el("pePortraitApply").addEventListener("click",()=>{if(!image)return;portraitMode=true;portraitBlur=+el("pePortraitBlur").value;portraitScale=+el("pePortraitScale").value/100;render();snapshot();status("Portrait-style effect applied.");});el("pePortraitBlur").addEventListener("input",e=>el("pePortraitBlurVal").textContent=e.target.value+"px");el("pePortraitScale").addEventListener("input",e=>el("pePortraitScaleVal").textContent=e.target.value+"%");
       el("peFrameStyle").addEventListener("change",e=>{frameStyle=e.target.value;frameOn=frameStyle!=="none";if(image){render();snapshot();}});
       const stickers=["❤️","🧡","💛","💚","💙","💜","🖤","🤍","⭐","🌟","✨","💫","🔥","🌸","🌹","🌻","🌼","🌷","🍀","🌈","☀️","🌙","☁️","❄️","⚡","🎉","🎈","🎀","🎁","👑","💎","🦋","🐱","🐶","🐼","🦄","🍓","🍒","🍉","🍍","🍕","☕","🎧","📷","💯","👍","👏","😊","😍","🥳"];stickers.forEach(st=>{const b=document.createElement("button");b.type="button";b.className="pe-btn pe-sticker";b.textContent=st;b.addEventListener("click",()=>{if(!image)return;strokes.push({sticker:st,x:canvas.width/2,y:canvas.height/2});render();snapshot();});el("peStickerGrid").appendChild(b);});
