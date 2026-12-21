@@ -266,7 +266,7 @@
       const setStatus = msg => { el("peStatus").textContent = msg; };
       const saveState = () => {
         if (!image) return;
-        const snap = {src:canvas.toDataURL("image/png"),rotation,flipped,sharpened,strokes:JSON.parse(JSON.stringify(strokes)),
+        const snap = {src:image.src,rotation,flipped,sharpened,strokes:JSON.parse(JSON.stringify(strokes)),
           settings:Object.fromEntries(controls.map(id=>[id,el(id).value]))};
         history = history.slice(0,historyIndex+1); history.push(snap);
         if(history.length>30) history.shift(); historyIndex=history.length-1; updateHistory();
@@ -296,7 +296,7 @@
             const temp=document.createElement("canvas");temp.width=canvas.width;temp.height=canvas.height;
             const t=temp.getContext("2d");t.filter="brightness("+b+"%) contrast("+c+"%) saturate("+s+"%) blur("+blur+"px) "+filter;t.drawImage(canvas,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(temp,0,0);
           }
-          strokes.forEach(st=>{ctx.save();ctx.strokeStyle=st.color;ctx.lineWidth=st.width;ctx.lineCap="round";ctx.beginPath();st.points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();ctx.restore();});
+          strokes.forEach(st=>{ctx.save();if(st.text){ctx.fillStyle="#ffffff";ctx.strokeStyle="#111111";ctx.lineWidth=3;ctx.font="bold "+Math.max(22,canvas.width*.055)+"px Arial";ctx.textAlign="center";ctx.strokeText(st.value,st.x,st.y);ctx.fillText(st.value,st.x,st.y);}else{ctx.strokeStyle=st.color;ctx.lineWidth=st.width;ctx.lineCap="round";ctx.beginPath();st.points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();}ctx.restore();});
         }
         el("peEmpty").hidden=true;canvas.hidden=false;
       }
@@ -321,7 +321,7 @@
       el("peFlip").addEventListener("click",()=>{if(!image)return;flipped=!flipped;render();saveState();});
       el("peCrop").addEventListener("click",()=>{if(!image)return;const w=Math.round(canvas.width*.8),h=Math.round(canvas.height*.8),x=Math.round((canvas.width-w)/2),y=Math.round((canvas.height-h)/2),tmp=document.createElement("canvas");tmp.width=w;tmp.height=h;tmp.getContext("2d").drawImage(canvas,x,y,w,h,0,0,w,h);const im=new Image();im.onload=()=>{image=im;rotation=0;flipped=false;sharpened=false;strokes=[];render();saveState();};im.src=tmp.toDataURL();});
       el("peSharpen").addEventListener("click",()=>{if(!image)return;sharpened=!sharpened;render();saveState();});
-      el("peAddText").addEventListener("click",()=>{if(!image)return;const text=el("peText").value.trim();if(!text){setStatus("Enter text first.");return;}strokes.push({text:true,value:text,x:canvas.width/2,y:canvas.height/2});render();ctx.save();ctx.fillStyle="#ffffff";ctx.strokeStyle="#111111";ctx.lineWidth=3;ctx.font="bold "+Math.max(22,canvas.width*.055)+"px Arial";ctx.textAlign="center";ctx.strokeText(text,canvas.width/2,canvas.height/2);ctx.fillText(text,canvas.width/2,canvas.height/2);ctx.restore();saveState();});
+      el("peAddText").addEventListener("click",()=>{if(!image)return;const text=el("peText").value.trim();if(!text){setStatus("Enter text first.");return;}strokes.push({text:true,value:text,x:canvas.width/2,y:canvas.height/2});render();saveState();});
       // Persist text as part of the rendered image when adding it.
       const originalRender=render;
       el("peDraw").addEventListener("click",()=>{if(!image)return;drawMode=!drawMode;el("peDraw").textContent="Draw: "+(drawMode?"On":"Off");canvas.style.cursor=drawMode?"crosshair":"default";});
