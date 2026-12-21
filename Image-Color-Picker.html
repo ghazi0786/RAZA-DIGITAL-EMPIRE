@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#092f78">
+  <meta name="description" content="Pick any color from any image and get HEX, RGB and HSL color codes.">
+  <title>Image Color Picker | RAZA DIGITAL EMPIRE</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="android-back.js" defer></script>
+  <style>
+    /* Calculator page: styles are scoped to avoid changing shared website files. */
+    .calculator-main { width:min(620px,calc(100% - 24px)); margin:26px auto 38px; }
+    .calculator-heading { margin:0 0 18px; color:#fff0b5; text-align:center; font-size:clamp(24px,5vw,32px); }
+    .calculator-card { padding:clamp(14px,3vw,24px); border:2px solid #e8bd55; border-radius:16px; background:linear-gradient(145deg,#0b347e,#061e50); box-shadow:0 8px 24px rgba(0,0,0,.22); }
+    .calculator-display { min-height:112px; margin-bottom:14px; padding:14px; border:2px solid #e8bd55; border-radius:11px; background:#08265f; text-align:right; overflow-wrap:anywhere; }
+    #expression { min-height:25px; color:#e0e8f7; font-size:17px; }
+    #result { display:block; min-height:43px; margin-top:7px; color:#fff0b5; font-size:clamp(29px,7vw,39px); font-weight:800; }
+    .calculator-keys { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; }
+    .calc-key { min-height:58px; padding:10px 5px; border:1.5px solid #e8bd55; border-radius:10px; background:#08265f; color:#fff; font-size:21px; font-weight:700; touch-action:manipulation; }
+    .calc-key:active { transform:scale(.97); background:#164b9c; }
+    .calc-key.utility { background:#164b9c; color:#fff0b5; }
+    .calc-key.operator { background:#0b347e; color:#fff0b5; }
+    .calc-key.equals { background:linear-gradient(145deg,#e8bd55,#f5d987); color:#061e50; }
+    .calc-key.zero { grid-column:span 2; }
+    .calculator-tools { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-top:15px; }
+    .calc-small-button { padding:9px 13px; border:1px solid #e8bd55; border-radius:8px; background:#08265f; color:#fff0b5; font-weight:700; }
+    .calc-status { min-height:20px; margin:10px 2px 0; color:#fff0b5; font-size:13px; text-align:center; }
+    .history-panel { margin-top:16px; padding:14px; border:1.5px solid #e8bd55; border-radius:11px; background:#08265f; }
+    .history-panel[hidden] { display:none; }
+    .history-heading { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; color:#fff0b5; }
+    .history-heading h3 { margin:0; font-size:18px; }
+    #historyList { display:grid; gap:7px; margin:0; padding:0; list-style:none; }
+    #historyList li { padding:9px; border:1px solid rgba(232,189,85,.55); border-radius:7px; color:#fff; overflow-wrap:anywhere; }
+    #historyList button { display:block; width:100%; border:0; background:transparent; color:inherit; text-align:right; font:inherit; }
+    .calc-back-link { display:inline-block; margin-bottom:14px; padding:10px 18px; border:1px solid #e8bd55; border-radius:8px; background:#061e50; color:#e8bd55; font:inherit; }
+    @media(max-width:420px) {
+      .calculator-main { width:calc(100% - 18px); margin-top:18px; }
+      .calculator-card { padding:11px; }
+      .calculator-keys { gap:7px; }
+      .calc-key { min-height:54px; font-size:19px; }
+    }
+    /* APPROVED NAVIGATION BAR DESIGN */
+    .navigation {
+      background: #F2C230 !important;
+      border: 0 !important;
+      min-height: 58px !important;
+      padding: 5px 6px !important;
+      gap: 0 !important;
+      align-items: center !important;
+    }
+    .navigation a {
+      display: flex !important;
+      flex: 1 1 0 !important;
+      min-width: 0 !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 3px !important;
+      padding: 2px 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      color: #111111 !important;
+      font-size: 13px !important;
+      font-weight: 600 !important;
+      line-height: 1.1 !important;
+      white-space: nowrap !important;
+      text-decoration: none !important;
+    }
+    .navigation a::before {
+      display: block;
+      width: 27px;
+      height: 27px;
+      content: "";
+      background-color: currentColor;
+      -webkit-mask: var(--nav-icon) center / contain no-repeat;
+      mask: var(--nav-icon) center / contain no-repeat;
+      flex: 0 0 27px;
+    }
+    .navigation a[data-nav="home"] { --nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 10.5 12 3l9 7.5M5.5 9.5V21h13V9.5M9.5 21v-7h5v7' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+    .navigation a[data-nav="games"] { --nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 8h10a4 4 0 0 1 3.8 5l-1 4a2 2 0 0 1-3.3 1l-2.2-2H9.7l-2.2 2a2 2 0 0 1-3.3-1l-1-4A4 4 0 0 1 7 8Z' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M8 11v4m-2-2h4m6-1h.01M18 14h.01' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
+    .navigation a[data-nav="apps"] { --nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='4' y='4' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='14' y='4' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='4' y='14' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='14' y='14' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E"); }
+    .navigation a[data-nav="wallpapers"] { --nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='4' width='18' height='16' rx='2' fill='none' stroke='%23000' stroke-width='2'/%3E%3Ccircle cx='16' cy='9' r='2' fill='%23000'/%3E%3Cpath d='m4 17 5-5 4 4 2-2 5 5' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+    .navigation a[data-nav="tools"] { --nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 6h4M13 6h8M3 12h10M19 12h2M3 18h2M11 18h10' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'/%3E%3Ccircle cx='10' cy='6' r='3' fill='%23000'/%3E%3Ccircle cx='16' cy='12' r='3' fill='%23000'/%3E%3Ccircle cx='8' cy='18' r='3' fill='%23000'/%3E%3C/svg%3E"); }
+    .navigation a[data-nav="islamic"] { --nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15.5 3.5a9 9 0 1 0 5 15.5A9 9 0 0 1 15.5 3.5Z' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='m18.5 4 .8 2 2 .2-1.6 1.2.5 2-1.7-1.1-1.7 1.1.5-2-1.6-1.2 2-.2Z' fill='%23000'/%3E%3C/svg%3E"); }
+    .navigation a.is-selected,
+    .navigation a[aria-current="page"] {
+      color: #003399 !important;
+      font-weight: 600 !important;
+    }
+    .navigation a.is-selected::before,
+    .navigation a[aria-current="page"]::before {
+      background-color: #003399 !important;
+    }
+    .navigation a:hover,
+    .navigation a:focus-visible {
+      background: transparent !important;
+      color: #111111 !important;
+      outline: none !important;
+    }
+    .navigation a.is-selected:hover,
+    .navigation a.is-selected:focus-visible,
+    .navigation a[aria-current="page"]:hover,
+    .navigation a[aria-current="page"]:focus-visible {
+      color: #003399 !important;
+    }
+    @media (max-width: 600px) {
+      .navigation a { font-size: 12px !important; }
+      .navigation a::before { width: 26px; height: 26px; flex-basis: 26px; }
+    }
+    @media (max-width: 380px) {
+      .navigation { padding-left: 2px !important; padding-right: 2px !important; }
+      .navigation a { font-size: 13px !important; }
+      .navigation a::before { width: 28px; height: 28px; flex-basis: 28px; }
+    }
+
+  
+    /* IMAGE COLOR PICKER - page-specific styles */
+    .picker-upload { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; min-height:145px; padding:20px; border:2px dashed #e8bd55; border-radius:12px; background:#08265f; color:#fff0b5; text-align:center; cursor:pointer; }
+    .picker-upload:hover,.picker-upload.dragover { background:#10458e; border-color:#fff0b5; }
+    .picker-upload .upload-icon { font-size:38px; }
+    .picker-upload .upload-title { font-size:17px; font-weight:800; }
+    .picker-upload .upload-subtitle { color:#dce7ff; font-size:13px; }
+    .picker-upload .upload-button { padding:10px 18px; border:1px solid #e8bd55; border-radius:8px; background:linear-gradient(145deg,#e8bd55,#f5d987); color:#061e50; font-weight:800; }
+    #imageInput { display:none; }
+    .picker-image-section { margin-top:17px; }
+    .picker-toolbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:9px; margin-bottom:9px; color:#fff0b5; }
+    .picker-small-button { padding:8px 12px; border:1px solid #e8bd55; border-radius:7px; background:#08265f; color:#fff0b5; font-weight:700; cursor:pointer; }
+    .picker-canvas-wrap { display:flex; align-items:center; justify-content:center; min-height:180px; padding:8px; overflow:hidden; border:1.5px solid #e8bd55; border-radius:11px; background:#071a40; }
+    #imageCanvas { display:none; max-width:100%; max-height:520px; width:auto; height:auto; object-fit:contain; cursor:crosshair; touch-action:pan-y; }
+    .picker-canvas-empty { padding:20px 8px; color:#dce7ff; text-align:center; line-height:1.7; font-size:14px; }
+    .picker-help { margin:9px 0 0; color:#dce7ff; font-size:12px; text-align:center; line-height:1.6; }
+    .picker-result { margin-top:17px; padding:14px; border:1.5px solid #e8bd55; border-radius:11px; background:#08265f; }
+    .picker-result h3 { margin:0 0 12px; color:#fff0b5; font-size:18px; text-align:center; }
+    .picker-preview-row { display:flex; align-items:center; gap:13px; margin-bottom:15px; }
+    #colorPreview { flex:0 0 75px; width:75px; height:65px; border:2px solid #fff; border-radius:9px; background:#ff5733; }
+    .picker-preview-info { min-width:0; color:#fff; font-size:13px; line-height:1.8; overflow-wrap:anywhere; }
+    .picker-preview-info strong { color:#fff0b5; }
+    .picker-code-list { display:grid; gap:10px; }
+    .picker-code-row { display:grid; grid-template-columns:55px minmax(0,1fr) auto; align-items:center; gap:8px; padding:10px; border:1px solid rgba(232,189,85,.55); border-radius:8px; background:#061e50; }
+    .picker-code-label { color:#fff0b5; font-size:13px; font-weight:800; }
+    .picker-code-value { min-width:0; color:#fff; font-family:monospace; font-size:14px; overflow-wrap:anywhere; user-select:text; }
+    .picker-copy-button { padding:7px 10px; border:1px solid #e8bd55; border-radius:7px; background:#164b9c; color:#fff0b5; font-size:12px; font-weight:800; cursor:pointer; white-space:nowrap; }
+    .picker-copy-all { width:100%; margin-top:12px; padding:12px; border:1px solid #e8bd55; border-radius:8px; background:linear-gradient(145deg,#e8bd55,#f5d987); color:#061e50; font-weight:900; cursor:pointer; }
+    .picker-recent { margin-top:15px; padding:13px; border:1.5px solid #e8bd55; border-radius:10px; background:#08265f; }
+    .picker-recent-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; color:#fff0b5; font-size:15px; font-weight:800; }
+    .picker-recent-colors { display:flex; flex-wrap:wrap; gap:9px; }
+    .picker-recent-color { width:35px; height:35px; border:2px solid #fff; border-radius:7px; cursor:pointer; }
+    .picker-status { min-height:20px; margin:10px 2px 0; color:#fff0b5; font-size:13px; text-align:center; }
+    .picker-note { margin:14px 0 0; color:#dce7ff; text-align:center; font-size:12px; line-height:1.7; }
+    [hidden] { display:none !important; }
+    @media(max-width:420px) {
+      .calculator-main { width:calc(100% - 18px); margin-top:18px; }
+      .calculator-card { padding:11px; }
+      .picker-code-row { grid-template-columns:45px minmax(0,1fr) auto; gap:6px; padding:8px 6px; }
+      .picker-code-value { font-size:12px; }
+      .picker-copy-button { padding:7px 8px; font-size:11px; }
+      #colorPreview { flex-basis:65px; width:65px; height:58px; }
+    }
+
+  </style>
+</head>
+<body>
+  <header class="header" id="home">
+    <a class="brand" href="index.html" aria-label="RAZA DIGITAL EMPIRE Home">
+      <div class="brand-logo">
+        <img src="rde-logo.png" alt="RDE Logo" style="display:block;width:70px;height:70px;object-fit:contain;">
+      </div>
+      <div class="brand-text">
+        <h1>RAZA DIGITAL EMPIRE</h1>
+        <p>Building a Smarter Digital World</p>
+      </div>
+    </a>
+    <div class="header-actions">
+      <button id="menuButton" class="menu-button" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
+      <div id="menuPanel" class="menu-panel" hidden>
+        <button id="languageButton" type="button">Language: English</button>
+        <a href="about.html" data-menu="about">About Us</a>
+        <a href="privacy.html" data-menu="privacy">Privacy Policy</a>
+        <button id="shareButton" data-menu="share" type="button">Share Website</button>
+        <a href="about.html#contact" data-menu="contact">Contact Us</a>
+      </div>
+    </div>
+  </header>
+
+  <nav class="navigation" aria-label="Main Navigation">
+    <a href="index.html" data-nav="home">Home</a>
+    <a href="index.html#category-online-games" data-nav="games">Games</a>
+    <a href="index.html#category-online-apps" data-nav="apps">Apps</a>
+    <a href="index.html#category-wallpapers" data-nav="wallpapers">Images</a>
+    <a href="index.html#category-digital-tools" data-nav="tools" aria-current="page">Tools</a>
+    <a href="islamic.html" data-nav="islamic">Islamic</a>
+  </nav>
+
+  <main class="calculator-main">
+    <a class="calc-back-link" href="index.html#category-digital-tools" id="backHome">← <span data-i18n="back">Back</span></a>
+    <h2 class="calculator-heading" data-i18n="heading">Image Color Picker</h2>
+
+    <section class="calculator-card" aria-label="Image Color Picker">
+      <p class="picker-description" data-i18n="description" style="margin:0 0 16px;color:#e6edff;text-align:center;line-height:1.7;font-size:14px;">
+        Upload any image and click anywhere on it to pick its exact color. Get HEX, RGB and HSL codes instantly.
+      </p>
+
+      <label class="picker-upload" id="uploadArea" for="imageInput">
+        <span class="upload-icon">🎨</span>
+        <span class="upload-title" data-i18n="uploadTitle">Choose an Image</span>
+        <span class="upload-subtitle" data-i18n="uploadSubtitle">Select an image from your phone or computer</span>
+        <span class="upload-button" data-i18n="browse">Browse Images</span>
+      </label>
+      <input id="imageInput" type="file" accept="image/*">
+
+      <section class="picker-image-section" id="imageSection" hidden>
+        <div class="picker-toolbar">
+          <strong data-i18n="imagePreview">Image Preview</strong>
+          <button class="picker-small-button" id="changeImageButton" type="button" data-i18n="changeImage">Change Image</button>
+          <button class="picker-small-button" id="removeImageButton" type="button" data-i18n="removeImage">Remove Image</button>
+        </div>
+        <div class="picker-canvas-wrap">
+          <canvas id="imageCanvas"></canvas>
+          <div class="picker-canvas-empty" id="canvasEmpty">Upload an image to begin.</div>
+        </div>
+        <p class="picker-help" data-i18n="canvasHelp">Tap or click any point on the image to pick its color.</p>
+      </section>
+
+      <section class="picker-result" id="selectedPanel" hidden>
+        <h3 data-i18n="selectedColor">Selected Color</h3>
+        <div class="picker-preview-row">
+          <div id="colorPreview" aria-label="Selected color preview"></div>
+          <div class="picker-preview-info">
+            <div><strong data-i18n="colorName">Color:</strong> <span id="selectedHex">#FF5733</span></div>
+            <div><strong data-i18n="pixelPosition">Pixel Position:</strong> <span id="pixelPosition">0, 0</span></div>
+          </div>
+        </div>
+        <div class="picker-code-list">
+          <div class="picker-code-row">
+            <span class="picker-code-label">HEX</span>
+            <span class="picker-code-value" id="hexValue">#FF5733</span>
+            <button class="picker-copy-button" type="button" data-copy="hex" data-i18n="copy">Copy</button>
+          </div>
+          <div class="picker-code-row">
+            <span class="picker-code-label">RGB</span>
+            <span class="picker-code-value" id="rgbValue">rgb(255, 87, 51)</span>
+            <button class="picker-copy-button" type="button" data-copy="rgb" data-i18n="copy">Copy</button>
+          </div>
+          <div class="picker-code-row">
+            <span class="picker-code-label">HSL</span>
+            <span class="picker-code-value" id="hslValue">hsl(11, 100%, 60%)</span>
+            <button class="picker-copy-button" type="button" data-copy="hsl" data-i18n="copy">Copy</button>
+          </div>
+        </div>
+        <button class="picker-copy-all" id="copyAllButton" type="button" data-i18n="copyAll">Copy All Color Codes</button>
+      </section>
+
+      <section class="picker-recent" id="recentPanel" hidden>
+        <div class="picker-recent-heading">
+          <span data-i18n="recentColors">Recently Picked Colors</span>
+          <button class="picker-small-button" id="clearRecentButton" type="button" data-i18n="clear">Clear</button>
+        </div>
+        <div class="picker-recent-colors" id="recentColors"></div>
+      </section>
+
+      <p class="picker-status" id="pickerStatus" role="status" aria-live="polite"></p>
+      <p class="picker-note" data-i18n="privacyNote">Your image stays on your device. No image is uploaded to our server.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="brand-footer">
+      <div class="footer-logo">
+        <img src="rde-logo.png" alt="RDE Logo" style="display:block;width:70px;height:70px;object-fit:contain;">
+      </div>
+      <h2>RAZA DIGITAL EMPIRE</h2>
+      <p>Building a Smarter Digital World</p>
+    </div>
+    <p class="copyright">© 2026 RAZA DIGITAL EMPIRE. All Rights Reserved.</p>
+  </footer>
+
+  <script>
+  (() => {
+    "use strict";
+
+    const $ = id => document.getElementById(id);
+    const imageInput = $("imageInput");
+    const canvas = $("imageCanvas");
+    const ctx = canvas.getContext("2d", { willReadFrequently:true });
+    const uploadArea = $("uploadArea");
+    const imageSection = $("imageSection");
+    const selectedPanel = $("selectedPanel");
+    const recentPanel = $("recentPanel");
+
+    let language = "en";
+    let currentImage = null;
+    let currentColor = null;
+    let recentColors = [];
+    let objectUrl = null;
+
+    const words = {
+      en: {
+        back:"Back", heading:"Image Color Picker",
+        description:"Upload any image and click anywhere on it to pick its exact color. Get HEX, RGB and HSL codes instantly.",
+        uploadTitle:"Choose an Image", uploadSubtitle:"Select an image from your phone or computer", browse:"Browse Images",
+        imagePreview:"Image Preview", changeImage:"Change Image", removeImage:"Remove Image",
+        canvasHelp:"Tap or click any point on the image to pick its color.",
+        selectedColor:"Selected Color", colorName:"Color:", pixelPosition:"Pixel Position:",
+        copy:"Copy", copyAll:"Copy All Color Codes", recentColors:"Recently Picked Colors",
+        clear:"Clear", privacyNote:"Your image stays on your device. No image is uploaded to our server.",
+        about:"About Us", privacy:"Privacy Policy", share:"Share Website", contact:"Contact Us",
+        language:"Language: English", home:"Home", games:"Games", apps:"Apps", wallpapers:"Images", tools:"Tools", islamic:"Islamic",
+        imageLoaded:"Image loaded successfully. Pick any color!", imageRemoved:"Image removed.",
+        invalidImage:"Please select a valid image file.", imageTooLarge:"This image is too large for your browser to process.",
+        readError:"Could not open this image. Please try another one.", copied:"Color code copied!",
+        copiedAll:"All color codes copied!", copyFailed:"Could not copy. Please try again.",
+        recentCleared:"Recent colors cleared.", noColor:"Please pick a color from the image first.",
+        noImage:"Please upload an image first.", emptyImage:"Upload an image to begin."
+      },
+      ur: {
+        back:"واپس", heading:"امیج کلر پکر",
+        description:"کوئی بھی تصویر اپلوڈ کریں اور اس کے کسی بھی مقام پر کلک کرکے اصل رنگ حاصل کریں۔ HEX، RGB اور HSL کوڈ فوراً دیکھیں۔",
+        uploadTitle:"تصویر منتخب کریں", uploadSubtitle:"اپنے موبائل یا کمپیوٹر سے تصویر منتخب کریں", browse:"تصویر کھولیں",
+        imagePreview:"تصویر کا منظر", changeImage:"تصویر تبدیل کریں", removeImage:"تصویر ہٹائیں",
+        canvasHelp:"رنگ حاصل کرنے کے لیے تصویر کے کسی بھی مقام پر انگلی یا ماؤس سے کلک کریں۔",
+        selectedColor:"منتخب کردہ رنگ", colorName:"رنگ:", pixelPosition:"تصویر میں مقام:",
+        copy:"کاپی", copyAll:"تمام رنگوں کے کوڈ کاپی کریں", recentColors:"حال ہی میں منتخب کردہ رنگ",
+        clear:"صاف کریں", privacyNote:"آپ کی تصویر آپ کے اپنے ڈیوائس میں رہتی ہے۔ سرور پر اپلوڈ نہیں ہوتی۔",
+        about:"ہمارے بارے میں", privacy:"رازداری کی پالیسی", share:"ویب سائٹ شیئر کریں", contact:"رابطہ کریں",
+        language:"زبان: اردو", home:"ہوم", games:"گیمز", apps:"ایپس", wallpapers:"تصاویر", tools:"ٹولز", islamic:"اسلامی",
+        imageLoaded:"تصویر کامیابی سے کھل گئی۔ اب کوئی بھی رنگ منتخب کریں!", imageRemoved:"تصویر ہٹا دی گئی۔",
+        invalidImage:"براہ کرم درست تصویر منتخب کریں۔", imageTooLarge:"یہ تصویر براؤزر میں پروسیس کرنے کے لیے بہت بڑی ہے۔",
+        readError:"تصویر نہیں کھل سکی۔ کوئی دوسری تصویر آزمائیں۔", copied:"رنگ کا کوڈ کاپی ہوگیا!",
+        copiedAll:"تمام رنگوں کے کوڈ کاپی ہوگئے!", copyFailed:"کاپی نہیں ہو سکا۔ دوبارہ کوشش کریں۔",
+        recentCleared:"حالیہ رنگ صاف ہوگئے۔", noColor:"پہلے تصویر سے کوئی رنگ منتخب کریں۔",
+        noImage:"پہلے تصویر اپلوڈ کریں۔", emptyImage:"شروع کرنے کے لیے تصویر اپلوڈ کریں۔"
+      }
+    };
+
+    const t = key => words[language][key] || key;
+    function showStatus(message) { $("pickerStatus").textContent = message; }
+
+    function applyLanguage() {
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.dataset.i18n;
+        if (words[language][key]) el.textContent = t(key);
+      });
+      document.querySelectorAll("[data-nav],[data-menu]").forEach(el => {
+        const key = el.dataset.nav || el.dataset.menu;
+        if (words[language][key]) el.textContent = t(key);
+      });
+      $("languageButton").textContent = t("language");
+      document.documentElement.lang = language;
+      document.documentElement.dir = language === "ur" ? "rtl" : "ltr";
+    }
+
+    function rgbToHex(r,g,b) {
+      return "#" + [r,g,b].map(v => v.toString(16).padStart(2,"0")).join("").toUpperCase();
+    }
+
+    function rgbToHsl(r,g,b) {
+      r/=255; g/=255; b/=255;
+      const max=Math.max(r,g,b), min=Math.min(r,g,b);
+      let h=0,s=0,l=(max+min)/2;
+      if(max!==min) {
+        const d=max-min;
+        s=l>0.5 ? d/(2-max-min) : d/(max+min);
+        switch(max) {
+          case r: h=(g-b)/d+(g<b?6:0); break;
+          case g: h=(b-r)/d+2; break;
+          default: h=(r-g)/d+4;
+        }
+        h/=6;
+      }
+      return {h:Math.round(h*360),s:Math.round(s*100),l:Math.round(l*100)};
+    }
+
+    function addRecentColor(hex) {
+      recentColors=recentColors.filter(v=>v!==hex);
+      recentColors.unshift(hex);
+      if(recentColors.length>20) recentColors.length=20;
+      renderRecentColors();
+    }
+
+    function renderRecentColors() {
+      const container=$("recentColors");
+      container.replaceChildren();
+      recentPanel.hidden=recentColors.length===0;
+      recentColors.forEach(hex=>{
+        const button=document.createElement("button");
+        button.type="button";
+        button.className="picker-recent-color";
+        button.style.backgroundColor=hex;
+        button.title=hex;
+        button.setAttribute("aria-label",hex);
+        button.addEventListener("click",()=>{
+          const r=parseInt(hex.slice(1,3),16);
+          const g=parseInt(hex.slice(3,5),16);
+          const b=parseInt(hex.slice(5,7),16);
+          displayColor(r,g,b,"—","—");
+        });
+        container.appendChild(button);
+      });
+    }
+
+    function displayColor(r,g,b,x,y) {
+      const hex=rgbToHex(r,g,b);
+      const rgb="rgb("+r+", "+g+", "+b+")";
+      const hslData=rgbToHsl(r,g,b);
+      const hsl="hsl("+hslData.h+", "+hslData.s+"%, "+hslData.l+"%)";
+      currentColor={hex,rgb,hsl};
+      $("colorPreview").style.backgroundColor=hex;
+      $("selectedHex").textContent=hex;
+      $("pixelPosition").textContent=x+", "+y;
+      $("hexValue").textContent=hex;
+      $("rgbValue").textContent=rgb;
+      $("hslValue").textContent=hsl;
+      selectedPanel.hidden=false;
+      addRecentColor(hex);
+      showStatus("");
+    }
+
+    function pickColor(clientX,clientY) {
+      if(!currentImage) { showStatus(t("noImage")); return; }
+      const rect=canvas.getBoundingClientRect();
+      if(!rect.width||!rect.height) return;
+      const x=Math.max(0,Math.min(canvas.width-1,Math.floor((clientX-rect.left)*canvas.width/rect.width)));
+      const y=Math.max(0,Math.min(canvas.height-1,Math.floor((clientY-rect.top)*canvas.height/rect.height)));
+      try {
+        const pixel=ctx.getImageData(x,y,1,1).data;
+        displayColor(pixel[0],pixel[1],pixel[2],x,y);
+      } catch {
+        showStatus(t("readError"));
+      }
+    }
+
+    function loadImage(file) {
+      if(!file||!file.type.startsWith("image/")) { showStatus(t("invalidImage")); return; }
+      if(file.size>50*1024*1024) { showStatus(t("imageTooLarge")); return; }
+      if(objectUrl) URL.revokeObjectURL(objectUrl);
+      objectUrl=URL.createObjectURL(file);
+      const image=new Image();
+      image.onload=()=>{
+        if(image.naturalWidth>5000||image.naturalHeight>5000) {
+          URL.revokeObjectURL(objectUrl); objectUrl=null; showStatus(t("imageTooLarge")); return;
+        }
+        canvas.width=image.naturalWidth;
+        canvas.height=image.naturalHeight;
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        ctx.drawImage(image,0,0);
+        currentImage=image;
+        currentColor=null;
+        selectedPanel.hidden=true;
+        canvas.style.display="block";
+        $("canvasEmpty").hidden=true;
+        imageSection.hidden=false;
+        uploadArea.hidden=true;
+        imageInput.value="";
+        showStatus(t("imageLoaded"));
+      };
+      image.onerror=()=>{
+        if(objectUrl) URL.revokeObjectURL(objectUrl);
+        objectUrl=null;
+        showStatus(t("readError"));
+      };
+      image.src=objectUrl;
+    }
+
+    function removeImage() {
+      if(objectUrl) URL.revokeObjectURL(objectUrl);
+      objectUrl=null;
+      currentImage=null;
+      currentColor=null;
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      canvas.width=0; canvas.height=0;
+      canvas.style.display="none";
+      $("canvasEmpty").hidden=false;
+      imageSection.hidden=true;
+      uploadArea.hidden=false;
+      selectedPanel.hidden=true;
+      imageInput.value="";
+      showStatus(t("imageRemoved"));
+    }
+
+    async function copyText(value) {
+      if(!value) { showStatus(t("noColor")); return; }
+      try {
+        if(navigator.clipboard&&window.isSecureContext) {
+          await navigator.clipboard.writeText(value);
+        } else {
+          const area=document.createElement("textarea");
+          area.value=value;
+          area.style.position="fixed";
+          area.style.opacity="0";
+          document.body.appendChild(area);
+          area.select();
+          const ok=document.execCommand("copy");
+          area.remove();
+          if(!ok) throw new Error("Copy failed");
+        }
+        showStatus(t("copied"));
+      } catch { showStatus(t("copyFailed")); }
+    }
+
+    async function copyAll() {
+      if(!currentColor) { showStatus(t("noColor")); return; }
+      const value="HEX: "+currentColor.hex+"\nRGB: "+currentColor.rgb+"\nHSL: "+currentColor.hsl;
+      await copyText(value);
+      if($("pickerStatus").textContent===t("copied")) showStatus(t("copiedAll"));
+    }
+
+    imageInput.addEventListener("change",e=>loadImage(e.target.files&&e.target.files[0]));
+    $("changeImageButton").addEventListener("click",()=>imageInput.click());
+    $("removeImageButton").addEventListener("click",removeImage);
+
+    canvas.addEventListener("click",e=>pickColor(e.clientX,e.clientY));
+    canvas.addEventListener("dragstart",e=>e.preventDefault());
+
+    uploadArea.addEventListener("dragover",e=>{e.preventDefault();uploadArea.classList.add("dragover");});
+    uploadArea.addEventListener("dragleave",()=>uploadArea.classList.remove("dragover"));
+    uploadArea.addEventListener("drop",e=>{
+      e.preventDefault();
+      uploadArea.classList.remove("dragover");
+      const file=e.dataTransfer.files&&e.dataTransfer.files[0];
+      if(file) loadImage(file);
+    });
+
+    document.querySelectorAll("[data-copy]").forEach(button=>{
+      button.addEventListener("click",()=>{
+        if(!currentColor) { showStatus(t("noColor")); return; }
+        copyText(currentColor[button.dataset.copy]);
+      });
+    });
+    $("copyAllButton").addEventListener("click",copyAll);
+    $("clearRecentButton").addEventListener("click",()=>{
+      recentColors=[];
+      renderRecentColors();
+      showStatus(t("recentCleared"));
+    });
+
+    const menuButton=$("menuButton"),menuPanel=$("menuPanel");
+    menuButton.addEventListener("click",()=>{
+      menuPanel.hidden=!menuPanel.hidden;
+      menuButton.setAttribute("aria-expanded",String(!menuPanel.hidden));
+    });
+    document.addEventListener("click",e=>{
+      if(!menuPanel.hidden&&!menuPanel.contains(e.target)&&!menuButton.contains(e.target)) {
+        menuPanel.hidden=true;
+        menuButton.setAttribute("aria-expanded","false");
+      }
+    });
+
+    $("languageButton").addEventListener("click",()=>{
+      language=language==="en"?"ur":"en";
+      try { localStorage.setItem("rde-language",language); } catch {}
+      applyLanguage();
+      menuPanel.hidden=true;
+      menuButton.setAttribute("aria-expanded","false");
+    });
+
+    $("shareButton").addEventListener("click",async()=>{
+      menuPanel.hidden=true;
+      try {
+        if(navigator.share) await navigator.share({title:"Image Color Picker",text:"Image Color Picker by RAZA DIGITAL EMPIRE",url:location.href});
+        else await copyText(location.href);
+      } catch(error) {
+        if(error.name!=="AbortError") showStatus(t("copyFailed"));
+      }
+    });
+
+    try { language=localStorage.getItem("rde-language")==="ur"?"ur":"en"; } catch {}
+    applyLanguage();
+
+    window.addEventListener("beforeunload",()=>{
+      if(objectUrl) URL.revokeObjectURL(objectUrl);
+    });
+  })();
+  </script>
+</body>
+          </html>
