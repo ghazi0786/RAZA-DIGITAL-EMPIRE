@@ -129,7 +129,7 @@
     .pe-stage-label{font-size:11px;letter-spacing:1.5px;color:#cbd8f2;font-weight:800}
     .pe-choose{flex:0 0 auto;min-height:34px;padding:6px 12px}
     .pe-preview{width:100%;height:clamp(240px,48vh,520px);display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:8px;background:#020d24;padding:5px;box-sizing:border-box}
-    #peCanvas{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;touch-action:none}
+    #peCanvas{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;flex:0 1 auto;touch-action:none}
     #peCanvas[hidden]{display:none}
     .pe-preview #peEmpty{max-width:260px;line-height:1.6;text-align:center}
     .pe-control select{font-size:14px;min-height:42px}
@@ -326,7 +326,7 @@
           const b=+el("peBrightness").value,c=+el("peContrast").value,s=+el("peSaturation").value,blur=+el("peBlur").value,filter=el("peFilter").value;
           if(b!==100||c!==100||s!==100||blur||filter!=="none"){
             const tmp=document.createElement("canvas");tmp.width=canvas.width;tmp.height=canvas.height;
-            const tc=tmp.getContext("2d");tc.filter="brightness("+b+"%) contrast("+c+"%) saturate("+s+"%) blur("+blur+"px) "+filter;
+            const tc=tmp.getContext("2d");const filterParts=["brightness("+b+"%)","contrast("+c+"%)","saturate("+s+"%)","blur("+blur+"px)"];if(filter&&filter!=="none")filterParts.push(filter);tc.filter=filterParts.join(" ");
             tc.drawImage(canvas,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(tmp,0,0);
           }
           if(sharpened){
@@ -382,7 +382,7 @@
       el("peSharpen").addEventListener("click",()=>{if(!image)return;sharpened=!sharpened;render();snapshot();});
       el("peVignette").addEventListener("click",()=>{if(!image)return;vignette=!vignette;render();snapshot();});
       el("peGrain").addEventListener("click",()=>{if(!image)return;grain=!grain;render();snapshot();});
-      el("peFit").addEventListener("click",()=>{if(!image)return;rotation=0;flipped=false;render();snapshot();});
+      el("peFit").addEventListener("click",()=>{if(!image)return;rotation=0;flipped=false;canvas.style.width="auto";canvas.style.height="auto";render();snapshot();status("Full photo fitted inside the preview.");});
       function expandCanvas(){if(!image)return;const old=document.createElement("canvas");old.width=canvas.width;old.height=canvas.height;old.getContext("2d").drawImage(canvas,0,0);const tmp=document.createElement("canvas");tmp.width=Math.round(old.width*1.15);tmp.height=Math.round(old.height*1.15);const c=tmp.getContext("2d");c.fillStyle=bgColor;c.fillRect(0,0,tmp.width,tmp.height);c.drawImage(old,(tmp.width-old.width)/2,(tmp.height-old.height)/2);setImageFromCanvas(tmp,()=>{rotation=0;flipped=false;strokes=[];pipImage=null;});}
       el("peExpand").addEventListener("click",expandCanvas);el("peExpand2").addEventListener("click",expandCanvas);
       el("peBgColor").addEventListener("input",e=>{bgColor=e.target.value;render();});el("peBgColor").addEventListener("change",()=>{if(image)snapshot();});
