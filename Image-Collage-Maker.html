@@ -34,14 +34,14 @@
 .collage-grid{display:grid;width:100%;height:clamp(260px,65vw,460px);gap:6px;overflow:hidden;background:#061e50;touch-action:pan-y}
 .collage-cell{position:relative;min-width:0;min-height:0;overflow:hidden;border:2px solid #e8bd55;background:#164b9c;cursor:grab;touch-action:none}
 .collage-cell.active{outline:3px solid #fff0b5;outline-offset:-4px}
-.collage-cell img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.collage-cell img{display:block;width:100%;height:100%;object-fit:cover;transform-origin:center center;pointer-events:none;user-select:none;-webkit-user-drag:none}
 .collage-cell-number{position:absolute;top:5px;left:5px;z-index:2;padding:3px 7px;border-radius:5px;background:rgba(6,30,80,.8);color:#fff0b5;font-size:11px;pointer-events:none}
 .collage-thumbnails{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;margin-top:12px}
 .collage-thumb{position:relative;min-width:0;padding:4px;border:1px solid rgba(232,189,85,.65);border-radius:7px;background:#061e50;color:#fff0b5;font-size:11px;cursor:pointer}
 .collage-thumb[aria-pressed="true"]{border:2px solid #f5d987}
 .collage-thumb img{display:block;width:100%;height:62px;object-fit:cover;border-radius:4px}
 .edit-controls{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;margin-top:13px;padding:11px;border:1px solid rgba(232,189,85,.55);border-radius:8px;background:#061e50;color:#fff0b5}
-.edit-controls input{width:100%;accent-color:#e8bd55}
+.edit-controls input{width:100%;accent-color:#e8bd55;touch-action:pan-x}
 .edit-controls output{min-width:48px;text-align:right;color:#fff}
 .edit-hint{grid-column:1/-1;margin:0;color:#e6edff;font-size:12px;line-height:1.6}
 .collage-back-row{margin-bottom:14px}
@@ -207,14 +207,14 @@ function movePan(e){
 if(!panPointer||panPointer.id!==e.pointerId)return;
 const dx=e.clientX-panPointer.x,dy=e.clientY-panPointer.y;if(Math.abs(dx)+Math.abs(dy)<2)return;
 panPointer.moved=true;const item=images[panPointer.index],rect=e.currentTarget.getBoundingClientRect();
-item.panX=Math.max(-50,Math.min(50,item.panX+dx/Math.max(1,rect.width)*100));item.panY=Math.max(-50,Math.min(50,item.panY+dy/Math.max(1,rect.height)*100));
+item.panX=Math.max(-50,Math.min(50,item.panX-dx/Math.max(1,rect.width)*100));item.panY=Math.max(-50,Math.min(50,item.panY-dy/Math.max(1,rect.height)*100));
 panPointer.x=e.clientX;panPointer.y=e.clientY;
 const img=e.currentTarget.querySelector("img");img.style.objectPosition=(50+item.panX)+"% "+(50+item.panY)+"%";
 }
 function endPan(e){if(panPointer&&panPointer.id===e.pointerId){panPointer=null;renderThumbnails();updateZoom()}}
 $("zoomControl").addEventListener("input",e=>{
 const item=images[activeIndex];if(!item)return;item.zoom=Number(e.target.value);$("zoomValue").textContent=item.zoom.toFixed(2)+"×";
-const cell=$("collageGrid").querySelector('[data-index="'+activeIndex+'"] img');if(cell)cell.style.transform="scale("+item.zoom+")";
+const cell=$("collageGrid").querySelector('[data-index="'+activeIndex+'"] img');if(cell){cell.style.transform="scale("+item.zoom+")";cell.style.transformOrigin="center center";}
 });
 function addFiles(fileList){
 const files=Array.from(fileList||[]);if(!files.length)return;
