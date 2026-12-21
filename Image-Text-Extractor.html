@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#092f78">
+  <meta name="description" content="Extract Urdu and English text from images with Image Text Extractor by RAZA DIGITAL EMPIRE.">
+  <title>Image Text Extractor | RAZA DIGITAL EMPIRE</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="android-back.js" defer></script>
+  <style>
+    /* Calculator page: styles are scoped to avoid changing shared website files. */
+    .calculator-main { width:min(620px,calc(100% - 24px)); margin:26px auto 38px; }
+    .calculator-heading { margin:0 0 18px; color:#fff0b5; text-align:center; font-size:clamp(24px,5vw,32px); }
+    .calculator-card { padding:clamp(14px,3vw,24px); border:2px solid #e8bd55; border-radius:16px; background:linear-gradient(145deg,#0b347e,#061e50); box-shadow:0 8px 24px rgba(0,0,0,.22); }
+    .calculator-display { min-height:112px; margin-bottom:14px; padding:14px; border:2px solid #e8bd55; border-radius:11px; background:#08265f; text-align:right; overflow-wrap:anywhere; }
+    #expression { min-height:25px; color:#e0e8f7; font-size:17px; }
+    #result { display:block; min-height:43px; margin-top:7px; color:#fff0b5; font-size:clamp(29px,7vw,39px); font-weight:800; }
+    .calculator-keys { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; }
+    .calc-key { min-height:58px; padding:10px 5px; border:1.5px solid #e8bd55; border-radius:10px; background:#08265f; color:#fff; font-size:21px; font-weight:700; touch-action:manipulation; }
+    .calc-key:active { transform:scale(.97); background:#164b9c; }
+    .calc-key.utility { background:#164b9c; color:#fff0b5; }
+    .calc-key.operator { background:#0b347e; color:#fff0b5; }
+    .calc-key.equals { background:linear-gradient(145deg,#e8bd55,#f5d987); color:#061e50; }
+    .calc-key.zero { grid-column:span 2; }
+    .calculator-tools { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-top:15px; }
+    .calc-small-button { padding:9px 13px; border:1px solid #e8bd55; border-radius:8px; background:#08265f; color:#fff0b5; font-weight:700; }
+    .calc-status { min-height:20px; margin:10px 2px 0; color:#fff0b5; font-size:13px; text-align:center; }
+    .history-panel { margin-top:16px; padding:14px; border:1.5px solid #e8bd55; border-radius:11px; background:#08265f; }
+    .history-panel[hidden] { display:none; }
+    .history-heading { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; color:#fff0b5; }
+    .history-heading h3 { margin:0; font-size:18px; }
+    #historyList { display:grid; gap:7px; margin:0; padding:0; list-style:none; }
+    #historyList li { padding:9px; border:1px solid rgba(232,189,85,.55); border-radius:7px; color:#fff; overflow-wrap:anywhere; }
+    #historyList button { display:block; width:100%; border:0; background:transparent; color:inherit; text-align:right; font:inherit; }
+    .calc-back-link { display:inline-block; margin-bottom:14px; padding:10px 18px; border:1px solid #e8bd55; border-radius:8px; background:#061e50; color:#e8bd55; font:inherit; }
+    @media(max-width:420px) {
+      .calculator-main { width:calc(100% - 18px); margin-top:18px; }
+      .calculator-card { padding:11px; }
+      .calculator-keys { gap:7px; }
+      .calc-key { min-height:54px; font-size:19px; }
+    }
+    /* APPROVED NAVIGATION BAR DESIGN */
+    .navigation {
+      background: #F2C230 !important;
+      border: 0 !important;
+      min-height: 58px !important;
+      padding: 5px 6px !important;
+      gap: 0 !important;
+      align-items: center !important;
+    }
+    .navigation a {
+      display: flex !important;
+      flex: 1 1 0 !important;
+      min-width: 0 !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 3px !important;
+      padding: 2px 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      color: #111111 !important;
+      font-size: 13px !important;
+      font-weight: 600 !important;
+      line-height: 1.1 !important;
+      white-space: nowrap !important;
+      text-decoration: none !important;
+    }
+    .navigation a::before {
+      display: block;
+      width: 27px;
+      height: 27px;
+      content: "";
+      background-color: currentColor;
+      -webkit-mask: var(--nav-icon) center / contain no-repeat;
+      mask: var(--nav-icon) center / contain no-repeat;
+      flex: 0 0 27px;
+    }
+    .navigation a[data-nav="home"] { --nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 10.5 12 3l9 7.5M5.5 9.5V21h13V9.5M9.5 21v-7h5v7' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+    .navigation a[data-nav="games"] { --nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 8h10a4 4 0 0 1 3.8 5l-1 4a2 2 0 0 1-3.3 1l-2.2-2H9.7l-2.2 2a2 2 0 0 1-3.3-1l-1-4A4 4 0 0 1 7 8Z' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M8 11v4m-2-2h4m6-1h.01M18 14h.01' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
+    .navigation a[data-nav="apps"] { --nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='4' y='4' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='14' y='4' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='4' y='14' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='14' y='14' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E"); }
+    .navigation a[data-nav="wallpapers"] { --nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='4' width='18' height='16' rx='2' fill='none' stroke='%23000' stroke-width='2'/%3E%3Ccircle cx='16' cy='9' r='2' fill='%23000'/%3E%3Cpath d='m4 17 5-5 4 4 2-2 5 5' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+    .navigation a[data-nav="tools"] { --nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 6h4M13 6h8M3 12h10M19 12h2M3 18h2M11 18h10' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'/%3E%3Ccircle cx='10' cy='6' r='3' fill='%23000'/%3E%3Ccircle cx='16' cy='12' r='3' fill='%23000'/%3E%3Ccircle cx='8' cy='18' r='3' fill='%23000'/%3E%3C/svg%3E"); }
+    .navigation a[data-nav="islamic"] { --nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15.5 3.5a9 9 0 1 0 5 15.5A9 9 0 0 1 15.5 3.5Z' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='m18.5 4 .8 2 2 .2-1.6 1.2.5 2-1.7-1.1-1.7 1.1.5-2-1.6-1.2 2-.2Z' fill='%23000'/%3E%3C/svg%3E"); }
+    .navigation a.is-selected,
+    .navigation a[aria-current="page"] {
+      color: #003399 !important;
+      font-weight: 600 !important;
+    }
+    .navigation a.is-selected::before,
+    .navigation a[aria-current="page"]::before {
+      background-color: #003399 !important;
+    }
+    .navigation a:hover,
+    .navigation a:focus-visible {
+      background: transparent !important;
+      color: #111111 !important;
+      outline: none !important;
+    }
+    .navigation a.is-selected:hover,
+    .navigation a.is-selected:focus-visible,
+    .navigation a[aria-current="page"]:hover,
+    .navigation a[aria-current="page"]:focus-visible {
+      color: #003399 !important;
+    }
+    @media (max-width: 600px) {
+      .navigation a { font-size: 12px !important; }
+      .navigation a::before { width: 26px; height: 26px; flex-basis: 26px; }
+    }
+    @media (max-width: 380px) {
+      .navigation { padding-left: 2px !important; padding-right: 2px !important; }
+      .navigation a { font-size: 13px !important; }
+      .navigation a::before { width: 28px; height: 28px; flex-basis: 28px; }
+    }
+
+  
+    /* IMAGE COLOR PICKER - page-specific styles */
+    .picker-upload { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; min-height:145px; padding:20px; border:2px dashed #e8bd55; border-radius:12px; background:#08265f; color:#fff0b5; text-align:center; cursor:pointer; }
+    .picker-upload:hover,.picker-upload.dragover { background:#10458e; border-color:#fff0b5; }
+    .picker-upload .upload-icon { font-size:38px; }
+    .picker-upload .upload-title { font-size:17px; font-weight:800; }
+    .picker-upload .upload-subtitle { color:#dce7ff; font-size:13px; }
+    .picker-upload .upload-button { padding:10px 18px; border:1px solid #e8bd55; border-radius:8px; background:linear-gradient(145deg,#e8bd55,#f5d987); color:#061e50; font-weight:800; }
+    #imageInput { display:none; }
+    .picker-image-section { margin-top:17px; }
+    .picker-toolbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:9px; margin-bottom:9px; color:#fff0b5; }
+    .picker-small-button { padding:8px 12px; border:1px solid #e8bd55; border-radius:7px; background:#08265f; color:#fff0b5; font-weight:700; cursor:pointer; }
+    .picker-canvas-wrap { display:flex; align-items:center; justify-content:center; min-height:180px; padding:8px; overflow:hidden; border:1.5px solid #e8bd55; border-radius:11px; background:#071a40; }
+    #imageCanvas { display:none; max-width:100%; max-height:520px; width:auto; height:auto; object-fit:contain; cursor:crosshair; touch-action:pan-y; }
+    .picker-canvas-empty { padding:20px 8px; color:#dce7ff; text-align:center; line-height:1.7; font-size:14px; }
+    .picker-help { margin:9px 0 0; color:#dce7ff; font-size:12px; text-align:center; line-height:1.6; }
+    .picker-result { margin-top:17px; padding:14px; border:1.5px solid #e8bd55; border-radius:11px; background:#08265f; }
+    .picker-result h3 { margin:0 0 12px; color:#fff0b5; font-size:18px; text-align:center; }
+    .picker-preview-row { display:flex; align-items:center; gap:13px; margin-bottom:15px; }
+    #colorPreview { flex:0 0 75px; width:75px; height:65px; border:2px solid #fff; border-radius:9px; background:#ff5733; }
+    .picker-preview-info { min-width:0; color:#fff; font-size:13px; line-height:1.8; overflow-wrap:anywhere; }
+    .picker-preview-info strong { color:#fff0b5; }
+    .picker-code-list { display:grid; gap:10px; }
+    .picker-code-row { display:grid; grid-template-columns:55px minmax(0,1fr) auto; align-items:center; gap:8px; padding:10px; border:1px solid rgba(232,189,85,.55); border-radius:8px; background:#061e50; }
+    .picker-code-label { color:#fff0b5; font-size:13px; font-weight:800; }
+    .picker-code-value { min-width:0; color:#fff; font-family:monospace; font-size:14px; overflow-wrap:anywhere; user-select:text; }
+    .picker-copy-button { padding:7px 10px; border:1px solid #e8bd55; border-radius:7px; background:#164b9c; color:#fff0b5; font-size:12px; font-weight:800; cursor:pointer; white-space:nowrap; }
+    .picker-copy-all { width:100%; margin-top:12px; padding:12px; border:1px solid #e8bd55; border-radius:8px; background:linear-gradient(145deg,#e8bd55,#f5d987); color:#061e50; font-weight:900; cursor:pointer; }
+    .picker-recent { margin-top:15px; padding:13px; border:1.5px solid #e8bd55; border-radius:10px; background:#08265f; }
+    .picker-recent-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; color:#fff0b5; font-size:15px; font-weight:800; }
+    .picker-recent-colors { display:flex; flex-wrap:wrap; gap:9px; }
+    .picker-recent-color { width:35px; height:35px; border:2px solid #fff; border-radius:7px; cursor:pointer; }
+    .picker-status { min-height:20px; margin:10px 2px 0; color:#fff0b5; font-size:13px; text-align:center; }
+    .picker-note { margin:14px 0 0; color:#dce7ff; text-align:center; font-size:12px; line-height:1.7; }
+    [hidden] { display:none !important; }
+    @media(max-width:420px) {
+      .calculator-main { width:calc(100% - 18px); margin-top:18px; }
+      .calculator-card { padding:11px; }
+      .picker-code-row { grid-template-columns:45px minmax(0,1fr) auto; gap:6px; padding:8px 6px; }
+      .picker-code-value { font-size:12px; }
+      .picker-copy-button { padding:7px 8px; font-size:11px; }
+      #colorPreview { flex-basis:65px; width:65px; height:58px; }
+    }
+
+  
+    /* IMAGE TEXT EXTRACTOR - page-specific styles */
+    .ocr-upload{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:145px;padding:20px;border:2px dashed #e8bd55;border-radius:12px;background:#08265f;color:#fff0b5;text-align:center;cursor:pointer}
+    .ocr-upload:hover,.ocr-upload.dragover{background:#10458e;border-color:#fff0b5}
+    .ocr-upload .upload-icon{font-size:38px}.ocr-upload .upload-title{font-size:17px;font-weight:800}
+    .ocr-upload .upload-subtitle{color:#dce7ff;font-size:13px}
+    .ocr-upload .upload-button{padding:10px 18px;border:1px solid #e8bd55;border-radius:8px;background:linear-gradient(145deg,#e8bd55,#f5d987);color:#061e50;font-weight:800}
+    #ocrImageInput{display:none}
+    .ocr-preview{margin-top:16px;padding:12px;border:1.5px solid #e8bd55;border-radius:10px;background:#08265f}
+    .ocr-preview img{display:block;max-width:100%;max-height:300px;margin:0 auto;object-fit:contain;border-radius:7px}
+    .ocr-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:9px;margin-bottom:10px;color:#fff0b5}
+    .ocr-select{max-width:100%;padding:9px;border:1px solid #e8bd55;border-radius:7px;background:#061e50;color:#fff}
+    .ocr-action{padding:10px 14px;border:1px solid #e8bd55;border-radius:8px;background:#164b9c;color:#fff0b5;font-weight:800;cursor:pointer}
+    .ocr-action.primary{background:linear-gradient(145deg,#e8bd55,#f5d987);color:#061e50}
+    .ocr-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+    .ocr-output{width:100%;min-height:190px;margin-top:14px;padding:13px;border:1.5px solid #e8bd55;border-radius:10px;background:#061e50;color:#fff;font:15px/1.8 system-ui,sans-serif;resize:vertical}
+    .ocr-status{min-height:24px;margin:12px 2px 0;color:#fff0b5;text-align:center;font-size:13px;line-height:1.6}
+    .ocr-progress{width:100%;height:9px;margin-top:8px;overflow:hidden;border-radius:20px;background:#061e50}
+    .ocr-progress>span{display:block;width:0;height:100%;background:linear-gradient(90deg,#e8bd55,#fff0b5);transition:width .2s}
+    .ocr-note{margin:13px 0 0;color:#dce7ff;text-align:center;font-size:12px;line-height:1.7}
+    @media(max-width:420px){.ocr-toolbar{align-items:stretch}.ocr-toolbar>*{max-width:100%}.ocr-actions>*{flex:1 1 42%}}
+    [hidden]{display:none!important}
+  </style>
+</head>
+<body>
+<header class="header" id="home">
+    <a class="brand" href="index.html" aria-label="RAZA DIGITAL EMPIRE Home">
+      <div class="brand-logo">
+        <img src="rde-logo.png" alt="RDE Logo" style="display:block;width:70px;height:70px;object-fit:contain;">
+      </div>
+      <div class="brand-text">
+        <h1>RAZA DIGITAL EMPIRE</h1>
+        <p>Building a Smarter Digital World</p>
+      </div>
+    </a>
+    <div class="header-actions">
+      <button id="menuButton" class="menu-button" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
+      <div id="menuPanel" class="menu-panel" hidden>
+        <button id="languageButton" type="button">Language: English</button>
+        <a href="about.html" data-menu="about">About Us</a>
+        <a href="privacy.html" data-menu="privacy">Privacy Policy</a>
+        <button id="shareButton" data-menu="share" type="button">Share Website</button>
+        <a href="about.html#contact" data-menu="contact">Contact Us</a>
+      </div>
+    </div>
+  </header>
+
+  <nav class="navigation" aria-label="Main Navigation">
+    <a href="index.html" data-nav="home">Home</a>
+    <a href="index.html#category-online-games" data-nav="games">Games</a>
+    <a href="index.html#category-online-apps" data-nav="apps">Apps</a>
+    <a href="index.html#category-wallpapers" data-nav="wallpapers">Images</a>
+    <a href="index.html#category-digital-tools" data-nav="tools" aria-current="page">Tools</a>
+    <a href="islamic.html" data-nav="islamic">Islamic</a>
+  </nav>
+<main class="calculator-main">
+    <a class="calc-back-link" href="index.html#category-digital-tools" id="backHome">← <span data-i18n="back">Back</span></a>
+    <h2 class="calculator-heading" data-i18n="heading">Image Text Extractor</h2>
+    <section class="calculator-card" aria-label="Image Text Extractor">
+      <p data-i18n="description" style="margin:0 0 16px;color:#e6edff;text-align:center;line-height:1.7;font-size:14px;">Upload an image and extract readable English or Urdu text from it.</p>
+      <label class="ocr-upload" id="ocrUpload" for="ocrImageInput">
+        <span class="upload-icon">📝</span><span class="upload-title" data-i18n="chooseImage">Choose an Image</span>
+        <span class="upload-subtitle" data-i18n="uploadHint">Select an image from your phone or computer</span>
+        <span class="upload-button" data-i18n="browse">Browse Images</span>
+      </label>
+      <input id="ocrImageInput" type="file" accept="image/*">
+      <section class="ocr-preview" id="ocrPreview" hidden>
+        <div class="ocr-toolbar">
+          <strong data-i18n="preview">Image Preview</strong>
+          <button class="picker-small-button" id="changeImage" type="button" data-i18n="changeImage">Change Image</button>
+          <button class="picker-small-button" id="removeImage" type="button" data-i18n="removeImage">Remove Image</button>
+        </div>
+        <img id="ocrImage" alt="Selected image preview">
+      </section>
+      <div class="ocr-toolbar" style="margin-top:16px">
+        <label for="ocrLanguage" data-i18n="languageLabel" style="color:#fff0b5;font-weight:700">Text Language</label>
+        <select class="ocr-select" id="ocrLanguage">
+          <option value="eng">English</option><option value="urd">اردو</option><option value="eng+urd" selected>English + اردو</option>
+        </select>
+      </div>
+      <button class="ocr-action primary" id="extractButton" type="button" style="width:100%" disabled data-i18n="extract">Extract Text</button>
+      <div class="ocr-progress" id="ocrProgress" hidden><span id="ocrProgressBar"></span></div>
+      <p class="ocr-status" id="ocrStatus" role="status" aria-live="polite"></p>
+      <label for="ocrResult" data-i18n="resultLabel" style="display:block;margin-top:10px;color:#fff0b5;font-weight:800">Extracted Text (editable)</label>
+      <textarea class="ocr-output" id="ocrResult" dir="auto" data-placeholder-en="Extracted text will appear here..." data-placeholder-ur="نکالی گئی تحریر یہاں ظاہر ہوگی..." placeholder="Extracted text will appear here..."></textarea>
+      <div class="ocr-actions">
+        <button class="ocr-action" id="copyText" type="button" data-i18n="copy">Copy Text</button>
+        <button class="ocr-action" id="downloadText" type="button" data-i18n="download">Download TXT</button>
+        <button class="ocr-action" id="clearText" type="button" data-i18n="clear">Clear Text</button>
+      </div>
+      <p class="ocr-note" data-i18n="privacy">Your image is processed in your browser. It is not uploaded to our website server. OCR language data may be downloaded from the OCR provider on first use.</p>
+    </section>
+  </main>
+<footer class="footer">
+    <div class="brand-footer">
+      <div class="footer-logo">
+        <img src="rde-logo.png" alt="RDE Logo" style="display:block;width:70px;height:70px;object-fit:contain;">
+      </div>
+      <h2>RAZA DIGITAL EMPIRE</h2>
+      <p>Building a Smarter Digital World</p>
+    </div>
+    <p class="copyright">© 2026 RAZA DIGITAL EMPIRE. All Rights Reserved.</p>
+  </footer>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script>
+  (() => {
+    "use strict";
+    const $ = id => document.getElementById(id);
+    const input=$("ocrImageInput"), upload=$("ocrUpload"), preview=$("ocrPreview");
+    const image=$("ocrImage"), languageSelect=$("ocrLanguage"), extractButton=$("extractButton");
+    const result=$("ocrResult"), status=$("ocrStatus"), progress=$("ocrProgress"), progressBar=$("ocrProgressBar");
+    let language="en", imageFile=null, imageUrl=null, worker=null, busy=false;
+    const words={
+      en:{back:"Back",heading:"Image Text Extractor",description:"Upload an image and extract readable English or Urdu text from it.",
+        chooseImage:"Choose an Image",uploadHint:"Select an image from your phone or computer",browse:"Browse Images",
+        preview:"Image Preview",changeImage:"Change Image",removeImage:"Remove Image",languageLabel:"Text Language",
+        extract:"Extract Text",working:"Preparing OCR engine…",loading:"Loading language data…",recognizing:"Reading text…",
+        done:"Text extraction completed.",noImage:"Please choose an image first.",invalid:"Please choose a valid image file.",
+        tooLarge:"Image is too large. Please choose an image smaller than 20 MB.",failed:"Could not extract text. Please try another image.",
+        resultLabel:"Extracted Text (editable)",copy:"Copy Text",download:"Download TXT",clear:"Clear Text",
+        empty:"There is no text to copy.",copied:"Text copied.",copyFailed:"Could not copy the text.",
+        cleared:"Text cleared.",privacy:"Your image is processed in your browser. It is not uploaded to our website server. OCR language data may be downloaded from the OCR provider on first use.",
+        about:"About Us",privacyMenu:"Privacy Policy",share:"Share Website",contact:"Contact Us",
+        home:"Home",games:"Games",apps:"Apps",wallpapers:"Images",tools:"Tools",islamic:"Islamic",menuLanguage:"Language: English"},
+      ur:{back:"واپس",heading:"امیج ٹیکسٹ ایکسٹریکٹر",description:"تصویر اپلوڈ کریں اور اس میں موجود اردو یا انگریزی تحریر حاصل کریں۔",
+        chooseImage:"تصویر منتخب کریں",uploadHint:"اپنے موبائل یا کمپیوٹر سے تصویر منتخب کریں",browse:"تصویر کھولیں",
+        preview:"تصویر کا منظر",changeImage:"تصویر تبدیل کریں",removeImage:"تصویر ہٹائیں",languageLabel:"تحریر کی زبان",
+        extract:"تحریر نکالیں",working:"او سی آر تیار ہو رہا ہے…",loading:"زبان کا ڈیٹا لوڈ ہو رہا ہے…",recognizing:"تحریر پڑھی جا رہی ہے…",
+        done:"تصویر سے تحریر کامیابی سے نکال لی گئی۔",noImage:"پہلے تصویر منتخب کریں۔",invalid:"براہ کرم درست تصویر منتخب کریں۔",
+        tooLarge:"تصویر بہت بڑی ہے۔ 20 ایم بی سے کم تصویر منتخب کریں۔",failed:"تحریر نہیں نکالی جا سکی۔ دوسری تصویر آزمائیں۔",
+        resultLabel:"نکالی گئی تحریر (آپ ترمیم بھی کر سکتے ہیں)",copy:"تحریر کاپی کریں",download:"TXT فائل ڈاؤن لوڈ",clear:"تحریر صاف کریں",
+        empty:"کاپی کرنے کے لیے کوئی تحریر موجود نہیں۔",copied:"تحریر کاپی ہوگئی۔",copyFailed:"تحریر کاپی نہیں ہو سکی۔",
+        cleared:"تحریر صاف ہوگئی۔",privacy:"آپ کی تصویر براؤزر میں پروسیس ہوتی ہے اور ہماری ویب سائٹ کے سرور پر اپلوڈ نہیں ہوتی۔ پہلی بار او سی آر زبان کا ڈیٹا فراہم کنندہ سے ڈاؤن لوڈ ہو سکتا ہے۔",
+        about:"ہمارے بارے میں",privacyMenu:"رازداری کی پالیسی",share:"ویب سائٹ شیئر کریں",contact:"رابطہ کریں",
+        home:"ہوم",games:"گیمز",apps:"ایپس",wallpapers:"تصاویر",tools:"ٹولز",islamic:"اسلامی",menuLanguage:"زبان: اردو"}
+    };
+    const t=k=>words[language][k]||k;
+    function show(message){status.textContent=message;}
+    function applyLanguage(){
+      document.querySelectorAll("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;if(words[language][key])el.textContent=t(key);});
+      document.querySelectorAll("[data-nav],[data-menu]").forEach(el=>{const key=el.dataset.nav||el.dataset.menu;if(words[language][key])el.textContent=t(key);});
+      $("languageButton").textContent=t("menuLanguage");
+      result.placeholder=language==="ur"?result.dataset.placeholderUr:result.dataset.placeholderEn;
+      document.documentElement.lang=language;document.documentElement.dir=language==="ur"?"rtl":"ltr";
+    }
+    function releaseImage(){if(imageUrl){URL.revokeObjectURL(imageUrl);imageUrl=null;}}
+    function loadImage(file){
+      if(!file||!file.type.startsWith("image/")){show(t("invalid"));return;}
+      if(file.size>20*1024*1024){show(t("tooLarge"));return;}
+      releaseImage();imageFile=file;imageUrl=URL.createObjectURL(file);image.src=imageUrl;
+      image.onload=()=>{preview.hidden=false;upload.hidden=true;extractButton.disabled=false;show("");};
+      image.onerror=()=>{releaseImage();imageFile=null;preview.hidden=true;upload.hidden=false;extractButton.disabled=true;show(t("failed"));};
+      input.value="";
+    }
+    function removeImage(){releaseImage();imageFile=null;image.removeAttribute("src");preview.hidden=true;upload.hidden=false;extractButton.disabled=true;progress.hidden=true;progressBar.style.width="0%";show("");}
+    async function extractText(){
+      if(!imageFile||busy)return;
+      if(!window.Tesseract){show(t("failed"));return;}
+      busy=true;extractButton.disabled=true;progress.hidden=false;progressBar.style.width="2%";show(t("working"));
+      try{
+        const selectedLanguage=languageSelect.value;
+        worker=await Tesseract.createWorker(selectedLanguage,1,{
+          langPath:"https://tessdata.projectnaptha.com/4.0.0",
+          logger:message=>{
+            if(message.status==="loading tesseract core")show(t("working"));
+            else if(message.status==="loading language traineddata")show(t("loading"));
+            else if(message.status==="recognizing text"){show(t("recognizing"));progressBar.style.width=Math.round((message.progress||0)*100)+"%";}
+          }
+        });
+        const {data}=await worker.recognize(imageFile);
+        result.value=(data.text||"").trim();
+        progressBar.style.width="100%";show(t("done"));
+      }catch(error){console.error(error);show(t("failed"));}
+      finally{
+        if(worker){try{await worker.terminate();}catch{}worker=null;}
+        busy=false;extractButton.disabled=!imageFile;window.setTimeout(()=>{progress.hidden=true;},1200);
+      }
+    }
+    async function copyResult(){
+      const value=result.value.trim();if(!value){show(t("empty"));return;}
+      try{
+        if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(value);
+        else{result.focus();result.select();if(!document.execCommand("copy"))throw new Error("copy");}
+        show(t("copied"));
+      }catch{show(t("copyFailed"));}
+    }
+    function downloadResult(){
+      const value=result.value;if(!value.trim()){show(t("empty"));return;}
+      const blob=new Blob(["\uFEFF",value],{type:"text/plain;charset=utf-8"});
+      const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="extracted-text.txt";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+    }
+    input.addEventListener("change",e=>loadImage(e.target.files&&e.target.files[0]));
+    $("changeImage").addEventListener("click",()=>input.click());
+    $("removeImage").addEventListener("click",removeImage);
+    extractButton.addEventListener("click",extractText);
+    $("copyText").addEventListener("click",copyResult);
+    $("downloadText").addEventListener("click",downloadResult);
+    $("clearText").addEventListener("click",()=>{result.value="";show(t("cleared"));});
+    upload.addEventListener("dragover",e=>{e.preventDefault();upload.classList.add("dragover");});
+    upload.addEventListener("dragleave",()=>upload.classList.remove("dragover"));
+    upload.addEventListener("drop",e=>{e.preventDefault();upload.classList.remove("dragover");if(e.dataTransfer.files[0])loadImage(e.dataTransfer.files[0]);});
+    const menuButton=$("menuButton"),menuPanel=$("menuPanel");
+    menuButton.addEventListener("click",()=>{menuPanel.hidden=!menuPanel.hidden;menuButton.setAttribute("aria-expanded",String(!menuPanel.hidden));});
+    document.addEventListener("click",e=>{if(!menuPanel.hidden&&!menuPanel.contains(e.target)&&!menuButton.contains(e.target)){menuPanel.hidden=true;menuButton.setAttribute("aria-expanded","false");}});
+    $("languageButton").addEventListener("click",()=>{language=language==="en"?"ur":"en";try{localStorage.setItem("rde-language",language);}catch{}applyLanguage();menuPanel.hidden=true;menuButton.setAttribute("aria-expanded","false");});
+    $("shareButton").addEventListener("click",async()=>{menuPanel.hidden=true;try{if(navigator.share)await navigator.share({title:"Image Text Extractor",text:"Image Text Extractor by RAZA DIGITAL EMPIRE",url:location.href});else await navigator.clipboard.writeText(location.href);}catch{}});
+    try{language=localStorage.getItem("rde-language")==="ur"?"ur":"en";}catch{}
+    applyLanguage();
+    window.addEventListener("beforeunload",releaseImage);
+  })();
+  </script>
+</body>
+</html>
