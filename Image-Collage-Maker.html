@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#092f78">
+<meta name="description" content="Create photo collages with multiple images and five frame layouts in your browser.">
+<title>Image Collage Maker | RAZA DIGITAL EMPIRE</title>
+<link rel="stylesheet" href="style.css">
+<script src="android-back.js" defer></script>
+<style>
+.collage-main{width:min(760px,calc(100% - 24px));margin:26px auto 38px}
+.collage-heading{margin:0 0 18px;color:#fff0b5;text-align:center;font-size:clamp(24px,5vw,32px)}
+.collage-card{padding:clamp(14px,3vw,24px);border:2px solid #e8bd55;border-radius:16px;background:linear-gradient(145deg,#0b347e,#061e50);box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.collage-description{margin:0 0 15px;color:#e6edff;text-align:center;line-height:1.7;font-size:14px}
+.collage-upload{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:145px;padding:18px;border:2px dashed #e8bd55;border-radius:11px;background:#08265f;color:#fff;text-align:center;cursor:pointer}
+.collage-upload.dragover{background:#164b9c}
+.collage-upload-icon{font-size:32px;color:#e8bd55}.collage-upload-title{color:#fff0b5;font-weight:800}.collage-upload-subtitle{color:#e6edff;font-size:13px}
+#imageInput{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.collage-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+.collage-button{flex:1 1 145px;min-height:43px;padding:10px 13px;border:1px solid #e8bd55;border-radius:8px;background:#08265f;color:#fff0b5;font:inherit;font-weight:700;cursor:pointer}
+.collage-button.primary{background:linear-gradient(145deg,#e8bd55,#f5d987);color:#061e50}
+.collage-button:disabled{opacity:.45;cursor:not-allowed}
+.collage-label{display:block;margin:17px 0 8px;color:#fff0b5;font-weight:700}
+.collage-meta,.collage-note{margin:10px 0 0;color:#e6edff;font-size:12px;line-height:1.7;text-align:center;overflow-wrap:anywhere}
+.collage-status{min-height:22px;margin:12px 2px 0;color:#fff0b5;font-size:13px;text-align:center;overflow-wrap:anywhere}
+.design-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.design-option{min-width:0;padding:7px 4px;border:1px solid rgba(232,189,85,.65);border-radius:8px;background:#08265f;color:#fff0b5;font:inherit;font-size:12px;cursor:pointer}
+.design-option[aria-pressed="true"]{border:2px solid #f5d987;background:#164b9c}
+.design-mini{display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,22px);gap:3px;height:47px;margin-bottom:5px}
+.design-mini span{display:block;min-width:0;border:1px solid #e8bd55;border-radius:2px;background:linear-gradient(145deg,#164b9c,#061e50)}
+.design-option[aria-pressed="true"] .design-mini span{background:linear-gradient(145deg,#e8bd55,#a87919)}
+.collage-workspace{margin-top:16px;padding:10px;border:1px solid rgba(232,189,85,.65);border-radius:10px;background:#08265f}
+.collage-grid{display:grid;width:100%;height:clamp(260px,65vw,460px);gap:6px;overflow:hidden;background:#061e50;touch-action:pan-y}
+.collage-cell{position:relative;min-width:0;min-height:0;overflow:hidden;border:2px solid #e8bd55;background:#164b9c;cursor:grab;touch-action:none}
+.collage-cell.active{outline:3px solid #fff0b5;outline-offset:-4px}
+.collage-cell img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.collage-cell-number{position:absolute;top:5px;left:5px;z-index:2;padding:3px 7px;border-radius:5px;background:rgba(6,30,80,.8);color:#fff0b5;font-size:11px;pointer-events:none}
+.collage-thumbnails{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;margin-top:12px}
+.collage-thumb{position:relative;min-width:0;padding:4px;border:1px solid rgba(232,189,85,.65);border-radius:7px;background:#061e50;color:#fff0b5;font-size:11px;cursor:pointer}
+.collage-thumb[aria-pressed="true"]{border:2px solid #f5d987}
+.collage-thumb img{display:block;width:100%;height:62px;object-fit:cover;border-radius:4px}
+.edit-controls{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;margin-top:13px;padding:11px;border:1px solid rgba(232,189,85,.55);border-radius:8px;background:#061e50;color:#fff0b5}
+.edit-controls input{width:100%;accent-color:#e8bd55}
+.edit-controls output{min-width:48px;text-align:right;color:#fff}
+.edit-hint{grid-column:1/-1;margin:0;color:#e6edff;font-size:12px;line-height:1.6}
+.collage-back-row{margin-bottom:14px}
+.calc-back-link{display:inline-block;margin-bottom:14px;padding:10px 18px;border:1px solid #e8bd55;border-radius:8px;background:#061e50;color:#e8bd55;font:inherit}
+.navigation{background:#F2C230!important;border:0!important;min-height:58px!important;padding:5px 6px!important;gap:0!important;align-items:center!important}
+.navigation a{display:flex!important;flex:1 1 0!important;min-width:0!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;padding:2px 0!important;border:0!important;border-radius:0!important;background:transparent!important;color:#111!important;font-size:13px!important;font-weight:600!important;line-height:1.1!important;white-space:nowrap!important;text-decoration:none!important}
+.navigation a::before{display:block;width:27px;height:27px;content:"";background-color:currentColor;-webkit-mask:var(--nav-icon) center/contain no-repeat;mask:var(--nav-icon) center/contain no-repeat;flex:0 0 27px}
+.navigation a[data-nav="home"]{--nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 10.5 12 3l9 7.5M5.5 9.5V21h13V9.5M9.5 21v-7h5v7' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.navigation a[data-nav="games"]{--nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 8h10a4 4 0 0 1 3.8 5l-1 4a2 2 0 0 1-3.3 1l-2.2-2H9.7l-2.2 2a2 2 0 0 1-3.3-1l-1-4A4 4 0 0 1 7 8Z' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M8 11v4m-2-2h4m6-1h.01M18 14h.01' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")}
+.navigation a[data-nav="apps"]{--nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='4' y='4' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='14' y='4' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='4' y='14' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='14' y='14' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E")}
+.navigation a[data-nav="wallpapers"]{--nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='4' width='18' height='16' rx='2' fill='none' stroke='%23000' stroke-width='2'/%3E%3Ccircle cx='16' cy='9' r='2' fill='%23000'/%3E%3Cpath d='m4 17 5-5 4 4 2-2 5 5' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.navigation a[data-nav="tools"]{--nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 6h4M13 6h8M3 12h10M19 12h2M3 18h2M11 18h10' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'/%3E%3Ccircle cx='10' cy='6' r='3' fill='%23000'/%3E%3Ccircle cx='16' cy='12' r='3' fill='%23000'/%3E%3Ccircle cx='8' cy='18' r='3' fill='%23000'/%3E%3C/svg%3E")}
+.navigation a[data-nav="islamic"]{--nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15.5 3.5a9 9 0 1 0 5 15.5A9 9 0 0 1 15.5 3.5Z' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='m18.5 4 .8 2 2 .2-1.6 1.2.5 2-1.7-1.1-1.7 1.1.5-2-1.6-1.2 2-.2Z' fill='%23000'/%3E%3C/svg%3E")}
+.navigation a.is-selected,.navigation a[aria-current="page"]{color:#003399!important;font-weight:600!important}
+.navigation a.is-selected::before,.navigation a[aria-current="page"]::before{background-color:#003399!important}
+.navigation a:hover,.navigation a:focus-visible{background:transparent!important;color:#111!important;outline:none!important}
+.navigation a.is-selected:hover,.navigation a.is-selected:focus-visible,.navigation a[aria-current="page"]:hover,.navigation a[aria-current="page"]:focus-visible{color:#003399!important}
+@media(max-width:600px){.navigation a{font-size:12px!important}.navigation a::before{width:26px;height:26px;flex-basis:26px}}
+@media(max-width:420px){.collage-main{width:calc(100% - 18px);margin-top:18px}.collage-card{padding:11px}.design-list{gap:5px}.design-option{font-size:10px;padding:6px 2px}.collage-grid{gap:4px}.collage-cell{border-width:1px}.collage-actions{gap:7px}}
+@media(max-width:380px){.navigation{padding-left:2px!important;padding-right:2px!important}.navigation a{font-size:13px!important}.navigation a::before{width:28px;height:28px;flex-basis:28px}}
+</style>
+</head>
+<body>
+<header class="header" id="home">
+<a class="brand" href="index.html" aria-label="RAZA DIGITAL EMPIRE Home"><div class="brand-logo"><img src="rde-logo.png" alt="RDE Logo" style="display:block;width:70px;height:70px;object-fit:contain;"></div><div class="brand-text"><h1>RAZA DIGITAL EMPIRE</h1><p>Building a Smarter Digital World</p></div></a>
+<div class="header-actions"><button id="menuButton" class="menu-button" type="button" aria-label="Open menu" aria-expanded="false">☰</button><div id="menuPanel" class="menu-panel" hidden><button id="languageButton" type="button">Language: English</button><a href="about.html" data-menu="about">About Us</a><a href="privacy.html" data-menu="privacy">Privacy Policy</a><button id="shareButton" data-menu="share" type="button">Share Website</button><a href="about.html#contact" data-menu="contact">Contact Us</a></div></div>
+</header>
+<nav class="navigation" aria-label="Main Navigation">
+<a href="index.html" data-nav="home">Home</a><a href="index.html#category-online-games" data-nav="games">Games</a><a href="index.html#category-online-apps" data-nav="apps">Apps</a><a href="index.html#category-wallpapers" data-nav="wallpapers">Images</a><a href="index.html#category-digital-tools" data-nav="tools" aria-current="page">Tools</a><a href="islamic.html" data-nav="islamic">Islamic</a>
+</nav>
+<main class="collage-main">
+<div class="collage-back-row"><a class="calc-back-link" href="index.html#category-digital-tools" id="backHome">← <span data-i18n="back">Back</span></a></div>
+<h2 class="collage-heading" data-i18n="heading">Image Collage Maker</h2>
+<section class="collage-card" aria-label="Image Collage Maker">
+<p class="collage-description" data-i18n="intro">Select two or more images. Five frame designs will be created for the selected image count.</p>
+<label class="collage-upload" id="uploadArea" for="imageInput"><span class="collage-upload-icon">▦</span><span class="collage-upload-title" data-i18n="choose">Choose Images</span><span class="collage-upload-subtitle" data-i18n="uploadHint">Select as many images as you want from your device.</span><span class="collage-button primary" data-i18n="browse">Browse Images</span></label>
+<input id="imageInput" type="file" accept="image/*" multiple>
+<p class="collage-meta" id="imageCount" data-i18n="noImages">No images selected.</p>
+<div id="designSection" hidden>
+<label class="collage-label" data-i18n="designs">Choose a frame design (5 designs)</label>
+<div class="design-list" id="designList" aria-label="Frame designs"></div>
+<div class="collage-workspace">
+<div class="collage-grid" id="collageGrid" aria-label="Collage preview"></div>
+<div class="collage-thumbnails" id="thumbnailList"></div>
+<div class="edit-controls">
+<label for="zoomControl" data-i18n="zoom">Zoom selected image</label><output id="zoomValue">1.0×</output>
+<input id="zoomControl" type="range" min="1" max="3" step="0.05" value="1">
+<p class="edit-hint" data-i18n="editHint">Drag an image inside its frame to reposition it. Select a frame below to edit its zoom. Drag one frame onto another to swap images.</p>
+</div>
+</div>
+<div class="collage-actions"><button class="collage-button primary" id="downloadButton" type="button" data-i18n="download">Download Collage (PNG)</button><button class="collage-button" id="clearButton" type="button" data-i18n="clear">Clear All</button></div>
+</div>
+<p class="collage-status" id="collageStatus" role="status" aria-live="polite"></p>
+<p class="collage-note" data-i18n="privacy">Images are processed on your device and are not uploaded to the website server.</p>
+</section>
+</main>
+<footer class="footer"><div class="brand-footer"><div class="footer-logo"><img src="rde-logo.png" alt="RDE Logo" style="display:block;width:70px;height:70px;object-fit:contain;"></div><h2>RAZA DIGITAL EMPIRE</h2><p>Building a Smarter Digital World</p></div><p class="copyright">© 2026 RAZA DIGITAL EMPIRE. All Rights Reserved.</p></footer>
+<script>
+(() => {
+"use strict";
+const $=id=>document.getElementById(id);
+let language="en",images=[],activeIndex=0,designIndex=0,dragSource=-1;
+const words={
+en:{back:"Back",heading:"Image Collage Maker",intro:"Select two or more images. Five frame designs will be created for the selected image count.",choose:"Choose Images",uploadHint:"Select as many images as you want from your device.",browse:"Browse Images",noImages:"No images selected.",designs:"Choose a frame design (5 designs)",zoom:"Zoom selected image",editHint:"Drag an image inside its frame to reposition it. Select a frame below to edit its zoom. Drag one frame onto another to swap images.",download:"Download Collage (PNG)",clear:"Clear All",privacy:"Images are processed on your device and are not uploaded to the website server.",about:"About Us",privacyMenu:"Privacy Policy",share:"Share Website",contact:"Contact Us",language:"Language: English",home:"Home",games:"Games",apps:"Apps",wallpapers:"Images",tools:"Tools",islamic:"Islamic",design:"Design",image:"Image",selected:"selected",needTwo:"Please select at least two images.",invalid:"Some selected files are not valid images.",loadError:"One or more images could not be loaded.",ready:"Collage is ready.",downloaded:"Collage downloaded successfully.",downloadError:"Could not create the collage. Please try again.",cleared:"All images cleared.",zoomLabel:"Zoom selected image"},
+ur:{back:"واپس",heading:"امیج کولیج میکر",intro:"دو یا اس سے زیادہ تصاویر منتخب کریں۔ منتخب کردہ تصاویر کی تعداد کے مطابق پانچ فریم ڈیزائن بنیں گے۔",choose:"تصاویر منتخب کریں",uploadHint:"اپنے آلے سے جتنی چاہیں تصاویر منتخب کریں۔",browse:"تصاویر کھولیں",noImages:"ابھی کوئی تصویر منتخب نہیں۔",designs:"فریم ڈیزائن منتخب کریں (5 ڈیزائن)",zoom:"منتخب تصویر زوم کریں",editHint:"تصویر کو فریم کے اندر گھسیٹ کر جگہ تبدیل کریں۔ زوم کے لیے نیچے فریم منتخب کریں۔ تصاویر بدلنے کے لیے ایک فریم کو دوسرے پر گھسیٹیں۔",download:"کولیج ڈاؤن لوڈ کریں (PNG)",clear:"سب صاف کریں",privacy:"تصاویر آپ کے آلے پر پروسیس ہوتی ہیں، ویب سائٹ سرور پر اپ لوڈ نہیں ہوتیں۔",about:"ہمارے بارے میں",privacyMenu:"رازداری کی پالیسی",share:"ویب سائٹ شیئر کریں",contact:"رابطہ کریں",language:"زبان: اردو",home:"ہوم",games:"گیمز",apps:"ایپس",wallpapers:"تصاویر",tools:"ٹولز",islamic:"اسلامی",design:"ڈیزائن",image:"تصویر",selected:"منتخب",needTwo:"براہ کرم کم از کم دو تصاویر منتخب کریں۔",invalid:"منتخب کردہ کچھ فائلیں درست تصاویر نہیں ہیں۔",loadError:"ایک یا زیادہ تصاویر لوڈ نہیں ہو سکیں۔",ready:"کولیج تیار ہے۔",downloaded:"کولیج کامیابی سے ڈاؤن لوڈ ہوگیا۔",downloadError:"کولیج نہیں بن سکا۔ دوبارہ کوشش کریں۔",cleared:"تمام تصاویر صاف ہوگئیں۔",zoomLabel:"منتخب تصویر زوم کریں"}
+};
+const t=k=>words[language][k]||k;
+function status(key){$("collageStatus").textContent=t(key)}
+function applyLanguage(){
+document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(words[language][k])el.textContent=t(k)});
+document.querySelectorAll("[data-nav],[data-menu]").forEach(el=>{const k=el.dataset.nav||el.dataset.menu;if(words[language][k])el.textContent=t(k)});
+$("languageButton").textContent=t("language");document.documentElement.lang=language;document.documentElement.dir=language==="ur"?"rtl":"ltr";
+}
+function makeLayouts(count){
+if(count===2)return [
+{cols:2,spans:[[1,1],[1,1]]},
+{cols:1,spans:[[1,1],[1,1]]},
+{cols:12,spans:[[7,1],[5,1]]},
+{cols:12,spans:[[5,1],[7,1]]},
+{cols:12,spans:[[8,1],[4,1]]}
+];
+const cols=[2,3,2,3,4][designIndex],spans=[];
+for(let i=0;i<count;i++){
+let c=1,r=1;
+if(designIndex===2&&i===0){c=2;r=2}
+if(designIndex===3&&i===0)c=2;
+if(designIndex===3&&i===2)c=2;
+if(designIndex===4&&i===0){c=2;r=2}
+if(designIndex===4&&i>0&&i%3===2)c=2;
+spans.push([Math.min(c,cols),r]);
+}
+return [{cols,spans}][0];
+}
+function layoutFor(count,index){
+designIndex=index;
+if(count===2)return makeLayouts(count)[index];
+const cols=[2,3,2,3,4][index],spans=[];
+for(let i=0;i<count;i++){
+let c=1,r=1;
+if(index===2&&i===0){c=2;r=2}
+if(index===3&&i===0)c=2;
+if(index===3&&i===2)c=2;
+if(index===4&&i===0){c=2;r=2}
+if(index===4&&i>0&&i%3===2)c=2;
+spans.push([Math.min(c,cols),r]);
+}
+return {cols,spans};
+}
+function renderDesigns(){
+const list=$("designList");list.replaceChildren();
+for(let i=0;i<5;i++){
+const button=document.createElement("button");button.type="button";button.className="design-option";button.setAttribute("aria-pressed",String(i===designIndex));
+const mini=document.createElement("span");mini.className="design-mini";
+const pattern=i===0?["1fr 1fr","1fr 1fr"]:i===1?["1fr","1fr"]:i===2?["1.4fr 1fr","1fr 1fr"]:i===3?["1fr 1.4fr","1fr 1fr"]:["1fr 1fr","1fr 1fr"];
+mini.style.gridTemplateColumns=pattern[0];mini.style.gridTemplateRows=pattern[1];
+for(let j=0;j<Math.min(images.length,4);j++){const cell=document.createElement("span");if(images.length===2&&i===1)cell.style.gridColumn="1";mini.appendChild(cell)}
+const label=document.createElement("span");label.textContent=t("design")+" "+(i+1);button.append(mini,label);button.addEventListener("click",()=>{designIndex=i;renderDesigns();renderGrid()});list.appendChild(button);
+}
+}
+function renderGrid(){
+const grid=$("collageGrid"),layout=layoutFor(images.length,designIndex);grid.replaceChildren();
+grid.style.gridTemplateColumns=layout.cols===1?"1fr":layout.cols===12?"repeat(12,minmax(0,1fr)):"repeat("+layout.cols+",minmax(0,1fr))";
+const rows=Math.max(2,Math.ceil(images.length/layout.cols)+2);grid.style.gridTemplateRows="repeat("+rows+",minmax(0,1fr))";
+images.forEach((item,index)=>{
+const cell=document.createElement("div");cell.className="collage-cell"+(index===activeIndex?" active":"");cell.dataset.index=String(index);cell.draggable=true;
+const span=layout.spans[index];cell.style.gridColumn="span "+span[0];cell.style.gridRow="span "+span[1];
+const img=document.createElement("img");img.src=item.url;img.alt=item.file.name;img.draggable=false;img.style.objectPosition=(50+item.panX)+"% "+(50+item.panY)+"%";img.style.transform="scale("+item.zoom+")";
+const number=document.createElement("span");number.className="collage-cell-number";number.textContent=String(index+1);
+cell.append(img,number);
+cell.addEventListener("click",()=>selectImage(index));
+cell.addEventListener("pointerdown",startPan);cell.addEventListener("pointermove",movePan);cell.addEventListener("pointerup",endPan);cell.addEventListener("pointercancel",endPan);
+cell.addEventListener("dragstart",()=>{dragSource=index});cell.addEventListener("dragover",e=>e.preventDefault());cell.addEventListener("drop",e=>{e.preventDefault();swapImages(dragSource,index)});
+grid.appendChild(cell);
+});
+renderThumbnails();updateZoom();
+}
+function renderThumbnails(){
+const list=$("thumbnailList");list.replaceChildren();
+images.forEach((item,index)=>{
+const button=document.createElement("button");button.type="button";button.className="collage-thumb";button.setAttribute("aria-pressed",String(index===activeIndex));
+const img=document.createElement("img");img.src=item.url;img.alt="";
+const label=document.createElement("span");label.textContent=t("image")+" "+(index+1);
+button.append(img,label);button.addEventListener("click",()=>selectImage(index));list.appendChild(button);
+});
+}
+function selectImage(index){activeIndex=index;renderGrid()}
+function updateZoom(){
+const item=images[activeIndex];$("zoomControl").disabled=!item;$("zoomControl").value=item?String(item.zoom):"1";$("zoomValue").textContent=item?item.zoom.toFixed(2)+"×":"1.0×";
+}
+function swapImages(a,b){if(a<0||b<0||a===b)return;[images[a],images[b]]=[images[b],images[a]];activeIndex=b;renderGrid()}
+let panPointer=null;
+function startPan(e){
+if(e.button!==undefined&&e.button!==0)return;
+const index=Number(e.currentTarget.dataset.index);activeIndex=index;panPointer={id:e.pointerId,x:e.clientX,y:e.clientY,index,moved:false};e.currentTarget.setPointerCapture(e.pointerId);updateZoom();
+}
+function movePan(e){
+if(!panPointer||panPointer.id!==e.pointerId)return;
+const dx=e.clientX-panPointer.x,dy=e.clientY-panPointer.y;if(Math.abs(dx)+Math.abs(dy)<2)return;
+panPointer.moved=true;const item=images[panPointer.index],rect=e.currentTarget.getBoundingClientRect();
+item.panX=Math.max(-50,Math.min(50,item.panX+dx/Math.max(1,rect.width)*100));item.panY=Math.max(-50,Math.min(50,item.panY+dy/Math.max(1,rect.height)*100));
+panPointer.x=e.clientX;panPointer.y=e.clientY;
+const img=e.currentTarget.querySelector("img");img.style.objectPosition=(50+item.panX)+"% "+(50+item.panY)+"%";
+}
+function endPan(e){if(panPointer&&panPointer.id===e.pointerId){panPointer=null;renderThumbnails();updateZoom()}}
+$("zoomControl").addEventListener("input",e=>{
+const item=images[activeIndex];if(!item)return;item.zoom=Number(e.target.value);$("zoomValue").textContent=item.zoom.toFixed(2)+"×";
+const cell=$("collageGrid").querySelector('[data-index="'+activeIndex+'"] img');if(cell)cell.style.transform="scale("+item.zoom+")";
+});
+function addFiles(fileList){
+const files=Array.from(fileList||[]);if(!files.length)return;
+const valid=files.filter(file=>file.type&&file.type.startsWith("image/"));
+if(valid.length!==files.length)status("invalid");
+valid.forEach(file=>{const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{images.push({file,url,img,zoom:1,panX:0,panY:0});activeIndex=images.length-1;refreshWorkspace();status("ready")};img.onerror=()=>{URL.revokeObjectURL(url);status("loadError")};img.src=url});
+$("imageInput").value="";
+}
+function refreshWorkspace(){
+const has=images.length>=2;$("designSection").hidden=!has;
+$("imageCount").textContent=images.length+" "+t("image")+(language==="en"?(images.length===1?"":"s"):" "+t("selected"));
+if(has){renderDesigns();renderGrid()}else{$("collageGrid").replaceChildren();$("thumbnailList").replaceChildren();$("designList").replaceChildren();updateZoom()}
+}
+$("imageInput").addEventListener("change",e=>addFiles(e.target.files));
+$("uploadArea").addEventListener("dragover",e=>{e.preventDefault();$("uploadArea").classList.add("dragover")});
+$("uploadArea").addEventListener("dragleave",()=>$("uploadArea").classList.remove("dragover"));
+$("uploadArea").addEventListener("drop",e=>{e.preventDefault();$("uploadArea").classList.remove("dragover");addFiles(e.dataTransfer.files)});
+function clearAll(){images.forEach(item=>URL.revokeObjectURL(item.url));images=[];activeIndex=0;designIndex=0;refreshWorkspace();$("imageCount").textContent=t("noImages");status("cleared")}
+$("clearButton").addEventListener("click",clearAll);
+function drawCover(ctx,item,x,y,w,h){
+const source=item.img,sw=source.naturalWidth,sh=source.naturalHeight,base=Math.max(w/sw,h/sh),zoom=item.zoom;
+const dw=sw*base*zoom,dh=sh*base*zoom;
+const offsetX=(w-dw)/2+(item.panX/100)*w,offsetY=(h-dh)/2+(item.panY/100)*h;
+ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.fillStyle="#061e50";ctx.fillRect(x,y,w,h);ctx.drawImage(source,x+offsetX,y+offsetY,dw,dh);ctx.restore();
+}
+$("downloadButton").addEventListener("click",()=>{
+if(images.length<2){status("needTwo");return}
+try{
+const grid=$("collageGrid"),rect=grid.getBoundingClientRect(),scale=2,canvas=document.createElement("canvas");canvas.width=Math.round(rect.width*scale);canvas.height=Math.round(rect.height*scale);
+const ctx=canvas.getContext("2d");ctx.fillStyle="#061e50";ctx.fillRect(0,0,canvas.width,canvas.height);
+const cells=Array.from(grid.children);
+cells.forEach((cell,index)=>{const r=cell.getBoundingClientRect(),x=(r.left-rect.left)*scale,y=(r.top-rect.top)*scale,w=r.width*scale,h=r.height*scale;ctx.fillStyle="#e8bd55";ctx.fillRect(x,y,w,h);drawCover(ctx,images[index],x+2*scale,y+2*scale,w-4*scale,h-4*scale)});
+canvas.toBlob(blob=>{if(!blob){status("downloadError");return}const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="image-collage.png";a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);status("downloaded")},"image/png");
+}catch{status("downloadError")}
+});
+const menuButton=$("menuButton"),menuPanel=$("menuPanel");
+menuButton.addEventListener("click",()=>{menuPanel.hidden=!menuPanel.hidden;menuButton.setAttribute("aria-expanded",String(!menuPanel.hidden))});
+document.addEventListener("click",e=>{if(!menuPanel.hidden&&!menuPanel.contains(e.target)&&!menuButton.contains(e.target)){menuPanel.hidden=true;menuButton.setAttribute("aria-expanded","false")}});
+$("languageButton").addEventListener("click",()=>{language=language==="en"?"ur":"en";try{localStorage.setItem("rde-language",language)}catch{}applyLanguage();refreshWorkspace();menuPanel.hidden=true;menuButton.setAttribute("aria-expanded","false")});
+$("shareButton").addEventListener("click",async()=>{menuPanel.hidden=true;try{if(navigator.share)await navigator.share({title:"Image Collage Maker",text:"Image Collage Maker by RAZA DIGITAL EMPIRE",url:location.href});else{await navigator.clipboard.writeText(location.href);status("downloaded")}}catch(error){if(error.name!=="AbortError")status("downloadError")}});
+try{language=localStorage.getItem("rde-language")==="ur"?"ur":"en"}catch{}
+applyLanguage();refreshWorkspace();
+window.addEventListener("beforeunload",()=>images.forEach(item=>URL.revokeObjectURL(item.url)));
+})();
+</script>
+</body>
+</html>
