@@ -69,6 +69,9 @@
 <a class="brand" href="index.html" aria-label="RAZA DIGITAL EMPIRE Home"><div class="brand-logo"><img src="rde-logo.png" alt="RDE Logo" style="display:block;width:70px;height:70px;object-fit:contain;"></div><div class="brand-text"><h1>RAZA DIGITAL EMPIRE</h1><p>Building a Smarter Digital World</p></div></a>
 <div class="header-actions"><button id="menuButton" class="menu-button" type="button" aria-label="Open menu" aria-expanded="false">☰</button><div id="menuPanel" class="menu-panel" hidden><button id="languageButton" type="button">Language: English</button><a href="about.html" data-menu="about">About Us</a><a href="privacy.html" data-menu="privacy">Privacy Policy</a><button id="shareButton" data-menu="share" type="button">Share Website</button><a href="about.html#contact" data-menu="contact">Contact Us</a></div></div>
 </header>
+<script>
+(()=>{const button=document.getElementById("menuButton"),panel=document.getElementById("menuPanel");if(!button||!panel)return;button.addEventListener("click",()=>{panel.hidden=!panel.hidden;button.setAttribute("aria-expanded",String(!panel.hidden))});document.addEventListener("click",event=>{if(!panel.hidden&&!panel.contains(event.target)&&!button.contains(event.target)){panel.hidden=true;button.setAttribute("aria-expanded","false")}})})();
+</script>
 <nav class="navigation" aria-label="Main Navigation">
 <a href="index.html" data-nav="home">Home</a><a href="index.html#category-online-games" data-nav="games">Games</a><a href="index.html#category-online-apps" data-nav="apps">Apps</a><a href="index.html#category-wallpapers" data-nav="wallpapers">Images</a><a href="index.html#category-digital-tools" data-nav="tools" aria-current="page">Tools</a><a href="islamic.html" data-nav="islamic">Islamic</a>
 </nav>
@@ -244,9 +247,7 @@ cells.forEach((cell,index)=>{const r=cell.getBoundingClientRect(),x=(r.left-rect
 canvas.toBlob(blob=>{if(!blob){status("downloadError");return}const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="image-collage.png";a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);status("downloaded")},"image/png");
 }catch{status("downloadError")}
 });
-const menuButton=$("menuButton"),menuPanel=$("menuPanel");
-menuButton.addEventListener("click",()=>{menuPanel.hidden=!menuPanel.hidden;menuButton.setAttribute("aria-expanded",String(!menuPanel.hidden))});
-document.addEventListener("click",e=>{if(!menuPanel.hidden&&!menuPanel.contains(e.target)&&!menuButton.contains(e.target)){menuPanel.hidden=true;menuButton.setAttribute("aria-expanded","false")}});
+
 $("languageButton").addEventListener("click",()=>{language=language==="en"?"ur":"en";try{localStorage.setItem("rde-language",language)}catch{}applyLanguage();refreshWorkspace();menuPanel.hidden=true;menuButton.setAttribute("aria-expanded","false")});
 $("shareButton").addEventListener("click",async()=>{menuPanel.hidden=true;try{if(navigator.share)await navigator.share({title:"Image Collage Maker",text:"Image Collage Maker by RAZA DIGITAL EMPIRE",url:location.href});else{await navigator.clipboard.writeText(location.href);status("downloaded")}}catch(error){if(error.name!=="AbortError")status("downloadError")}});
 try{language=localStorage.getItem("rde-language")==="ur"?"ur":"en"}catch{}
