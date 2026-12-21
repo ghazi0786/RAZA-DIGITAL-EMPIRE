@@ -353,7 +353,7 @@
         historyIndex=index;rotation=st.rotation;flipped=st.flipped;sharpened=st.sharpened;strokes=JSON.parse(JSON.stringify(st.strokes));
         bgColor=st.bgColor;frameOn=st.frameOn;vignette=st.vignette;grain=st.grain;ratio=st.ratio||"original";frameStyle=st.frameStyle||"none";portraitMode=!!st.portraitMode;portraitBlur=st.portraitBlur||12;portraitScale=st.portraitScale||.82;el("peRatio").value=ratio;el("peFrameStyle").value=frameStyle;el("pePortraitBlur").value=portraitBlur;el("pePortraitScale").value=Math.round(portraitScale*100);
         controls.forEach(id=>el(id).value=st.settings[id]);updateRangeLabels();
-        const im=new Image();im.onload=()=>{image=im;if(st.pipSrc){pipImage=new Image();pipImage.onload=()=>{render();updateHistory();};pipImage.src=st.pipSrc;}else{pipImage=null;render();updateHistory();}};
+        const im=new Image();im.onload=()=>{image=im;const finish=()=>{if(st.pipSrc){pipImage=new Image();pipImage.onload=()=>{render();updateHistory();};pipImage.src=st.pipSrc;}else{pipImage=null;render();updateHistory();}};if(st.bgSrc){bgImage=new Image();bgImage.onload=finish;bgImage.onerror=()=>{bgImage=null;finish();};bgImage.src=st.bgSrc;}else{bgImage=null;finish();}};
         im.src=st.src;
       }
       function cropTo(w,h,x,y){
