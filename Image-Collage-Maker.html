@@ -169,7 +169,7 @@ const label=document.createElement("span");label.textContent=t("design")+" "+(i+
 }
 function renderGrid(){
 const grid=$("collageGrid"),layout=layoutFor(images.length,designIndex);grid.replaceChildren();
-grid.style.gridTemplateColumns=layout.cols===1?"1fr":layout.cols===12?"repeat(12,minmax(0,1fr)):"repeat("+layout.cols+",minmax(0,1fr))";
+grid.style.gridTemplateColumns=layout.cols===1?"1fr":layout.cols===12?"repeat(12,minmax(0,1fr))":"repeat("+layout.cols+",minmax(0,1fr))";
 const rows=images.length===2?(designIndex===1?2:1):Math.max(2,Math.ceil(images.length/layout.cols));grid.style.gridTemplateRows="repeat("+rows+",minmax(0,1fr))";
 images.forEach((item,index)=>{
 const cell=document.createElement("div");cell.className="collage-cell"+(index===activeIndex?" active":"");cell.dataset.index=String(index);cell.draggable=true;
