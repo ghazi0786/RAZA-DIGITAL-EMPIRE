@@ -122,25 +122,36 @@
     .photo-editor-message{margin:0;color:#fff0b5;font-size:16px;line-height:1.7}
     @media(max-width:420px){.photo-editor-main{width:calc(100% - 18px);margin-top:18px}}
 
-    .pe-workspace{width:100%;display:grid;gap:13px;text-align:left}
-    .pe-upload{display:block;width:100%;padding:13px;border:1.5px dashed #e8bd55;border-radius:10px;background:#08265f;color:#fff0b5;text-align:center;font-weight:700}
-    .pe-upload input{display:none}
-    .pe-preview{width:100%;min-height:190px;display:grid;place-items:center;overflow:hidden;border:1px solid rgba(232,189,85,.65);border-radius:10px;background:#03163c}
-    #peCanvas{display:block;max-width:100%;max-height:480px;width:auto;height:auto;touch-action: none}
+    .pe-workspace{width:100%;display:flex;flex-direction:column;gap:10px;text-align:left}
+    .pe-upload{display:none}.pe-upload input{display:none}
+    .pe-editor-stage{padding:9px;border:1px solid rgba(232,189,85,.35);border-radius:12px;background:#03163c}
+    .pe-stage-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+    .pe-stage-label{font-size:11px;letter-spacing:1.5px;color:#cbd8f2;font-weight:800}
+    .pe-choose{flex:0 0 auto;min-height:34px;padding:6px 12px}
+    .pe-preview{width:100%;height:clamp(210px,38vh,390px);display:grid;place-items:center;overflow:hidden;border-radius:8px;background:#020d24}
+    #peCanvas{display:block;max-width:100%;max-height:100%;width:auto;height:auto;touch-action:none;object-fit:contain}
     .pe-empty{padding:30px 12px;color:#cbd8f2;text-align:center}
-    .pe-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-    .pe-control{min-width:0;padding:10px;border:1px solid rgba(232,189,85,.6);border-radius:9px;background:#08265f;color:#fff}
+    .pe-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+    .pe-control{min-width:0;padding:10px;border:1px solid rgba(232,189,85,.45);border-radius:9px;background:#08265f;color:#fff}
     .pe-control label{display:flex;justify-content:space-between;gap:6px;margin-bottom:7px;color:#fff0b5;font-size:13px;font-weight:700}
     .pe-control input[type=range],.pe-control select,.pe-control input[type=text]{width:100%;accent-color:#e8bd55}
-    .pe-control select,.pe-control input[type=text]{padding:8px;border:1px solid #e8bd55;border-radius:6px;background:#061e50;color:#fff}
+    .pe-control input[type=range]{min-height:24px}
+    .pe-control select,.pe-control input[type=text]{padding:9px;border:1px solid #e8bd55;border-radius:6px;background:#061e50;color:#fff}
     .pe-actions{display:flex;flex-wrap:wrap;gap:8px}
     .pe-btn{flex:1 1 auto;min-height:40px;padding:9px 11px;border:1px solid #e8bd55;border-radius:8px;background:#164b9c;color:#fff0b5;font-weight:700}
     .pe-btn.primary{background:linear-gradient(145deg,#e8bd55,#f5d987);color:#061e50}
     .pe-btn:disabled{opacity:.4}
-    .pe-status{min-height:20px;margin:0;color:#fff0b5;font-size:13px;text-align:center}
-    .pe-section-title{margin:4px 0 0;color:#fff0b5;font-size:15px}
-    .pe-note{margin:0;color:#cbd8f2;font-size:12px;text-align:center}
-    @media(max-width:390px){.pe-controls{grid-template-columns:1fr}.pe-btn{font-size:13px}}
+    .pe-status{min-height:18px;margin:0;color:#fff0b5;font-size:12px;text-align:center}
+    .pe-section-title{margin:2px 0 9px;color:#fff0b5;font-size:15px}
+    .pe-panel-stack{min-height:132px;padding:11px;border:1px solid rgba(232,189,85,.4);border-radius:11px;background:#061e50}
+    .pe-panel{display:none}.pe-panel.active{display:block}
+    .pe-bottom-tools{position:sticky;bottom:0;z-index:5;display:flex;justify-content:space-around;gap:5px;margin:0 -5px -5px;padding:8px 4px calc(8px + env(safe-area-inset-bottom));border:1px solid rgba(232,189,85,.7);border-radius:12px;background:#03163c;box-shadow:0 -5px 16px rgba(0,0,0,.25)}
+    .pe-tool-tab{flex:1 0 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px 2px;border:0;border-radius:8px;background:transparent;color:#dbe6fa;font-size:11px;font-weight:700}
+    .pe-tool-icon{color:#E8BD55;font-size:22px;line-height:1.1}
+    .pe-tool-tab.active{background:#164b9c;color:#fff0b5}
+    .pe-tool-tab.active .pe-tool-icon{color:#E8BD55}
+    .pe-note{margin:0;color:#cbd8f2;font-size:11px;text-align:center}
+    @media(max-width:390px){.pe-controls{grid-template-columns:1fr}.pe-btn{font-size:13px}.pe-panel-stack{min-height:150px}.pe-preview{height:34vh;min-height:200px}}
 
   </style>
 </head>
@@ -181,32 +192,61 @@
 <section class="calculator-card" aria-label="Photo Editor">
       <div class="pe-workspace">
         <label class="pe-upload">＋ Select Photo <input id="peFile" type="file" accept="image/*"></label>
-        <div class="pe-preview"><canvas id="peCanvas" hidden></canvas><div class="pe-empty" id="peEmpty">Choose a photo to start editing.</div></div>
+        
+        <div class="pe-editor-stage">
+          <div class="pe-stage-top">
+            <span class="pe-stage-label">PREVIEW</span>
+            <button class="pe-btn pe-choose" type="button" onclick="document.getElementById('peFile').click()">＋ Add Photo</button>
+          </div>
+          <div class="pe-preview"><canvas id="peCanvas" hidden></canvas><div class="pe-empty" id="peEmpty">Choose a photo to start editing.</div></div>
+        </div>
         <p class="pe-status" id="peStatus" aria-live="polite">Your photo stays on this device.</p>
-        <h3 class="pe-section-title">Adjustments</h3>
-        <div class="pe-controls">
-          <div class="pe-control"><label for="peBrightness">Brightness <output id="peBrightnessVal">100%</output></label><input id="peBrightness" type="range" min="0" max="200" value="100"></div>
-          <div class="pe-control"><label for="peContrast">Contrast <output id="peContrastVal">100%</output></label><input id="peContrast" type="range" min="0" max="200" value="100"></div>
-          <div class="pe-control"><label for="peSaturation">Saturation <output id="peSaturationVal">100%</output></label><input id="peSaturation" type="range" min="0" max="200" value="100"></div>
-          <div class="pe-control"><label for="peBlur">Blur <output id="peBlurVal">0px</output></label><input id="peBlur" type="range" min="0" max="10" value="0"></div>
-          <div class="pe-control"><label for="peFilter">Filter</label><select id="peFilter"><option value="none">Original</option><option value="grayscale(1)">Black &amp; White</option><option value="sepia(1)">Sepia</option><option value="saturate(1.7)">Vivid</option><option value="hue-rotate(35deg)">Warm</option><option value="invert(1)">Invert</option></select></div>
-          <div class="pe-control"><label for="peText">Add Text</label><input id="peText" type="text" maxlength="80" placeholder="Type text here"></div>
+        <div class="pe-panel-stack">
+          <section class="pe-panel active" data-panel="adjust">
+            <h3 class="pe-section-title">Adjust</h3>
+            <div class="pe-controls">
+              <div class="pe-control"><label for="peBrightness">Brightness <output id="peBrightnessVal">100%</output></label><input id="peBrightness" type="range" min="0" max="200" value="100"></div>
+              <div class="pe-control"><label for="peContrast">Contrast <output id="peContrastVal">100%</output></label><input id="peContrast" type="range" min="0" max="200" value="100"></div>
+              <div class="pe-control"><label for="peSaturation">Saturation <output id="peSaturationVal">100%</output></label><input id="peSaturation" type="range" min="0" max="200" value="100"></div>
+              <div class="pe-control"><label for="peBlur">Blur <output id="peBlurVal">0px</output></label><input id="peBlur" type="range" min="0" max="10" value="0"></div>
+            </div>
+          </section>
+          <section class="pe-panel" data-panel="filters">
+            <h3 class="pe-section-title">Filters</h3>
+            <div class="pe-control"><label for="peFilter">Choose Filter</label><select id="peFilter"><option value="none">Original</option><option value="grayscale(1)">Black &amp; White</option><option value="sepia(1)">Sepia</option><option value="saturate(1.7)">Vivid</option><option value="hue-rotate(35deg)">Warm</option><option value="invert(1)">Invert</option></select></div>
+          </section>
+          <section class="pe-panel" data-panel="text">
+            <h3 class="pe-section-title">Text &amp; Drawing</h3>
+            <div class="pe-control"><label for="peText">Add Text</label><input id="peText" type="text" maxlength="80" placeholder="Type text here"></div>
+            <div class="pe-actions"><button class="pe-btn" id="peAddText" type="button">＋ Add Text</button><button class="pe-btn" id="peDraw" type="button">✎ Draw: Off</button></div>
+          </section>
+          <section class="pe-panel" data-panel="tools">
+            <h3 class="pe-section-title">Edit Tools</h3>
+            <div class="pe-actions">
+              <button class="pe-btn" id="peCrop" type="button">Crop Center</button>
+              <button class="pe-btn" id="peRotate" type="button">↻ Rotate</button>
+              <button class="pe-btn" id="peFlip" type="button">⇋ Flip</button>
+              <button class="pe-btn" id="peSharpen" type="button">Sharpen</button>
+            </div>
+          </section>
+          <section class="pe-panel" data-panel="export">
+            <h3 class="pe-section-title">History &amp; Export</h3>
+            <div class="pe-actions">
+              <button class="pe-btn" id="peUndo" type="button" disabled>Undo</button>
+              <button class="pe-btn" id="peRedo" type="button" disabled>Redo</button>
+              <button class="pe-btn" id="peCompare" type="button" disabled>Compare Original</button>
+              <button class="pe-btn" id="peReset" type="button" disabled>Reset</button>
+              <button class="pe-btn primary" id="peDownload" type="button" disabled>↓ Download</button>
+            </div>
+          </section>
         </div>
-        <div class="pe-actions">
-          <button class="pe-btn" id="peAddText" type="button">Add Text</button>
-          <button class="pe-btn" id="peDraw" type="button">Draw: Off</button>
-          <button class="pe-btn" id="peCrop" type="button">Crop Center</button>
-          <button class="pe-btn" id="peRotate" type="button">Rotate</button>
-          <button class="pe-btn" id="peFlip" type="button">Flip</button>
-          <button class="pe-btn" id="peSharpen" type="button">Sharpen</button>
-        </div>
-        <div class="pe-actions">
-          <button class="pe-btn" id="peUndo" type="button" disabled>Undo</button>
-          <button class="pe-btn" id="peRedo" type="button" disabled>Redo</button>
-          <button class="pe-btn" id="peCompare" type="button" disabled>Compare Original</button>
-          <button class="pe-btn" id="peReset" type="button" disabled>Reset</button>
-          <button class="pe-btn primary" id="peDownload" type="button" disabled>Download Photo</button>
-        </div>
+        <nav class="pe-bottom-tools" aria-label="Photo editing tools">
+          <button class="pe-tool-tab active" type="button" data-tool="adjust"><span class="pe-tool-icon">☼</span><span>Adjust</span></button>
+          <button class="pe-tool-tab" type="button" data-tool="filters"><span class="pe-tool-icon">◐</span><span>Filters</span></button>
+          <button class="pe-tool-tab" type="button" data-tool="text"><span class="pe-tool-icon">T</span><span>Text</span></button>
+          <button class="pe-tool-tab" type="button" data-tool="tools"><span class="pe-tool-icon">✂</span><span>Tools</span></button>
+          <button class="pe-tool-tab" type="button" data-tool="export"><span class="pe-tool-icon">↶</span><span>Save</span></button>
+        </nav>
         <p class="pe-note">Edits are processed locally in your browser. No photo is uploaded.</p>
       </div>
     </section>
@@ -334,6 +374,12 @@
       el("peCompare").addEventListener("click",()=>{if(!image)return;compareMode=!compareMode;if(compareMode){drawBase();el("peCompare").textContent="Show Edited";}else{render();el("peCompare").textContent="Compare Original";}});
       el("peReset").addEventListener("click",()=>{if(!original)return;image=original;rotation=0;flipped=false;sharpened=false;strokes=[];controls.forEach(id=>el(id).value=id==="peFilter"?"none":id==="peBlur"?0:100);Object.keys(values).forEach(id=>el(id+"Val").textContent=el(id).value+values[id]);compareMode=false;render();saveState();el("peCompare").textContent="Compare Original";});
       el("peDownload").addEventListener("click",()=>{if(!image)return;if(compareMode){compareMode=false;render();el("peCompare").textContent="Compare Original";}const a=document.createElement("a");a.download="rde-edited-photo.png";a.href=canvas.toDataURL("image/png");a.click();});
+      document.querySelectorAll(".pe-tool-tab").forEach(tab=>{
+        tab.addEventListener("click",()=>{
+          document.querySelectorAll(".pe-tool-tab").forEach(item=>item.classList.toggle("active",item===tab));
+          document.querySelectorAll(".pe-panel").forEach(panel=>panel.classList.toggle("active",panel.dataset.panel===tab.dataset.tool));
+        });
+      });
       updateButtons();
     })();
 
