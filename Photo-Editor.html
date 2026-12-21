@@ -128,8 +128,12 @@
     .pe-stage-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
     .pe-stage-label{font-size:11px;letter-spacing:1.5px;color:#cbd8f2;font-weight:800}
     .pe-choose{flex:0 0 auto;min-height:34px;padding:6px 12px}
-    .pe-preview{width:100%;height:clamp(210px,38vh,390px);display:grid;place-items:center;overflow:hidden;border-radius:8px;background:#020d24}
-    #peCanvas{display:block;max-width:100%;max-height:100%;width:auto;height:auto;touch-action:none;object-fit:contain}
+    .pe-preview{width:100%;height:clamp(240px,48vh,520px);display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:8px;background:#020d24;padding:5px;box-sizing:border-box}
+    #peCanvas{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;touch-action:none}
+    #peCanvas[hidden]{display:none}
+    .pe-preview #peEmpty{max-width:260px;line-height:1.6;text-align:center}
+    .pe-control select{font-size:14px;min-height:42px}
+    @media(max-width:390px){.pe-preview{height:44vh;min-height:230px;max-height:390px}}
     .pe-empty{padding:30px 12px;color:#cbd8f2;text-align:center}
     .pe-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
     .pe-control{min-width:0;padding:10px;border:1px solid rgba(232,189,85,.45);border-radius:9px;background:#08265f;color:#fff}
@@ -213,7 +217,20 @@
           </section>
           <section class="pe-panel" data-panel="filters">
             <h3 class="pe-section-title">Filters</h3>
-            <div class="pe-control"><label for="peFilter">Choose Filter</label><select id="peFilter"><option value="none">Original</option><option value="grayscale(1)">Black &amp; White</option><option value="sepia(1)">Sepia</option><option value="saturate(1.7)">Vivid</option><option value="hue-rotate(35deg)">Warm</option><option value="invert(1)">Invert</option></select></div>
+            <div class="pe-control"><label for="peFilter">Choose Filter</label><select id="peFilter">
+                <option value="none">Original</option>
+                <option value="contrast(1.12) saturate(1.18) brightness(1.04)">01 · Clean Pro</option>
+                <option value="contrast(1.12) saturate(1.35) brightness(1.03)">02 · Vivid Pop</option>
+                <option value="sepia(.22) saturate(1.18) contrast(1.06) brightness(1.04)">03 · Golden Hour</option>
+                <option value="contrast(1.2) saturate(.88) brightness(.94) sepia(.12)">04 · Cinematic</option>
+                <option value="sepia(.38) contrast(1.08) saturate(.82)">05 · Vintage</option>
+                <option value="saturate(.72) contrast(1.08) brightness(1.08)">06 · Soft Matte</option>
+                <option value="saturate(1.55) contrast(1.08)">07 · Rich Color</option>
+                <option value="brightness(1.08) saturate(.82) sepia(.12)">08 · Soft Glow</option>
+                <option value="grayscale(1) contrast(1.16)">09 · Classic B&amp;W</option>
+                <option value="grayscale(1) contrast(1.32) brightness(.94)">10 · Dramatic Noir</option>
+                <option value="hue-rotate(185deg) saturate(.82) contrast(1.06)">11 · Cool Tone</option>
+              </select></div>
           </section>
           <section class="pe-panel" data-panel="text">
             <h3 class="pe-section-title">Text &amp; Drawing</h3>
@@ -312,6 +329,14 @@
       };
       const updateHistory = () => {el("peUndo").disabled=historyIndex<=0;el("peRedo").disabled=historyIndex<0||historyIndex>=history.length-1;};
       const updateButtons = () => ["peDownload","peCompare","peReset"].forEach(id=>el(id).disabled=!image);
+      // Keep the complete photo and normalize very large images for reliable mobile editing.
+      function fitImage(source) {
+        const maxSide=2600,scale=Math.min(1,maxSide/Math.max(source.naturalWidth||source.width,source.naturalHeight||source.height));
+        if(scale===1)return source;
+        const temp=document.createElement("canvas");temp.width=Math.max(1,Math.round((source.naturalWidth||source.width)*scale));temp.height=Math.max(1,Math.round((source.naturalHeight||source.height)*scale));
+        temp.getContext("2d").drawImage(source,0,0,temp.width,temp.height);
+        const fitted=new Image();fitted.src=temp.toDataURL("image/jpeg",.96);return fitted;
+      }
       function drawBase() {
         if(!image)return;
         const w=image.naturalWidth,h=image.naturalHeight;
@@ -348,10 +373,11 @@
         const file=e.target.files&&e.target.files[0];if(!file)return;
         if(!file.type.startsWith("image/")){setStatus("Please select a valid image.");return;}
         const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{
-          image=img;original=img;rotation=0;flipped=false;sharpened=false;strokes=[];history=[];historyIndex=-1;
+          image=fitImage(img);if(!image.complete){image.onload=()=>{finishLoad();};}else{finishLoad();}
+          function finishLoad(){original=image;rotation=0;flipped=false;sharpened=false;strokes=[];history=[];historyIndex=-1;
           controls.forEach(id=>{el(id).value=id==="peFilter"?"none":id==="peBlur"?0:100;});
           Object.keys(values).forEach(id=>el(id+"Val").textContent=el(id).value+values[id]);
-          drawMode=false;el("peDraw").textContent="Draw: Off";render();saveState();updateButtons();setStatus("Photo loaded. Start editing!");
+          drawMode=false;el("peDraw").textContent="Draw: Off";render();saveState();updateButtons();setStatus("Photo loaded in full. Start editing!");}
         };img.onerror=()=>setStatus("This image could not be opened.");img.src=reader.result;};reader.readAsDataURL(file);
       });
       controls.forEach(id=>el(id).addEventListener("input",()=>{if(!image)return; if(values[id])el(id+"Val").textContent=el(id).value+values[id];render();}));
