@@ -174,7 +174,7 @@ const rows=images.length===2?(designIndex===1?2:1):Math.max(2,Math.ceil(images.l
 images.forEach((item,index)=>{
 const cell=document.createElement("div");cell.className="collage-cell"+(index===activeIndex?" active":"");cell.dataset.index=String(index);cell.draggable=true;
 const span=layout.spans[index];cell.style.gridColumn="span "+span[0];cell.style.gridRow="span "+span[1];
-const img=document.createElement("img");img.src=item.url;img.alt=item.file.name;img.draggable=false;img.style.objectPosition=(50+item.panX)+"% "+(50+item.panY)+"%";img.style.transform="scale("+item.zoom+")";
+const img=document.createElement("img");img.src=item.url;img.alt=item.file.name;img.draggable=false;setImageTransform(img,item);
 const number=document.createElement("span");number.className="collage-cell-number";number.textContent=String(index+1);
 cell.append(img,number);
 cell.addEventListener("click",()=>selectImage(index));
@@ -194,6 +194,8 @@ button.append(img,label);button.addEventListener("click",()=>selectImage(index))
 });
 }
 function selectImage(index){activeIndex=index;renderGrid()}
+function panLimits(item,rect){const base=Math.max(rect.width/item.img.naturalWidth,rect.height/item.img.naturalHeight);return{x:Math.max(0,(item.img.naturalWidth*base*item.zoom-rect.width)/(2*rect.width)*100),y:Math.max(0,(item.img.naturalHeight*base*item.zoom-rect.height)/(2*rect.height)*100)}}
+function setImageTransform(img,item){img.style.transform="translate("+item.panX+"%,"+item.panY+"%) scale("+item.zoom+")";img.style.transformOrigin="center center"}
 function updateZoom(){
 const item=images[activeIndex];$("zoomControl").disabled=!item;$("zoomControl").value=item?String(item.zoom):"1";$("zoomValue").textContent=item?item.zoom.toFixed(2)+"×":"1.0×";
 }
@@ -206,15 +208,15 @@ const index=Number(e.currentTarget.dataset.index);activeIndex=index;panPointer={
 function movePan(e){
 if(!panPointer||panPointer.id!==e.pointerId)return;
 const dx=e.clientX-panPointer.x,dy=e.clientY-panPointer.y;if(Math.abs(dx)+Math.abs(dy)<2)return;
-panPointer.moved=true;const item=images[panPointer.index],rect=e.currentTarget.getBoundingClientRect();
-item.panX=Math.max(-50,Math.min(50,item.panX-dx/Math.max(1,rect.width)*100));item.panY=Math.max(-50,Math.min(50,item.panY-dy/Math.max(1,rect.height)*100));
+panPointer.moved=true;const item=images[panPointer.index],rect=e.currentTarget.getBoundingClientRect(),limits=panLimits(item,rect);
+item.panX=Math.max(-limits.x,Math.min(limits.x,item.panX+dx/Math.max(1,rect.width)*100));item.panY=Math.max(-limits.y,Math.min(limits.y,item.panY+dy/Math.max(1,rect.height)*100));
 panPointer.x=e.clientX;panPointer.y=e.clientY;
-const img=e.currentTarget.querySelector("img");img.style.objectPosition=(50+item.panX)+"% "+(50+item.panY)+"%";
+setImageTransform(e.currentTarget.querySelector("img"),item);
 }
 function endPan(e){if(panPointer&&panPointer.id===e.pointerId){panPointer=null;renderThumbnails();updateZoom()}}
 $("zoomControl").addEventListener("input",e=>{
 const item=images[activeIndex];if(!item)return;item.zoom=Number(e.target.value);$("zoomValue").textContent=item.zoom.toFixed(2)+"×";
-const cell=$("collageGrid").querySelector('[data-index="'+activeIndex+'"] img');if(cell){cell.style.transform="scale("+item.zoom+")";cell.style.transformOrigin="center center";}
+const cell=$("collageGrid").querySelector('[data-index="'+activeIndex+'"]');if(cell){const limits=panLimits(item,cell.getBoundingClientRect());item.panX=Math.max(-limits.x,Math.min(limits.x,item.panX));item.panY=Math.max(-limits.y,Math.min(limits.y,item.panY));setImageTransform(cell.querySelector("img"),item)}
 });
 function addFiles(fileList){
 const files=Array.from(fileList||[]);if(!files.length)return;
