@@ -121,6 +121,27 @@
     .photo-editor-icon{width:76px;height:76px;color:#E8BD55}
     .photo-editor-message{margin:0;color:#fff0b5;font-size:16px;line-height:1.7}
     @media(max-width:420px){.photo-editor-main{width:calc(100% - 18px);margin-top:18px}}
+
+    .pe-workspace{width:100%;display:grid;gap:13px;text-align:left}
+    .pe-upload{display:block;width:100%;padding:13px;border:1.5px dashed #e8bd55;border-radius:10px;background:#08265f;color:#fff0b5;text-align:center;font-weight:700}
+    .pe-upload input{display:none}
+    .pe-preview{width:100%;min-height:190px;display:grid;place-items:center;overflow:hidden;border:1px solid rgba(232,189,85,.65);border-radius:10px;background:#03163c}
+    #peCanvas{display:block;max-width:100%;max-height:480px;width:auto;height:auto;touch-action: none}
+    .pe-empty{padding:30px 12px;color:#cbd8f2;text-align:center}
+    .pe-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .pe-control{min-width:0;padding:10px;border:1px solid rgba(232,189,85,.6);border-radius:9px;background:#08265f;color:#fff}
+    .pe-control label{display:flex;justify-content:space-between;gap:6px;margin-bottom:7px;color:#fff0b5;font-size:13px;font-weight:700}
+    .pe-control input[type=range],.pe-control select,.pe-control input[type=text]{width:100%;accent-color:#e8bd55}
+    .pe-control select,.pe-control input[type=text]{padding:8px;border:1px solid #e8bd55;border-radius:6px;background:#061e50;color:#fff}
+    .pe-actions{display:flex;flex-wrap:wrap;gap:8px}
+    .pe-btn{flex:1 1 auto;min-height:40px;padding:9px 11px;border:1px solid #e8bd55;border-radius:8px;background:#164b9c;color:#fff0b5;font-weight:700}
+    .pe-btn.primary{background:linear-gradient(145deg,#e8bd55,#f5d987);color:#061e50}
+    .pe-btn:disabled{opacity:.4}
+    .pe-status{min-height:20px;margin:0;color:#fff0b5;font-size:13px;text-align:center}
+    .pe-section-title{margin:4px 0 0;color:#fff0b5;font-size:15px}
+    .pe-note{margin:0;color:#cbd8f2;font-size:12px;text-align:center}
+    @media(max-width:390px){.pe-controls{grid-template-columns:1fr}.pe-btn{font-size:13px}}
+
   </style>
 </head>
 <body>
@@ -157,13 +178,37 @@
 <main class="photo-editor-main">
     <a class="calc-back-link" href="index.html#category-digital-tools" id="backHome">← <span data-i18n="back">Back</span></a>
     <h2 class="calculator-heading" id="photoEditorHeading">Photo Editor</h2>
-    <section class="calculator-card photo-editor-card" aria-label="Photo Editor">
-      <svg class="photo-editor-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M9 22h11l5-7h14l5 7h11v29H9z"/>
-        <circle cx="32" cy="36" r="10"/>
-        <path d="M47 29h.1"/>
-      </svg>
-      <p class="photo-editor-message" id="photoEditorMessage">Photo editing workspace will be added next.</p>
+<section class="calculator-card" aria-label="Photo Editor">
+      <div class="pe-workspace">
+        <label class="pe-upload">＋ Select Photo <input id="peFile" type="file" accept="image/*"></label>
+        <div class="pe-preview"><canvas id="peCanvas" hidden></canvas><div class="pe-empty" id="peEmpty">Choose a photo to start editing.</div></div>
+        <p class="pe-status" id="peStatus" aria-live="polite">Your photo stays on this device.</p>
+        <h3 class="pe-section-title">Adjustments</h3>
+        <div class="pe-controls">
+          <div class="pe-control"><label for="peBrightness">Brightness <output id="peBrightnessVal">100%</output></label><input id="peBrightness" type="range" min="0" max="200" value="100"></div>
+          <div class="pe-control"><label for="peContrast">Contrast <output id="peContrastVal">100%</output></label><input id="peContrast" type="range" min="0" max="200" value="100"></div>
+          <div class="pe-control"><label for="peSaturation">Saturation <output id="peSaturationVal">100%</output></label><input id="peSaturation" type="range" min="0" max="200" value="100"></div>
+          <div class="pe-control"><label for="peBlur">Blur <output id="peBlurVal">0px</output></label><input id="peBlur" type="range" min="0" max="10" value="0"></div>
+          <div class="pe-control"><label for="peFilter">Filter</label><select id="peFilter"><option value="none">Original</option><option value="grayscale(1)">Black &amp; White</option><option value="sepia(1)">Sepia</option><option value="saturate(1.7)">Vivid</option><option value="hue-rotate(35deg)">Warm</option><option value="invert(1)">Invert</option></select></div>
+          <div class="pe-control"><label for="peText">Add Text</label><input id="peText" type="text" maxlength="80" placeholder="Type text here"></div>
+        </div>
+        <div class="pe-actions">
+          <button class="pe-btn" id="peAddText" type="button">Add Text</button>
+          <button class="pe-btn" id="peDraw" type="button">Draw: Off</button>
+          <button class="pe-btn" id="peCrop" type="button">Crop Center</button>
+          <button class="pe-btn" id="peRotate" type="button">Rotate</button>
+          <button class="pe-btn" id="peFlip" type="button">Flip</button>
+          <button class="pe-btn" id="peSharpen" type="button">Sharpen</button>
+        </div>
+        <div class="pe-actions">
+          <button class="pe-btn" id="peUndo" type="button" disabled>Undo</button>
+          <button class="pe-btn" id="peRedo" type="button" disabled>Redo</button>
+          <button class="pe-btn" id="peCompare" type="button" disabled>Compare Original</button>
+          <button class="pe-btn" id="peReset" type="button" disabled>Reset</button>
+          <button class="pe-btn primary" id="peDownload" type="button" disabled>Download Photo</button>
+        </div>
+        <p class="pe-note">Edits are processed locally in your browser. No photo is uploaded.</p>
+      </div>
     </section>
   </main>
 <footer class="footer">
@@ -209,6 +254,90 @@
       window.prompt(language==="ur"?"صفحے کا لنک کاپی کریں:":"Copy page link:",url)}
       catch(error){if(error.name!=="AbortError")window.prompt(language==="ur"?"صفحے کا لنک کاپی کریں:":"Copy page link:",url)}
     });
+
+    // Photo Editor: all image processing is performed locally with Canvas.
+    (() => {
+      const el = id => document.getElementById(id);
+      const canvas = el("peCanvas"), ctx = canvas.getContext("2d", {willReadFrequently:true});
+      let original = null, image = null, rotation = 0, flipped = false, sharpened = false;
+      let drawing = false, drawMode = false, compareMode = false, strokes = [], history = [], historyIndex = -1;
+      const controls = ["peBrightness","peContrast","peSaturation","peBlur","peFilter"];
+      const values = {peBrightness:"%",peContrast:"%",peSaturation:"%",peBlur:"px"};
+      const setStatus = msg => { el("peStatus").textContent = msg; };
+      const saveState = () => {
+        if (!image) return;
+        const snap = {src:canvas.toDataURL("image/png"),rotation,flipped,sharpened,strokes:JSON.parse(JSON.stringify(strokes)),
+          settings:Object.fromEntries(controls.map(id=>[id,el(id).value]))};
+        history = history.slice(0,historyIndex+1); history.push(snap);
+        if(history.length>30) history.shift(); historyIndex=history.length-1; updateHistory();
+      };
+      const updateHistory = () => {el("peUndo").disabled=historyIndex<=0;el("peRedo").disabled=historyIndex<0||historyIndex>=history.length-1;};
+      const updateButtons = () => ["peDownload","peCompare","peReset"].forEach(id=>el(id).disabled=!image);
+      function drawBase() {
+        if(!image)return;
+        const w=image.naturalWidth,h=image.naturalHeight;
+        const swap=Math.abs(rotation%180)===90;
+        canvas.width=swap?h:w; canvas.height=swap?w:h;
+        ctx.save();ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate(rotation*Math.PI/180);
+        ctx.scale(flipped?-1:1,1);ctx.drawImage(image,-w/2,-h/2,w,h);ctx.restore();
+      }
+      function render() {
+        if(!image)return;
+        drawBase();
+        if(sharpened&&!compareMode){
+          const frame=ctx.getImageData(0,0,canvas.width,canvas.height),src=new Uint8ClampedArray(frame.data),d=frame.data,w=canvas.width,h=canvas.height;
+          for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++)for(let k=0;k<3;k++){
+            const i=(y*w+x)*4+k;d[i]=Math.max(0,Math.min(255,src[i]*5-src[i-4]-src[i+4]-src[i-w*4]-src[i+w*4]));
+          }ctx.putImageData(frame,0,0);
+        }
+        if(!compareMode){
+          const b=+el("peBrightness").value,c=+el("peContrast").value,s=+el("peSaturation").value,blur=+el("peBlur").value,filter=el("peFilter").value;
+          if(b!==100||c!==100||s!==100||blur||filter!=="none"){
+            const temp=document.createElement("canvas");temp.width=canvas.width;temp.height=canvas.height;
+            const t=temp.getContext("2d");t.filter="brightness("+b+"%) contrast("+c+"%) saturate("+s+"%) blur("+blur+"px) "+filter;t.drawImage(canvas,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(temp,0,0);
+          }
+          strokes.forEach(st=>{ctx.save();ctx.strokeStyle=st.color;ctx.lineWidth=st.width;ctx.lineCap="round";ctx.beginPath();st.points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();ctx.restore();});
+        }
+        el("peEmpty").hidden=true;canvas.hidden=false;
+      }
+      function loadSnapshot(index){
+        const s=history[index];if(!s)return;historyIndex=index;rotation=s.rotation;flipped=s.flipped;sharpened=s.sharpened;strokes=s.strokes;
+        controls.forEach(id=>el(id).value=s.settings[id]);Object.keys(values).forEach(id=>el(id+"Val").textContent=el(id).value+values[id]);
+        const img=new Image();img.onload=()=>{image=img;render();updateHistory();};img.src=s.src;
+      }
+      el("peFile").addEventListener("change",e=>{
+        const file=e.target.files&&e.target.files[0];if(!file)return;
+        if(!file.type.startsWith("image/")){setStatus("Please select a valid image.");return;}
+        const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{
+          image=img;original=img;rotation=0;flipped=false;sharpened=false;strokes=[];history=[];historyIndex=-1;
+          controls.forEach(id=>{el(id).value=id==="peFilter"?"none":id==="peBlur"?0:100;});
+          Object.keys(values).forEach(id=>el(id+"Val").textContent=el(id).value+values[id]);
+          drawMode=false;el("peDraw").textContent="Draw: Off";render();saveState();updateButtons();setStatus("Photo loaded. Start editing!");
+        };img.onerror=()=>setStatus("This image could not be opened.");img.src=reader.result;};reader.readAsDataURL(file);
+      });
+      controls.forEach(id=>el(id).addEventListener("input",()=>{if(!image)return; if(values[id])el(id+"Val").textContent=el(id).value+values[id];render();}));
+      controls.forEach(id=>el(id).addEventListener("change",()=>{if(image)saveState();}));
+      el("peRotate").addEventListener("click",()=>{if(!image)return;rotation=(rotation+90)%360;render();saveState();});
+      el("peFlip").addEventListener("click",()=>{if(!image)return;flipped=!flipped;render();saveState();});
+      el("peCrop").addEventListener("click",()=>{if(!image)return;const w=Math.round(canvas.width*.8),h=Math.round(canvas.height*.8),x=Math.round((canvas.width-w)/2),y=Math.round((canvas.height-h)/2),tmp=document.createElement("canvas");tmp.width=w;tmp.height=h;tmp.getContext("2d").drawImage(canvas,x,y,w,h,0,0,w,h);const im=new Image();im.onload=()=>{image=im;rotation=0;flipped=false;sharpened=false;strokes=[];render();saveState();};im.src=tmp.toDataURL();});
+      el("peSharpen").addEventListener("click",()=>{if(!image)return;sharpened=!sharpened;render();saveState();});
+      el("peAddText").addEventListener("click",()=>{if(!image)return;const text=el("peText").value.trim();if(!text){setStatus("Enter text first.");return;}strokes.push({text:true,value:text,x:canvas.width/2,y:canvas.height/2});render();ctx.save();ctx.fillStyle="#ffffff";ctx.strokeStyle="#111111";ctx.lineWidth=3;ctx.font="bold "+Math.max(22,canvas.width*.055)+"px Arial";ctx.textAlign="center";ctx.strokeText(text,canvas.width/2,canvas.height/2);ctx.fillText(text,canvas.width/2,canvas.height/2);ctx.restore();saveState();});
+      // Persist text as part of the rendered image when adding it.
+      const originalRender=render;
+      el("peDraw").addEventListener("click",()=>{if(!image)return;drawMode=!drawMode;el("peDraw").textContent="Draw: "+(drawMode?"On":"Off");canvas.style.cursor=drawMode?"crosshair":"default";});
+      const point=e=>{const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};};
+      canvas.addEventListener("pointerdown",e=>{if(!drawMode||!image||compareMode)return;drawing=true;canvas.setPointerCapture(e.pointerId);strokes.push({color:"#E8BD55",width:Math.max(3,canvas.width*.006),points:[point(e)]});});
+      canvas.addEventListener("pointermove",e=>{if(!drawing)return;strokes[strokes.length-1].points.push(point(e));render();});
+      canvas.addEventListener("pointerup",()=>{if(drawing){drawing=false;saveState();}});
+      canvas.addEventListener("pointercancel",()=>{if(drawing){drawing=false;saveState();}});
+      el("peUndo").addEventListener("click",()=>{if(historyIndex>0)loadSnapshot(historyIndex-1);});
+      el("peRedo").addEventListener("click",()=>{if(historyIndex<history.length-1)loadSnapshot(historyIndex+1);});
+      el("peCompare").addEventListener("click",()=>{if(!image)return;compareMode=!compareMode;if(compareMode){drawBase();el("peCompare").textContent="Show Edited";}else{render();el("peCompare").textContent="Compare Original";}});
+      el("peReset").addEventListener("click",()=>{if(!original)return;image=original;rotation=0;flipped=false;sharpened=false;strokes=[];controls.forEach(id=>el(id).value=id==="peFilter"?"none":id==="peBlur"?0:100);Object.keys(values).forEach(id=>el(id+"Val").textContent=el(id).value+values[id]);compareMode=false;render();saveState();el("peCompare").textContent="Compare Original";});
+      el("peDownload").addEventListener("click",()=>{if(!image)return;if(compareMode){compareMode=false;render();el("peCompare").textContent="Compare Original";}const a=document.createElement("a");a.download="rde-edited-photo.png";a.href=canvas.toDataURL("image/png");a.click();});
+      updateButtons();
+    })();
+
     applyLanguage();
   })();
   </script>
