@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#092f78">
+<meta name="description" content="Convert images to Base64 and Base64 code back to images in your browser.">
+<title>Image to Base64 | RAZA DIGITAL EMPIRE</title>
+<link rel="stylesheet" href="style.css">
+<script src="android-back.js" defer></script>
+<style>
+.base64-main{width:min(620px,calc(100% - 24px));margin:26px auto 38px}
+.base64-heading{margin:0 0 18px;color:#fff0b5;text-align:center;font-size:clamp(24px,5vw,32px)}
+.base64-card{padding:clamp(14px,3vw,24px);border:2px solid #e8bd55;border-radius:16px;background:linear-gradient(145deg,#0b347e,#061e50);box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.base64-tabs{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:16px}
+.base64-tab,.base64-button{min-height:43px;padding:10px 13px;border:1px solid #e8bd55;border-radius:8px;background:#08265f;color:#fff0b5;font:inherit;font-weight:700;cursor:pointer}
+.base64-tab[aria-selected="true"]{background:linear-gradient(145deg,#e8bd55,#f5d987);color:#061e50}
+.base64-panel[hidden],.base64-preview-wrap[hidden]{display:none!important}
+.base64-description{margin:0 0 15px;color:#e6edff;text-align:center;line-height:1.7;font-size:14px}
+.base64-upload{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:155px;padding:18px;border:2px dashed #e8bd55;border-radius:11px;background:#08265f;color:#fff;text-align:center;cursor:pointer}
+.base64-upload.dragover{background:#164b9c}
+.base64-upload-icon{font-size:32px}.base64-upload-title{color:#fff0b5;font-weight:800}.base64-upload-subtitle{color:#e6edff;font-size:13px}
+#imageInput{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.base64-preview-wrap{margin-top:15px;padding:12px;border:1px solid rgba(232,189,85,.65);border-radius:10px;background:#08265f;text-align:center}
+.base64-preview{display:block;max-width:100%;max-height:280px;margin:auto;object-fit:contain}
+.base64-meta{margin:10px 0 0;color:#e6edff;font-size:13px;line-height:1.7;overflow-wrap:anywhere}
+.base64-label{display:block;margin:15px 0 7px;color:#fff0b5;font-weight:700}
+.base64-output{display:block;width:100%;min-height:150px;padding:11px;border:1px solid #e8bd55;border-radius:8px;background:#061e50;color:#fff;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;resize:vertical;direction:ltr;text-align:left;overflow-wrap:anywhere}
+.base64-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}.base64-actions .base64-button{flex:1 1 135px}
+.base64-note{margin:14px 0 0;color:#e6edff;font-size:12px;line-height:1.7;text-align:center}
+.base64-status{min-height:22px;margin:12px 2px 0;color:#fff0b5;font-size:13px;text-align:center;overflow-wrap:anywhere}
+.base64-back-row{margin-bottom:14px}
+    .calc-back-link { display:inline-block; margin-bottom:14px; padding:10px 18px; border:1px solid #e8bd55; border-radius:8px; background:#061e50; color:#e8bd55; font:inherit; }
+    /* APPROVED NAVIGATION BAR DESIGN */
+    .navigation {
+      background: #F2C230 !important;
+      border: 0 !important;
+      min-height: 58px !important;
+      padding: 5px 6px !important;
+      gap: 0 !important;
+      align-items: center !important;
+    }
+    .navigation a {
+      display: flex !important;
+      flex: 1 1 0 !important;
+      min-width: 0 !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 3px !important;
+      padding: 2px 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      color: #111111 !important;
+      font-size: 13px !important;
+      font-weight: 600 !important;
+      line-height: 1.1 !important;
+      white-space: nowrap !important;
+      text-decoration: none !important;
+    }
+    .navigation a::before {
+      display: block;
+      width: 27px;
+      height: 27px;
+      content: "";
+      background-color: currentColor;
+      -webkit-mask: var(--nav-icon) center / contain no-repeat;
+      mask: var(--nav-icon) center / contain no-repeat;
+      flex: 0 0 27px;
+    }
+    .navigation a[data-nav="home"] { --nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 10.5 12 3l9 7.5M5.5 9.5V21h13V9.5M9.5 21v-7h5v7' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+    .navigation a[data-nav="games"] { --nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 8h10a4 4 0 0 1 3.8 5l-1 4a2 2 0 0 1-3.3 1l-2.2-2H9.7l-2.2 2a2 2 0 0 1-3.3-1l-1-4A4 4 0 0 1 7 8Z' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M8 11v4m-2-2h4m6-1h.01M18 14h.01' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
+    .navigation a[data-nav="apps"] { --nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='4' y='4' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='14' y='4' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='4' y='14' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='14' y='14' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E"); }
+    .navigation a[data-nav="wallpapers"] { --nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='4' width='18' height='16' rx='2' fill='none' stroke='%23000' stroke-width='2'/%3E%3Ccircle cx='16' cy='9' r='2' fill='%23000'/%3E%3Cpath d='m4 17 5-5 4 4 2-2 5 5' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+    .navigation a[data-nav="tools"] { --nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 6h4M13 6h8M3 12h10M19 12h2M3 18h2M11 18h10' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'/%3E%3Ccircle cx='10' cy='6' r='3' fill='%23000'/%3E%3Ccircle cx='16' cy='12' r='3' fill='%23000'/%3E%3Ccircle cx='8' cy='18' r='3' fill='%23000'/%3E%3C/svg%3E"); }
+    .navigation a[data-nav="islamic"] { --nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15.5 3.5a9 9 0 1 0 5 15.5A9 9 0 0 1 15.5 3.5Z' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='m18.5 4 .8 2 2 .2-1.6 1.2.5 2-1.7-1.1-1.7 1.1.5-2-1.6-1.2 2-.2Z' fill='%23000'/%3E%3C/svg%3E"); }
+    .navigation a.is-selected,
+    .navigation a[aria-current="page"] {
+      color: #003399 !important;
+      font-weight: 600 !important;
+    }
+    .navigation a.is-selected::before,
+    .navigation a[aria-current="page"]::before {
+      background-color: #003399 !important;
+    }
+    .navigation a:hover,
+    .navigation a:focus-visible {
+      background: transparent !important;
+      color: #111111 !important;
+      outline: none !important;
+    }
+    .navigation a.is-selected:hover,
+    .navigation a.is-selected:focus-visible,
+    .navigation a[aria-current="page"]:hover,
+    .navigation a[aria-current="page"]:focus-visible {
+      color: #003399 !important;
+    }
+    @media (max-width: 600px) {
+      .navigation a { font-size: 12px !important; }
+      .navigation a::before { width: 26px; height: 26px; flex-basis: 26px; }
+    }
+    @media (max-width: 380px) {
+      .navigation { padding-left: 2px !important; padding-right: 2px !important; }
+      .navigation a { font-size: 13px !important; }
+      .navigation a::before { width: 28px; height: 28px; flex-basis: 28px; }
+    }
+
+@media(max-width:420px){.base64-main{width:calc(100% - 18px);margin-top:18px}.base64-card{padding:11px}.base64-actions{gap:7px}.base64-actions .base64-button{flex-basis:120px}}
+</style>
+</head>
+<body>
+  <header class="header" id="home">
+    <a class="brand" href="index.html" aria-label="RAZA DIGITAL EMPIRE Home">
+      <div class="brand-logo">
+        <img src="rde-logo.png" alt="RDE Logo" style="display:block;width:70px;height:70px;object-fit:contain;">
+      </div>
+      <div class="brand-text">
+        <h1>RAZA DIGITAL EMPIRE</h1>
+        <p>Building a Smarter Digital World</p>
+      </div>
+    </a>
+    <div class="header-actions">
+      <button id="menuButton" class="menu-button" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
+      <div id="menuPanel" class="menu-panel" hidden>
+        <button id="languageButton" type="button">Language: English</button>
+        <a href="about.html" data-menu="about">About Us</a>
+        <a href="privacy.html" data-menu="privacy">Privacy Policy</a>
+        <button id="shareButton" data-menu="share" type="button">Share Website</button>
+        <a href="about.html#contact" data-menu="contact">Contact Us</a>
+      </div>
+    </div>
+  </header>
+  <nav class="navigation" aria-label="Main Navigation">
+    <a href="index.html" data-nav="home">Home</a>
+    <a href="index.html#category-online-games" data-nav="games">Games</a>
+    <a href="index.html#category-online-apps" data-nav="apps">Apps</a>
+    <a href="index.html#category-wallpapers" data-nav="wallpapers">Images</a>
+    <a href="index.html#category-digital-tools" data-nav="tools" aria-current="page">Tools</a>
+    <a href="islamic.html" data-nav="islamic">Islamic</a>
+  </nav>
+<main class="base64-main">
+<div class="base64-back-row"><a class="calc-back-link" href="index.html#category-digital-tools" id="backHome">← <span data-i18n="back">Back</span></a></div>
+<h2 class="base64-heading" data-i18n="heading">Image to Base64</h2>
+<section class="base64-card" aria-label="Image to Base64">
+<div class="base64-tabs" role="tablist" aria-label="Base64 tools">
+<button class="base64-tab" id="encodeTab" type="button" role="tab" aria-selected="true" data-i18n="encodeTab">Image to Base64</button>
+<button class="base64-tab" id="decodeTab" type="button" role="tab" aria-selected="false" data-i18n="decodeTab">Base64 to Image</button>
+</div>
+<section class="base64-panel" id="encodePanel">
+<p class="base64-description" data-i18n="encodeDescription">Choose an image to convert it into a Base64 data URL.</p>
+<label class="base64-upload" id="uploadArea" for="imageInput">
+<span class="base64-upload-icon">🖼️</span><span class="base64-upload-title" data-i18n="uploadTitle">Choose an Image</span>
+<span class="base64-upload-subtitle" data-i18n="uploadSubtitle">Select an image from your phone or computer</span><span class="base64-button" data-i18n="browse">Browse Images</span>
+</label>
+<input id="imageInput" type="file" accept="image/*">
+<div class="base64-preview-wrap" id="previewWrap" hidden><img class="base64-preview" id="imagePreview" alt="Selected image preview"><p class="base64-meta" id="imageMeta"></p></div>
+<label class="base64-label" for="base64Output" data-i18n="base64Result">Base64 Code</label>
+<textarea class="base64-output" id="base64Output" readonly spellcheck="false" placeholder="Your Base64 code will appear here..."></textarea>
+<div class="base64-actions">
+<button class="base64-button" id="copyButton" type="button" data-i18n="copy">Copy Base64</button>
+<button class="base64-button" id="downloadTextButton" type="button" data-i18n="downloadTxt">Download TXT</button>
+<button class="base64-button" id="clearButton" type="button" data-i18n="clear">Clear</button>
+</div>
+</section>
+<section class="base64-panel" id="decodePanel" hidden>
+<p class="base64-description" data-i18n="decodeDescription">Paste a Base64 data URL or raw Base64 code to preview and download the image.</p>
+<label class="base64-label" for="decodeInput" data-i18n="pasteBase64">Paste Base64 Code</label>
+<textarea class="base64-output" id="decodeInput" spellcheck="false" placeholder="data:image/png;base64,..."></textarea>
+<div class="base64-actions">
+<button class="base64-button" id="decodeButton" type="button" data-i18n="makeImage">Create Image</button>
+<button class="base64-button" id="clearDecodeButton" type="button" data-i18n="clear">Clear</button>
+</div>
+<div class="base64-preview-wrap" id="decodePreviewWrap" hidden>
+<img class="base64-preview" id="decodePreview" alt="Decoded image preview"><p class="base64-meta" id="decodeMeta"></p>
+<div class="base64-actions"><button class="base64-button" id="downloadImageButton" type="button" data-i18n="downloadImage">Download Image</button></div>
+</div>
+</section>
+<p class="base64-status" id="base64Status" role="status" aria-live="polite"></p>
+<p class="base64-note" data-i18n="privacyNote">Your image is processed in your browser. It is not uploaded to our website server.</p>
+</section>
+</main>
+  <footer class="footer">
+    <div class="brand-footer">
+      <div class="footer-logo">
+        <img src="rde-logo.png" alt="RDE Logo" style="display:block;width:70px;height:70px;object-fit:contain;">
+      </div>
+      <h2>RAZA DIGITAL EMPIRE</h2>
+      <p>Building a Smarter Digital World</p>
+    </div>
+    <p class="copyright">© 2026 RAZA DIGITAL EMPIRE. All Rights Reserved.</p>
+  </footer>
+<script>
+(() => {
+"use strict";
+const $=id=>document.getElementById(id);
+let language="en",sourceObjectUrl=null,decodedObjectUrl=null,decodedBlob=null,decodedName="decoded-image.png";
+const words={
+en:{
+back:"Back",heading:"Image to Base64",encodeTab:"Image to Base64",decodeTab:"Base64 to Image",
+encodeDescription:"Choose an image to convert it into a Base64 data URL.",decodeDescription:"Paste a Base64 data URL or raw Base64 code to preview and download the image.",
+uploadTitle:"Choose an Image",uploadSubtitle:"Select an image from your phone or computer",browse:"Browse Images",base64Result:"Base64 Code",
+copy:"Copy Base64",downloadTxt:"Download TXT",clear:"Clear",pasteBase64:"Paste Base64 Code",makeImage:"Create Image",downloadImage:"Download Image",
+privacyNote:"Your image is processed in your browser. It is not uploaded to our website server.",
+about:"About Us",privacy:"Privacy Policy",share:"Share Website",contact:"Contact Us",language:"Language: English",
+home:"Home",games:"Games",apps:"Apps",wallpapers:"Images",tools:"Tools",islamic:"Islamic",
+noFile:"Please choose an image first.",invalidImage:"Please choose a valid image file.",imageLoaded:"Image converted to Base64 successfully.",
+copied:"Base64 code copied.",copyFailed:"Could not copy. Please try again.",txtSaved:"Base64 TXT file downloaded.",cleared:"Cleared.",
+invalidBase64:"This Base64 code is invalid or does not contain a supported image.",imageCreated:"Image created successfully.",imageSaved:"Image downloaded.",
+fileTooLarge:"The selected image is too large for safe browser processing."
+},
+ur:{
+back:"واپس",heading:"Image to Base64",encodeTab:"Image to Base64",decodeTab:"Base64 سے تصویر",
+encodeDescription:"تصویر منتخب کریں اور اسے Base64 ڈیٹا یو آر ایل میں تبدیل کریں۔",decodeDescription:"Base64 ڈیٹا یو آر ایل یا کوڈ پیسٹ کریں، تصویر دیکھیں اور ڈاؤن لوڈ کریں۔",
+uploadTitle:"تصویر منتخب کریں",uploadSubtitle:"اپنے موبائل یا کمپیوٹر سے تصویر منتخب کریں",browse:"تصویر کھولیں",base64Result:"Base64 کوڈ",
+copy:"Base64 کاپی کریں",downloadTxt:"TXT ڈاؤن لوڈ کریں",clear:"صاف کریں",pasteBase64:"Base64 کوڈ پیسٹ کریں",makeImage:"تصویر بنائیں",downloadImage:"تصویر ڈاؤن لوڈ کریں",
+privacyNote:"آپ کی تصویر آپ کے براؤزر میں پروسیس ہوتی ہے۔ یہ ہماری ویب سائٹ کے سرور پر اپ لوڈ نہیں ہوتی۔",
+about:"ہمارے بارے میں",privacy:"رازداری کی پالیسی",share:"ویب سائٹ شیئر کریں",contact:"رابطہ کریں",language:"زبان: اردو",
+home:"ہوم",games:"گیمز",apps:"ایپس",wallpapers:"تصاویر",tools:"ٹولز",islamic:"اسلامی",
+noFile:"براہ کرم پہلے تصویر منتخب کریں۔",invalidImage:"براہ کرم درست تصویر منتخب کریں۔",imageLoaded:"تصویر کامیابی سے Base64 میں تبدیل ہوگئی۔",
+copied:"Base64 کوڈ کاپی ہوگیا۔",copyFailed:"کاپی نہیں ہو سکا۔ دوبارہ کوشش کریں۔",txtSaved:"Base64 کی TXT فائل ڈاؤن لوڈ ہوگئی۔",cleared:"صاف ہوگیا۔",
+invalidBase64:"یہ Base64 کوڈ درست نہیں یا اس میں معاون تصویر موجود نہیں۔",imageCreated:"تصویر کامیابی سے بن گئی۔",imageSaved:"تصویر ڈاؤن لوڈ ہوگئی۔",
+fileTooLarge:"منتخب کردہ تصویر براؤزر میں محفوظ طریقے سے پروسیس کرنے کے لیے بہت بڑی ہے۔"
+}};
+const t=k=>words[language][k]||k;
+function status(k){$("base64Status").textContent=t(k)}
+function applyLanguage(){
+document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(words[language][k])el.textContent=t(k)});
+document.querySelectorAll("[data-nav],[data-menu]").forEach(el=>{const k=el.dataset.nav||el.dataset.menu;if(words[language][k])el.textContent=t(k)});
+$("languageButton").textContent=t("language");document.documentElement.lang=language;document.documentElement.dir=language==="ur"?"rtl":"ltr";
+}
+function showPanel(mode){const enc=mode==="encode";$("encodePanel").hidden=!enc;$("decodePanel").hidden=enc;$("encodeTab").setAttribute("aria-selected",String(enc));$("decodeTab").setAttribute("aria-selected",String(!enc));status("")}
+$("encodeTab").addEventListener("click",()=>showPanel("encode"));
+$("decodeTab").addEventListener("click",()=>showPanel("decode"));
+function clearEncode(){
+if(sourceObjectUrl)URL.revokeObjectURL(sourceObjectUrl);sourceObjectUrl=null;$("imageInput").value="";
+$("imagePreview").removeAttribute("src");$("previewWrap").hidden=true;$("imageMeta").textContent="";$("base64Output").value="";status("cleared");
+}
+$("imageInput").addEventListener("change",event=>{
+const file=event.target.files&&event.target.files[0];if(!file)return;
+if(!file.type||!file.type.startsWith("image/")){status("invalidImage");return}
+if(file.size>25*1024*1024){status("fileTooLarge");return}
+const reader=new FileReader();
+reader.onload=()=>{
+const dataUrl=String(reader.result||"");if(!dataUrl.startsWith("data:image/")||!dataUrl.includes(";base64,")){status("invalidImage");return}
+$("base64Output").value=dataUrl;if(sourceObjectUrl)URL.revokeObjectURL(sourceObjectUrl);
+sourceObjectUrl=URL.createObjectURL(file);$("imagePreview").src=sourceObjectUrl;$("previewWrap").hidden=false;
+$("imageMeta").textContent=file.name+" · "+file.type+" · "+(file.size/1024).toFixed(1)+" KB · "+dataUrl.length.toLocaleString()+" Base64 characters";
+status("imageLoaded");
+};
+reader.onerror=()=>status("invalidImage");reader.readAsDataURL(file);
+});
+$("uploadArea").addEventListener("dragover",e=>{e.preventDefault();$("uploadArea").classList.add("dragover")});
+$("uploadArea").addEventListener("dragleave",()=>$("uploadArea").classList.remove("dragover"));
+$("uploadArea").addEventListener("drop",e=>{
+e.preventDefault();$("uploadArea").classList.remove("dragover");const file=e.dataTransfer.files&&e.dataTransfer.files[0];if(!file)return;
+const dt=new DataTransfer();dt.items.add(file);$("imageInput").files=dt.files;$("imageInput").dispatchEvent(new Event("change",{bubbles:true}));
+});
+async function copyText(value){
+if(!value){status("noFile");return}
+try{
+if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(value);
+else{const area=document.createElement("textarea");area.value=value;area.style.position="fixed";area.style.opacity="0";document.body.appendChild(area);area.select();const ok=document.execCommand("copy");area.remove();if(!ok)throw new Error("Copy failed")}
+status("copied");
+}catch{status("copyFailed")}
+}
+$("copyButton").addEventListener("click",()=>copyText($("base64Output").value));
+$("downloadTextButton").addEventListener("click",()=>{
+const value=$("base64Output").value;if(!value){status("noFile");return}
+const blob=new Blob([value],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+a.href=url;a.download="image-base64.txt";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status("txtSaved");
+});
+$("clearButton").addEventListener("click",clearEncode);
+function decodeBase64(){
+const input=$("decodeInput").value.trim();if(!input){status("invalidBase64");return}
+try{
+let mime="image/png",raw=input.replace(/\s+/g,"");
+const match=raw.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.*)$/i);
+if(match){mime=match[1].toLowerCase();raw=match[2]}else if(/^data:/i.test(raw))throw new Error("Unsupported data URL");
+raw=raw.replace(/-/g,"+").replace(/_/g,"/");
+if(!/^[A-Za-z0-9+/]*={0,2}$/.test(raw)||raw.length%4===1)throw new Error("Invalid Base64");
+raw+="=".repeat((4-raw.length%4)%4);const binary=atob(raw);if(!binary.length)throw new Error("Empty data");
+const bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+const blob=new Blob([bytes],{type:mime});if(!blob.type.startsWith("image/"))throw new Error("Not an image");
+if(decodedObjectUrl)URL.revokeObjectURL(decodedObjectUrl);decodedObjectUrl=URL.createObjectURL(blob);decodedBlob=blob;
+const preview=$("decodePreview");
+preview.onload=()=>{
+$("decodePreviewWrap").hidden=false;const ext=mime.split("/")[1].replace("jpeg","jpg").replace("svg+xml","svg");
+decodedName="decoded-image."+(ext||"png");$("decodeMeta").textContent=mime+" · "+(blob.size/1024).toFixed(1)+" KB · "+preview.naturalWidth+" × "+preview.naturalHeight;status("imageCreated");
+};
+preview.onerror=()=>{$("decodePreviewWrap").hidden=true;status("invalidBase64")};preview.src=decodedObjectUrl;
+}catch{status("invalidBase64")}
+}
+$("decodeButton").addEventListener("click",decodeBase64);
+$("clearDecodeButton").addEventListener("click",()=>{
+$("decodeInput").value="";$("decodePreview").removeAttribute("src");$("decodePreviewWrap").hidden=true;
+if(decodedObjectUrl)URL.revokeObjectURL(decodedObjectUrl);decodedObjectUrl=null;decodedBlob=null;status("cleared");
+});
+$("downloadImageButton").addEventListener("click",()=>{
+if(!decodedBlob||!decodedObjectUrl)return;const a=document.createElement("a");a.href=decodedObjectUrl;a.download=decodedName;a.click();status("imageSaved");
+});
+const menuButton=$("menuButton"),menuPanel=$("menuPanel");
+menuButton.addEventListener("click",()=>{menuPanel.hidden=!menuPanel.hidden;menuButton.setAttribute("aria-expanded",String(!menuPanel.hidden))});
+document.addEventListener("click",e=>{
+if(!menuPanel.hidden&&!menuPanel.contains(e.target)&&!menuButton.contains(e.target)){menuPanel.hidden=true;menuButton.setAttribute("aria-expanded","false")}
+});
+$("languageButton").addEventListener("click",()=>{
+language=language==="en"?"ur":"en";try{localStorage.setItem("rde-language",language)}catch{}
+applyLanguage();menuPanel.hidden=true;menuButton.setAttribute("aria-expanded","false");
+});
+$("shareButton").addEventListener("click",async()=>{
+menuPanel.hidden=true;
+try{if(navigator.share)await navigator.share({title:"Image to Base64",text:"Image to Base64 by RAZA DIGITAL EMPIRE",url:location.href});else await copyText(location.href)}
+catch(error){if(error.name!=="AbortError")status("copyFailed")}
+});
+try{language=localStorage.getItem("rde-language")==="ur"?"ur":"en"}catch{}
+applyLanguage();
+window.addEventListener("beforeunload",()=>{if(sourceObjectUrl)URL.revokeObjectURL(sourceObjectUrl);if(decodedObjectUrl)URL.revokeObjectURL(decodedObjectUrl)});
+})();
+</script>
+</body>
+</html>
