@@ -13,7 +13,7 @@
 .collage-heading{margin:0 0 18px;color:#fff0b5;text-align:center;font-size:clamp(24px,5vw,32px)}
 .collage-card{padding:clamp(14px,3vw,24px);border:2px solid #e8bd55;border-radius:16px;background:linear-gradient(145deg,#0b347e,#061e50);box-shadow:0 8px 24px rgba(0,0,0,.22)}
 .collage-description{margin:0 0 15px;color:#e6edff;text-align:center;line-height:1.7;font-size:14px}
-.collage-upload{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:145px;padding:18px;border:2px dashed #e8bd55;border-radius:11px;background:#08265f;color:#fff;text-align:center;cursor:pointer}
+.collage-stage{margin-top:14px;padding:10px;border:2px dashed #e8bd55;border-radius:11px;background:#08265f}.collage-upload{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:145px;padding:18px;border:0;border-radius:8px;background:transparent;color:#fff;text-align:center;cursor:pointer}.collage-stage.has-images .collage-upload{min-height:0;flex-direction:row;justify-content:flex-end;padding:0 0 9px}.collage-stage.has-images .collage-upload-icon,.collage-stage.has-images .collage-upload-title,.collage-stage.has-images .collage-upload-subtitle{display:none}.collage-stage.has-images .collage-upload .collage-button{flex:0 0 auto;min-height:36px;padding:7px 13px}
 .collage-upload.dragover{background:#164b9c}
 .collage-upload-icon{font-size:32px;color:#e8bd55}.collage-upload-title{color:#fff0b5;font-weight:800}.collage-upload-subtitle{color:#e6edff;font-size:13px}
 #imageInput{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
@@ -80,9 +80,9 @@
 <h2 class="collage-heading" data-i18n="heading">Image Collage Maker</h2>
 <section class="collage-card" aria-label="Image Collage Maker">
 <p class="collage-description" data-i18n="intro">Select two or more images. Five frame designs will be created for the selected image count.</p>
+<div class="collage-stage" id="collageStage">
 <label class="collage-upload" id="uploadArea" for="imageInput"><span class="collage-upload-icon">▦</span><span class="collage-upload-title" data-i18n="choose">Choose Images</span><span class="collage-upload-subtitle" data-i18n="uploadHint">Select as many images as you want from your device.</span><span class="collage-button primary" data-i18n="browse">Browse Images</span></label>
 <input id="imageInput" type="file" accept="image/*" multiple>
-<p class="collage-meta" id="imageCount" data-i18n="noImages">No images selected.</p>
 <div id="designSection" hidden>
 <label class="collage-label" data-i18n="designs">Choose a frame design (5 designs)</label>
 <div class="design-list" id="designList" aria-label="Frame designs"></div>
@@ -97,6 +97,8 @@
 </div>
 <div class="collage-actions"><button class="collage-button primary" id="downloadButton" type="button" data-i18n="download">Download Collage (PNG)</button><button class="collage-button" id="clearButton" type="button" data-i18n="clear">Clear All</button></div>
 </div>
+</div>
+<p class="collage-meta" id="imageCount" data-i18n="noImages">No images selected.</p>
 <p class="collage-status" id="collageStatus" role="status" aria-live="polite"></p>
 <p class="collage-note" data-i18n="privacyNote">Images are processed on your device and are not uploaded to the website server.</p>
 </section>
@@ -226,7 +228,7 @@ valid.forEach(file=>{const url=URL.createObjectURL(file),img=new Image();img.onl
 $("imageInput").value="";
 }
 function refreshWorkspace(){
-const has=images.length>=2;$("designSection").hidden=!has;
+const has=images.length>=2;$("designSection").hidden=!has;$("collageStage").classList.toggle("has-images",has);
 $("imageCount").textContent=images.length+" "+t("image")+(language==="en"?(images.length===1?"":"s"):" "+t("selected"));
 if(has){renderDesigns();renderGrid()}else{$("collageGrid").replaceChildren();$("thumbnailList").replaceChildren();$("designList").replaceChildren();updateZoom()}
 }
