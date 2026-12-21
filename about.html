@@ -115,10 +115,10 @@
 
   <div id="menuPanel" class="menu-panel" hidden>
     <button id="languageButton" type="button">Language: English</button>
-    <a href="about.html">About Us</a>
-    <a href="privacy.html">Privacy Policy</a>
-    <button id="shareButton" type="button">Share Website</button>
-    <a href="about.html#contact">Contact Us</a>
+    <a href="about.html" data-menu="about">About Us</a>
+    <a href="privacy.html" data-menu="privacy">Privacy Policy</a>
+    <button id="shareButton" data-menu="share" type="button">Share Website</button>
+    <a href="about.html#contact" data-menu="contact">Contact Us</a>
   </div>
 </div>
 </header>
@@ -231,6 +231,13 @@ const navigationLabels = isUrdu
 document.querySelectorAll(".navigation a[data-nav]").forEach(link => {
   link.textContent = navigationLabels[link.dataset.nav];
 });
+const menuLabels = isUrdu
+  ? {about:"ہمارے بارے میں", privacy:"رازداری کی پالیسی", share:"ویب سائٹ شیئر کریں", contact:"رابطہ کریں"}
+  : {about:"About Us", privacy:"Privacy Policy", share:"Share Website", contact:"Contact Us"};
+document.querySelectorAll("#menuPanel [data-menu]").forEach(item => {
+  item.textContent = menuLabels[item.dataset.menu];
+});
+
 document.getElementById("pageTitle").textContent = isUrdu ? urdu[0] : english[0][0];
 
 for(let i=1;i<=7;i++){
