@@ -334,6 +334,8 @@
         controls.forEach(id=>el(id).value=s.settings[id]);Object.keys(values).forEach(id=>el(id+"Val").textContent=el(id).value+values[id]);
         const img=new Image();img.onload=()=>{image=img;render();updateHistory();};img.src=s.src;
       }
+      el("peChoose").addEventListener("click",()=>el("peFile").click());
+      el("peExportTop").addEventListener("click",()=>el("peDownload").click());
       el("peFile").addEventListener("change",e=>{
         const file=e.target.files&&e.target.files[0];if(!file)return;
         if(!file.type.startsWith("image/")){setStatus("Please select a valid image.");return;}
