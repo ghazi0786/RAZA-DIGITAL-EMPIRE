@@ -331,7 +331,35 @@ function renderTracks(){
  const ph=$("vePlayhead");if(ph){ph.max=totalDuration();ph.value=Math.min(totalDuration(),timelinePosition());$("vePlayheadValue").textContent=fmt(Number(ph.value))}
  updateButtons()
 }
-function selectClip(i){state.selected=i;const c=selected();if(!c)return;video.pause();video.src=c.url;video.load();video.onloadedmetadata=()=>{video.currentTime=Math.min(c.end,Math.max(c.start,c.start));video.playbackRate=c.speed;drawPreview();updateTime()};$("veTrimStart").max=c.duration;$("veTrimEnd").max=c.duration;$("veTrimStart").value=c.start;$("veTrimEnd").value=c.end;$("veCutStart").max=c.duration;$("veCutEnd").max=c.duration;$("veCutStart").value=c.start.toFixed(1);$("veCutEnd").value=c.end.toFixed(1);$("veStartValue").textContent=c.start.toFixed(1)+"s";$("veEndValue").textContent=c.end.toFixed(1)+"s";$("veSpeed").value=String(c.speed);$("veSpeedValue").textContent=c.speed+"×";$("veEmpty").hidden=true;canvas.hidden=false;renderTracks()}
+async function loadClipMedia(c,seekTo=c.start){
+ video.pause();
+ if(video.src!==c.url||video.readyState<1){
+  await new Promise((resolve,reject)=>{
+   let settled=false;
+   const finish=(err)=>{if(settled)return;settled=true;video.removeEventListener("loadedmetadata",ready);video.removeEventListener("error",failed);clearTimeout(timer);err?reject(err):resolve()};
+   const ready=()=>finish(),failed=()=>finish(new Error("Could not load video: "+c.name));
+   const timer=setTimeout(()=>finish(new Error("Video loading timed out: "+c.name)),15000);
+   video.addEventListener("loadedmetadata",ready,{once:true});video.addEventListener("error",failed,{once:true});
+   video.src=c.url;video.load();
+   if(video.readyState>=1)finish();
+  });
+ }
+ if(video.readyState<2){await new Promise((resolve,reject)=>{const ok=()=>{clean();resolve()},bad=()=>{clean();reject(new Error("Video frame could not be decoded."))},clean=()=>{video.removeEventListener("loadeddata",ok);video.removeEventListener("error",bad)};video.addEventListener("loadeddata",ok,{once:true});video.addEventListener("error",bad,{once:true});if(video.readyState>=2)ok()})}
+ video.playbackRate=c.speed;
+ const target=Math.max(c.start,Math.min(c.end,Number(seekTo)||0));
+ if(Math.abs(video.currentTime-target)>.025){
+  await new Promise((resolve,reject)=>{let done=false;const finish=err=>{if(done)return;done=true;video.removeEventListener("seeked",ok);clearTimeout(timer);err?reject(err):resolve()},ok=()=>finish(),timer=setTimeout(()=>finish(new Error("Could not move to the selected video position.")),5000);video.addEventListener("seeked",ok,{once:true});try{video.currentTime=target}catch(e){finish(e)}});
+ }
+ drawPreview();updateTime();
+}
+function selectClip(i){
+ state.selected=i;const c=selected();if(!c)return;
+ $("veTrimStart").max=c.duration;$("veTrimEnd").max=c.duration;$("veTrimStart").value=c.start;$("veTrimEnd").value=c.end;
+ $("veCutStart").max=c.duration;$("veCutEnd").max=c.duration;$("veCutStart").value=c.start.toFixed(1);$("veCutEnd").value=c.end.toFixed(1);
+ $("veStartValue").textContent=c.start.toFixed(1)+"s";$("veEndValue").textContent=c.end.toFixed(1)+"s";$("veSpeed").value=String(c.speed);$("veSpeedValue").textContent=c.speed+"×";
+ $("veEmpty").hidden=true;canvas.hidden=false;renderTracks();
+ loadClipMedia(c,c.start).catch(err=>say(err.message||"Could not load video preview."));
+}
 function setCanvasRatio(value){const parts=value.split(":").map(Number);const w=1280,h=Math.round(w*parts[1]/parts[0]);canvas.width=w;canvas.height=h;state.ratio=value;drawPreview()}
 function drawPreview(){
  if(!video.videoWidth)return;const W=canvas.width,H=canvas.height;ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
@@ -356,15 +384,8 @@ async function play(){
  try{
   for(let i=first;i<state.clips.length&&state.playing&&session===state.playSession;i++){
    const c=state.clips[i];state.selected=i;renderTracks();
-   video.pause();video.src=c.url;video.load();
-   await new Promise((resolve,reject)=>{
-    if(video.readyState>=1){resolve();return}
-    const ok=()=>{cleanup();resolve()},bad=()=>{cleanup();reject(new Error("Could not load "+c.name))};
-    const cleanup=()=>{video.removeEventListener("loadedmetadata",ok);video.removeEventListener("error",bad)};
-    video.addEventListener("loadedmetadata",ok,{once:true});video.addEventListener("error",bad,{once:true});
-   });
+   await loadClipMedia(c,c.start);
    if(!state.playing||session!==state.playSession)break;
-   video.currentTime=c.start;video.playbackRate=c.speed;drawPreview();updateTime();
    await video.play();
    await new Promise((resolve,reject)=>{
     const frame=()=>{
@@ -439,8 +460,10 @@ function moveClip(delta){const i=state.selected,j=i+delta;if(j<0||j>=state.clips
 $("veDelete").addEventListener("click",()=>{const c=selected();if(!c)return;saveHistory();state.clips.splice(state.selected,1);state.selected=state.clips.length?Math.min(state.selected,state.clips.length-1):-1;if(state.selected>=0)selectClip(state.selected);else{pause();canvas.hidden=true;$("veEmpty").hidden=false;renderTracks();$("veTime").textContent="00:00 / 00:00"}});
 $("veRatio").addEventListener("change",e=>setCanvasRatio(e.target.value));
 ["veText","veTextSize","veTextColor","veTextPosition","veFilter","veBrightness","veContrast","veSaturation","veBlur","veHue","veWarmth","veVignette","veGlow","veFadeIn","veFadeOut"].forEach(id=>$(id).addEventListener("input",()=>{const map={veTextSize:"veTextSizeValue",veBrightness:"veBrightnessValue",veContrast:"veContrastValue",veSaturation:"veSaturationValue",veBlur:"veBlurValue",veHue:"veHueValue",veWarmth:"veWarmthValue",veVignette:"veVignetteValue",veGlow:"veGlowValue",veFadeIn:"veFadeInValue",veFadeOut:"veFadeOutValue"};if(map[id])$(map[id]).textContent=$(id).value+(id==="veTextSize"||id==="veBlur"?"px":id==="veHue"?"°":id==="veFadeIn"||id==="veFadeOut"?"s":id==="veWarmth"||id==="veGlow"?"":"%");drawPreview();renderTracks()}));
+video.addEventListener("loadeddata",()=>{drawPreview();updateTime()});
+video.addEventListener("canplay",drawPreview);
 video.addEventListener("timeupdate",()=>{drawPreview();updateTime()});
-video.addEventListener("seeked",drawPreview);
+video.addEventListener("seeked",()=>{drawPreview();updateTime()});
 async function ensureAudioGraph(){
  if(!state.audioContext){
   const AC=window.AudioContext||window.webkitAudioContext;
@@ -478,21 +501,8 @@ async function exportVideo(){
   recorder.start(250);
   if(state.audioUrl){audio.currentTime=0;await audio.play();}
   for(let i=0;i<state.clips.length;i++){
-   const c=state.clips[i];state.selected=i;renderTracks();video.pause();video.src=c.url;video.load();
-   await new Promise((resolve,reject)=>{
-    if(video.readyState>=1){resolve();return}
-    const ok=()=>{cleanup();resolve()},bad=()=>{cleanup();reject(new Error("Could not load "+c.name+" for export."))};
-    const cleanup=()=>{video.removeEventListener("loadedmetadata",ok);video.removeEventListener("error",bad)};
-    video.addEventListener("loadedmetadata",ok,{once:true});video.addEventListener("error",bad,{once:true});
-   });
-   video.currentTime=c.start;
-   await new Promise((resolve,reject)=>{
-    if(Math.abs(video.currentTime-c.start)<.05){resolve();return}
-    const ok=()=>{video.removeEventListener("seeked",ok);resolve()};
-    video.addEventListener("seeked",ok,{once:true});
-    setTimeout(()=>{video.removeEventListener("seeked",ok);reject(new Error("Could not seek to the clip start."))},5000);
-   });
-   video.playbackRate=c.speed;drawPreview();await video.play();
+   const c=state.clips[i];state.selected=i;renderTracks();
+   await loadClipMedia(c,c.start);drawPreview();await video.play();
    await new Promise((resolve,reject)=>{
     const deadline=performance.now()+Math.max(15000,((c.end-c.start)/c.speed)*1000+10000);
     const frame=()=>{
