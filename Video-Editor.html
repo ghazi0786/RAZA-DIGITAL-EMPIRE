@@ -364,11 +364,11 @@ function renderTracks(){
 }
 async function loadClipMedia(c,seekTo=c.start){
  const token=++state.loadToken;
- video.pause();video.muted=true;video.playsInline=true;video.setAttribute("playsinline","");video.preload="auto";
+ video.pause();video.playsInline=true;video.setAttribute("playsinline","");
  if(video.src!==c.url||video.readyState<1){
   await new Promise((resolve,reject)=>{
    let settled=false;
-   const finish=(err)=>{if(settled)return;settled=true;video.removeEventListener("loadedmetadata",ready);video.removeEventListener("error",failed);clearTimeout(timer);err?reject(err):resolve()};
+   const finish=err=>{if(settled)return;settled=true;video.removeEventListener("loadedmetadata",ready);video.removeEventListener("error",failed);clearTimeout(timer);err?reject(err):resolve()};
    const ready=()=>finish(),failed=()=>finish(new Error("Could not load video: "+c.name));
    const timer=setTimeout(()=>finish(new Error("Video loading timed out: "+c.name)),15000);
    video.addEventListener("loadedmetadata",ready,{once:true});video.addEventListener("error",failed,{once:true});
@@ -376,29 +376,24 @@ async function loadClipMedia(c,seekTo=c.start){
    if(video.readyState>=1)finish();
   });
  }
- if(video.readyState<2){
-  await new Promise((resolve,reject)=>{
-   let settled=false;
-   const clean=()=>{video.removeEventListener("loadeddata",ready);video.removeEventListener("canplay",ready);video.removeEventListener("error",failed);clearTimeout(timer)};
-   const finish=err=>{if(settled)return;settled=true;clean();err?reject(err):resolve()};
-   const ready=()=>{if(video.readyState>=2)finish()};
-   const failed=()=>finish(new Error("Video frame could not be decoded."));
-   const timer=setTimeout(()=>finish(new Error("Video preview is taking too long to load. Please try another video format.")),15000);
-   video.addEventListener("loadeddata",ready);video.addEventListener("canplay",ready);video.addEventListener("error",failed);
-   if(video.readyState>=2)finish();
-  });
- }
  if(token!==state.loadToken||selected()!==c)return;
  video.playbackRate=c.speed;
  const target=Math.max(c.start,Math.min(c.end,Number(seekTo)||0));
  if(Math.abs(video.currentTime-target)>.025){
-  await new Promise((resolve,reject)=>{let done=false;const finish=err=>{if(done)return;done=true;video.removeEventListener("seeked",ok);clearTimeout(timer);err?reject(err):resolve()},ok=()=>finish(),timer=setTimeout(()=>finish(new Error("Could not move to the selected video position.")),5000);video.addEventListener("seeked",ok,{once:true});try{video.currentTime=target}catch(e){finish(e)}});
+  await new Promise((resolve,reject)=>{
+   let done=false;
+   const finish=err=>{if(done)return;done=true;video.removeEventListener("seeked",ok);video.removeEventListener("error",bad);clearTimeout(timer);err?reject(err):resolve()};
+   const ok=()=>finish(),bad=()=>finish(new Error("Could not seek in this video."));
+   const timer=setTimeout(()=>finish(new Error("Could not move to the selected video position.")),5000);
+   video.addEventListener("seeked",ok,{once:true});video.addEventListener("error",bad,{once:true});
+   try{video.currentTime=target}catch(e){finish(e)}
+  });
  }
  if(token!==state.loadToken||selected()!==c)return;
- await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+ await new Promise(resolve=>requestAnimationFrame(resolve));
  if(token!==state.loadToken||selected()!==c)return;
- if(!video.videoWidth||!video.videoHeight)throw new Error("This video format could not produce a preview frame. Try an MP4 video (H.264).");
- drawPreview();updateTime();
+ if(video.videoWidth&&video.videoHeight&&video.readyState>=2)drawPreview();
+ updateTime();
 }
 function selectClip(i){
  state.selected=i;const c=selected();if(!c)return;
@@ -427,14 +422,23 @@ async function play(){
  if(!state.clips.length||state.playing)return;
  const session=++state.playSession;
  const first=Math.max(0,state.selected);
+ const firstClip=state.clips[first];
+ if(!firstClip)return;
  state.playing=true;updateButtons();
- try{await ensureAudioGraph();if(state.audioUrl){audio.currentTime=0;await audio.play()}}catch{say("Audio controls are not supported in this browser; video preview will continue.")}
+ // Start video playback directly in the click gesture, before any await.
+ let firstPlay;
+ try{firstPlay=video.play()}catch(error){firstPlay=Promise.reject(error)}
+ const audioReady=ensureAudioGraph().then(()=>{if(state.audioUrl){audio.currentTime=0;return audio.play()}}).catch(()=>say("Audio controls are not supported in this browser; video preview will continue."));
  try{
+  await audioReady;
+  await firstPlay;
   for(let i=first;i<state.clips.length&&state.playing&&session===state.playSession;i++){
    const c=state.clips[i];state.selected=i;renderTracks();
-   await loadClipMedia(c,c.start);
-   if(!state.playing||session!==state.playSession)break;
-   await video.play();
+   if(i!==first){
+    await loadClipMedia(c,c.start);
+    if(!state.playing||session!==state.playSession)break;
+    await video.play();
+   }
    await new Promise((resolve,reject)=>{
     const frame=()=>{
      if(!state.playing||session!==state.playSession){resolve();return}
