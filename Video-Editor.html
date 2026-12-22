@@ -156,9 +156,9 @@
 .ve-tab span{direction:ltr!important;unicode-bidi:isolate}
 .ve-clip{direction:ltr!important;text-align:left!important;unicode-bidi:isolate}
 
-/* Keep the source video attached to the preview area so mobile browsers decode frames. */
+/* Keep the source video visible while its first preview frame is loading. */
 .ve-preview{position:relative}
-#veVideo{position:absolute!important;left:2px!important;top:2px!important;width:24px!important;height:24px!important;opacity:.01!important;pointer-events:none!important;z-index:0!important}
+#veVideo{position:absolute!important;inset:5px!important;width:calc(100% - 10px)!important;height:calc(100% - 10px)!important;object-fit:contain!important;opacity:1!important;pointer-events:none!important;z-index:0!important}
 #veCanvas,.ve-empty{position:relative;z-index:1}
 </style>
 </head>
@@ -405,12 +405,12 @@ function selectClip(i){
  $("veTrimStart").max=c.duration;$("veTrimEnd").max=c.duration;$("veTrimStart").value=c.start;$("veTrimEnd").value=c.end;
  $("veCutStart").max=c.duration;$("veCutEnd").max=c.duration;$("veCutStart").value=c.start.toFixed(1);$("veCutEnd").value=c.end.toFixed(1);
  $("veStartValue").textContent=c.start.toFixed(1)+"s";$("veEndValue").textContent=c.end.toFixed(1)+"s";$("veSpeed").value=String(c.speed);$("veSpeedValue").textContent=c.speed+"×";
- $("veEmpty").hidden=true;canvas.hidden=false;renderTracks();
+ $("veEmpty").hidden=true;canvas.hidden=true;renderTracks();
  loadClipMedia(c,c.start).catch(err=>say(err.message||"Could not load video preview."));
 }
 function setCanvasRatio(value){const parts=value.split(":").map(Number);const w=1280,h=Math.round(w*parts[1]/parts[0]);canvas.width=w;canvas.height=h;state.ratio=value;drawPreview()}
 function drawPreview(){
- if(!video.videoWidth)return;const W=canvas.width,H=canvas.height;ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
+ if(!video.videoWidth||!video.videoHeight)return;const W=canvas.width,H=canvas.height;ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
  const scale=Math.min(W/video.videoWidth,H/video.videoHeight),w=video.videoWidth*scale,h=video.videoHeight*scale;
  const now=timelinePosition(),clip=selected();let alpha=1;
  const fadeIn=Number($("veFadeIn").value)||0,fadeOut=Number($("veFadeOut").value)||0;
@@ -419,7 +419,7 @@ function drawPreview(){
  ctx.save();const warmth=Number($("veWarmth").value)||0;
  const filters=[$("veFilter").value,$("veBrightness").value+"%"==="100%"?"":"brightness("+$("veBrightness").value+"%)","contrast("+$("veContrast").value+"%)","saturate("+$("veSaturation").value+"%)","blur("+$("veBlur").value+"px)","hue-rotate("+$("veHue").value+"deg)",warmth>0?"sepia("+(warmth/250)+")":warmth<0?"hue-rotate("+(warmth/3)+"deg) saturate(1.1)":""] .filter(Boolean);
  ctx.globalAlpha=alpha;ctx.filter=filters.join(" ");ctx.shadowColor="rgba(255,255,255,.8)";ctx.shadowBlur=Number($("veGlow").value)||0;
- ctx.drawImage(video,(W-w)/2,(H-h)/2,w,h);ctx.restore();
+ ctx.drawImage(video,(W-w)/2,(H-h)/2,w,h);ctx.restore();canvas.hidden=false;
  const vignette=Number($("veVignette").value)||0;if(vignette){const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.18,W/2,H/2,Math.max(W,H)*.68);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,0,0,"+(vignette/100*.85)+")");ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
  if(state.overlayImage&&now>=state.overlayStart&&now<=state.overlayEnd){const ow=W*.28,oh=ow*state.overlayImage.height/state.overlayImage.width;ctx.drawImage(state.overlayImage,W-ow-24,24,ow,oh)}const layers=state.textClips.length?state.textClips.filter(t=>now>=t.start&&now<=t.end):($("veText").value?[{text:$("veText").value,start:0,end:99999,size:Number($("veTextSize").value),color:$("veTextColor").value,position:$("veTextPosition").value}]:[]);layers.forEach(layer=>{const txt=layer.text,size=layer.size;ctx.save();ctx.font="bold "+size+"px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.lineWidth=Math.max(2,size/13);ctx.strokeStyle="rgba(0,0,0,.75)";ctx.fillStyle=layer.color;const y=layer.position==="top"?size+20:layer.position==="bottom"?H-size-20:H/2;ctx.strokeText(txt,W/2,y,W-40);ctx.fillText(txt,W/2,y,W-40);ctx.restore()})
 }
@@ -450,7 +450,7 @@ async function play(){
  if(session===state.playSession){video.pause();audio.pause();state.playing=false;cancelAnimationFrame(state.raf);updateButtons();drawPreview();updateTime();if(!state.clips.length)return;}
 }
 function pause(){state.playing=false;state.playSession++;video.pause();audio.pause();state.audioTracks.forEach(t=>t.element.pause());cancelAnimationFrame(state.raf);updateButtons()}
-function addFiles(files){const list=Array.from(files||[]).filter(f=>f.type.startsWith("video/"));if(!list.length)return;list.forEach(file=>{const url=URL.createObjectURL(file);const v=document.createElement("video");v.preload="auto";v.muted=true;v.onloadedmetadata=()=>{const duration=Number.isFinite(v.duration)?v.duration:0;if(duration>0){state.clips.push({file,url,name:file.name,duration,start:0,end:duration,speed:1});if(state.selected<0)selectClip(0);renderTracks();updateTime();updateButtons();say("Added "+file.name)}else{URL.revokeObjectURL(url);say("This video could not be read.")}};v.onerror=()=>{URL.revokeObjectURL(url);say("Could not read "+file.name)};v.src=url;v.load()});$("veVideoFiles").value=""}
+function addFiles(files){const list=Array.from(files||[]).filter(f=>f.type.startsWith("video/"));if(!list.length)return;list.forEach(file=>{const url=URL.createObjectURL(file);const v=document.createElement("video");v.preload="auto";v.muted=true;v.onloadedmetadata=()=>{const duration=Number.isFinite(v.duration)?v.duration:0;if(duration>0){state.clips.push({file,url,name:file.name,duration,start:0,end:duration,speed:1});say("Added "+file.name);if(state.selected<0)selectClip(0);renderTracks();updateTime();updateButtons();}else{URL.revokeObjectURL(url);say("This video could not be read.")}};v.onerror=()=>{URL.revokeObjectURL(url);say("Could not read "+file.name)};v.src=url;v.load()});$("veVideoFiles").value=""}
 $("veAddVideo").addEventListener("click",()=>$("veVideoFiles").click());
 $("veVideoFiles").addEventListener("change",e=>addFiles(e.target.files));
 $("veAddAudio").addEventListener("click",()=>$("veAudioFile").click());
