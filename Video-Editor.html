@@ -176,12 +176,12 @@
   </nav>
 <main class="ve-main">
   <a class="calc-back-link" href="index.html#category-digital-tools" id="backHome">← <span data-i18n="back">Back to Tools</span></a>
-  <h2 class="ve-heading">Video Editor</h2>
+  <h2 class="ve-heading" id="veHeading">Video Editor</h2>
   <section class="ve-card" aria-label="Video Editor">
     <div class="ve-workspace">
       <div class="ve-stage">
         <div class="ve-stage-top">
-          <span class="ve-stage-label">VIDEO PREVIEW</span>
+          <span class="ve-stage-label" id="veStageLabel">VIDEO PREVIEW</span>
           <div class="ve-actions">
             <button class="ve-btn" id="veAddVideo" type="button">＋ Add Video</button>
             <button class="ve-btn" id="veAddAudio" type="button">♫ Add Music</button>
@@ -201,7 +201,7 @@
         </div>
       </div>
       <section class="ve-timeline-panel" aria-label="Project timeline">
-        <div class="ve-row"><h3 style="margin:0">Timeline</h3><div class="ve-actions">
+        <div class="ve-row"><h3 id="veTimelineTitle" style="margin:0">Timeline</h3><div class="ve-actions">
           <button class="ve-btn" id="veUndo" type="button" disabled>Undo</button>
           <button class="ve-btn" id="veSplit" type="button" disabled>Split</button>
           <button class="ve-btn" id="veMoveLeft" type="button" disabled>← Move</button>
@@ -214,8 +214,8 @@
           <div class="ve-track"><span class="ve-track-name">OVERLAY</span><div class="ve-track-content" id="veOverlayTrack"><span class="ve-note">Add an image overlay.</span></div></div>
           <div class="ve-track"><span class="ve-track-name">TEXT</span><div class="ve-track-content" id="veTextTrack"><span class="ve-note">Add timed text clips.</span></div></div>
         </div>
-        <div class="ve-control" style="margin-top:9px"><label for="vePlayhead">Timeline playhead <output id="vePlayheadValue">00:00</output></label><input id="vePlayhead" type="range" min="0" max="0" step="0.1" value="0"></div>
-        <p class="ve-note">Drag video clips to reorder. Tap a clip to select it. Move the playhead to preview the edit.</p>
+        <div class="ve-control" style="margin-top:9px"><label id="vePlayheadLabel" for="vePlayhead">Timeline playhead <output id="vePlayheadValue">00:00</output></label><input id="vePlayhead" type="range" min="0" max="0" step="0.1" value="0"></div>
+        <p class="ve-note" id="veTimelineHelp">Drag video clips to reorder. Tap a clip to select it. Move the playhead to preview the edit.</p>
       </section>
       <input class="ve-file" id="veVideoFiles" type="file" accept="video/*" multiple>
       <input class="ve-file" id="veAudioFile" type="file" accept="audio/*" multiple>
@@ -223,13 +223,13 @@
 
             <div class="ve-panel-stack">
       <section class="ve-panel" data-panel="audio">
-        <h3 class="ve-panel-title">Audio Tracks</h3>
+        <h3 class="ve-panel-title" id="veAudioTitle">Audio Tracks</h3>
         <div class="ve-actions"><button class="ve-btn" id="veAudioAddPanel" type="button">＋ Add Audio Track</button></div>
-        <p class="ve-note">Add multiple music or sound files. Each track has its own timeline position and can be removed independently.</p>
+        <p class="ve-note" id="veAudioHelp">Add multiple music or sound files. Each track has its own timeline position and can be removed independently.</p>
         <div id="veAudioControls" class="ve-controls" style="margin-top:10px"></div>
       </section>
       <section class="ve-panel active" data-panel="clip">
-        <h3 class="ve-panel-title">Clip Editing</h3>
+        <h3 class="ve-panel-title" id="veClipTitle">Clip Editing</h3>
         
 
         <div class="ve-controls">
@@ -245,7 +245,7 @@
         </div>
       </section>
       <section class="ve-panel" data-panel="text">
-        <h3 class="ve-panel-title">Text & Titles</h3>
+        <h3 class="ve-panel-title" id="veTextTitle">Text & Titles</h3>
         <div class="ve-controls">
           <div class="ve-control"><label for="veText">Text overlay</label><input id="veText" type="text" maxlength="100" placeholder="Type your title..."><button class="ve-btn" id="veAddTextClip" type="button" style="margin-top:8px">＋ Add Text Clip</button></div>
           <div class="ve-control"><label for="veTextStart">Text start (seconds)</label><input id="veTextStart" type="number" min="0" step="0.1" value="0"></div>
@@ -256,7 +256,7 @@
         </div>
       </section>
       <section class="ve-panel" data-panel="filters">
-        <h3 class="ve-panel-title">Filters & Adjustments</h3>
+        <h3 class="ve-panel-title" id="veFiltersTitle">Filters & Adjustments</h3>
         <div class="ve-controls">
           <div class="ve-control"><label for="veFilter">Filter</label><select id="veFilter"><option value="none">Original</option><option value="grayscale(1)">Black & White</option><option value="sepia(.8)">Vintage</option><option value="saturate(1.7)">Vivid</option><option value="contrast(1.25) saturate(1.15)">Cinema</option><option value="hue-rotate(35deg) saturate(1.3)">Cool Tone</option></select></div>
           <div class="ve-control"><label for="veBrightness">Brightness <output id="veBrightnessValue">100%</output></label><input id="veBrightness" type="range" min="40" max="180" value="100"></div>
@@ -272,7 +272,7 @@
         </div>
       </section>
       <section class="ve-panel" data-panel="export">
-        <h3 class="ve-panel-title">Export Video</h3>
+        <h3 class="ve-panel-title" id="veExportTitle">Export Video</h3>
         <div class="ve-export">
           <button class="ve-btn primary" id="veExport" type="button" disabled>Export & Download</button>
           <span id="veExportLabel" style="font-size:12px;color:#cbd8f2">WebM video · local browser export</span>
@@ -307,7 +307,7 @@ const words = {
  en:{back:"Back",home:"Home",games:"Games",apps:"Apps",wallpapers:"Images",tools:"Tools",islamic:"Islamic",about:"About Us",privacy:"Privacy Policy",share:"Share Website",contact:"Contact Us",language:"Language: English"},
  ur:{back:"واپس",home:"ہوم",games:"گیمز",apps:"ایپس",wallpapers:"تصاویر",tools:"ٹولز",islamic:"اسلامی",about:"ہمارے بارے میں",privacy:"رازداری کی پالیسی",share:"ویب سائٹ شیئر کریں",contact:"رابطہ کریں",language:"زبان: اردو"}
 };
-function say(message){$("veStatus").textContent=message}
+function say(message){const map={"Video clip order updated.":"ویڈیو حصے کی ترتیب تبدیل ہوگئی۔","Clip split. Select either part and use its × button or Delete.":"ویڈیو کے حصے ہوگئے۔ کسی حصے کو منتخب کرکے × یا حذف کریں دبائیں۔","Video part deleted.":"ویڈیو کا حصہ حذف ہوگیا۔","Move the playhead inside the clip before splitting.":"حصے کرنے سے پہلے پلے ہیڈ کو ویڈیو کے اندر رکھیں۔","Type text before adding a text clip.":"تحریر شامل کرنے سے پہلے کچھ لکھیں۔","Text end must be after its start.":"تحریر کا اختتام اس کے آغاز کے بعد ہونا چاہیے۔","Last timeline change undone.":"آخری تبدیلی واپس ہوگئی۔"};$("veStatus").textContent=state.language==="ur"?(map[message]||message):message}
 function fmt(s){if(!Number.isFinite(s))s=0;return Math.floor(s/60).toString().padStart(2,"0")+":"+Math.floor(s%60).toString().padStart(2,"0")}
 function selected(){return state.clips[state.selected]||null}
 function saveHistory(){state.history.push(state.clips.map(c=>({...c})));if(state.history.length>30)state.history.shift();$("veUndo").disabled=false}
@@ -324,9 +324,9 @@ function renderTracks(){
   const wrap=document.createElement("div");wrap.className="ve-clip-wrap";wrap.draggable=true;
   const b=document.createElement("button");b.type="button";b.className="ve-clip"+(i===state.selected?" active":"");
   const name=document.createElement("strong");name.textContent=c.name;
-  const small=document.createElement("small");small.textContent="Part "+(i+1)+" · "+fmt(c.end-c.start)+" · "+c.speed+"×";
+  const small=document.createElement("small");small.textContent=(state.language==="ur"?"حصہ ":"Part ")+(i+1)+" · "+fmt(c.end-c.start)+" · "+c.speed+"×";
   b.append(name,small);b.addEventListener("click",()=>selectClip(i));
-  const del=document.createElement("button");del.type="button";del.className="ve-clip-delete";del.textContent="×";del.title="Delete this video part";del.setAttribute("aria-label","Delete video part "+(i+1));del.addEventListener("click",e=>{e.stopPropagation();removeClipAt(i)});
+  const del=document.createElement("button");del.type="button";del.className="ve-clip-delete";del.textContent="×";del.title=state.language==="ur"?"یہ ویڈیو حصہ حذف کریں":"Delete this video part";del.setAttribute("aria-label",(state.language==="ur"?"ویڈیو حصہ حذف کریں ":"Delete video part ")+(i+1));del.addEventListener("click",e=>{e.stopPropagation();removeClipAt(i)});
   wrap.append(b,del);
   wrap.addEventListener("dragstart",e=>{e.dataTransfer.setData("text/plain",String(i));e.dataTransfer.effectAllowed="move"});
   wrap.addEventListener("dragover",e=>{e.preventDefault();e.dataTransfer.dropEffect="move"});
@@ -549,7 +549,24 @@ const menuButton=$("menuButton"),menuPanel=$("menuPanel");
 function closeMenu(){menuPanel.hidden=true;menuButton.setAttribute("aria-expanded","false")}
 menuButton.addEventListener("click",()=>{menuPanel.hidden=!menuPanel.hidden;menuButton.setAttribute("aria-expanded",String(!menuPanel.hidden))});
 document.addEventListener("click",event=>{if(!menuPanel.hidden&&!menuPanel.contains(event.target)&&!menuButton.contains(event.target))closeMenu()});
-function applyLanguage(){const t=words[state.language];$("languageButton").textContent=t.language;document.querySelectorAll("[data-i18n],[data-nav]").forEach(el=>{const k=el.getAttribute("data-i18n")||el.getAttribute("data-nav");if(t[k])el.textContent=t[k]});document.querySelectorAll("[data-menu]").forEach(el=>{const k=el.getAttribute("data-menu");if(t[k])el.textContent=t[k]});document.documentElement.lang=state.language;document.documentElement.dir=state.language==="ur"?"rtl":"ltr"}
+function applyLanguage(){
+ const ur=state.language==="ur",main=$(".ve-main");$("languageButton").textContent=words[state.language].language;
+ // Only this editor is translated; shared header, navigation and footer remain untouched.
+ main.lang=state.language;main.dir=ur?"rtl":"ltr";
+ const set=(id,en,urdu)=>{const el=$(id);if(el)el.textContent=ur?urdu:en};
+ const fixed={backHome:["← Back to Tools","← واپس ٹولز پر"],veHeading:["Video Editor","ویڈیو ایڈیٹر"],veStageLabel:["VIDEO PREVIEW","ویڈیو کا پیش منظر"],veAddVideo:["＋ Add Video","＋ ویڈیو شامل کریں"],veAddAudio:["♫ Add Music","♫ موسیقی شامل کریں"],veAddOverlay:["▧ Add Overlay","▧ اوورلے شامل کریں"],vePlay:["▶ Play","▶ چلائیں"],vePause:["Ⅱ Pause","Ⅱ روکیں"],veStop:["■ Stop","■ بند کریں"],veTimelineTitle:["Timeline","ٹائم لائن"],veUndo:["Undo","واپس کریں"],veSplit:["Split","حصے کریں"],veMoveLeft:["← Move","← بائیں کریں"],veMoveRight:["Move →","دائیں کریں →"],veDelete:["Delete","حذف کریں"],vePlayheadLabel:["Timeline playhead","ٹائم لائن کی پوزیشن"],veTimelineHelp:["Drag video clips to reorder. Tap a clip to select it. Move the playhead to preview the edit.","ویڈیو حصوں کی ترتیب بدلنے کے لیے انہیں کھینچیں۔ حصہ منتخب کرنے کے لیے اس پر ٹیپ کریں۔ تبدیلی دیکھنے کے لیے پلے ہیڈ آگے پیچھے کریں۔"],veAudioTitle:["Audio Tracks","آڈیو ٹریکس"],veAudioAddPanel:["＋ Add Audio Track","＋ آڈیو ٹریک شامل کریں"],veAudioHelp:["Add multiple music or sound files. Each track has its own timeline position and can be removed independently.","متعدد موسیقی یا آواز کی فائلیں شامل کریں۔ ہر ٹریک کی اپنی جگہ ہے اور اسے الگ حذف کیا جا سکتا ہے۔"],veClipTitle:["Clip Editing","ویڈیو حصے کی ایڈیٹنگ"],veTextTitle:["Text & Titles","تحریر اور عنوانات"],veFiltersTitle:["Filters & Adjustments","فلٹرز اور تبدیلیاں"],veExportTitle:["Export Video","ویڈیو ایکسپورٹ کریں"],veCutRange:["Cut Selected Range","منتخب حصہ کاٹیں"],veAddTextClip:["＋ Add Text Clip","＋ تحریر شامل کریں"],veExport:["Export & Download","ایکسپورٹ اور ڈاؤن لوڈ"]};
+ Object.entries(fixed).forEach(([id,v])=>set(id,v[0],v[1]));
+ const labels={veTrimStart:["Trim start","شروع سے تراشیں"],veTrimEnd:["Trim end","آخر سے تراشیں"],veSpeed:["Playback speed","چلانے کی رفتار"],veCutStart:["Cut from (seconds)","یہاں سے کاٹیں (سیکنڈ)"],veCutEnd:["Cut to (seconds)","یہاں تک کاٹیں (سیکنڈ)"],veVideoVolume:["Original video sound","اصل ویڈیو کی آواز"],veMusicVolume:["Added music sound","شامل موسیقی کی آواز"],veRatio:["Canvas ratio","ویڈیو کا تناسب"],veText:["Text overlay","ویڈیو پر تحریر"],veTextStart:["Text start (seconds)","تحریر کا آغاز (سیکنڈ)"],veTextEnd:["Text end (seconds)","تحریر کا اختتام (سیکنڈ)"],veTextSize:["Text size","تحریر کا سائز"],veTextColor:["Text color","تحریر کا رنگ"],veTextPosition:["Text position","تحریر کی جگہ"],veFilter:["Filter","فلٹر"],veBrightness:["Brightness","روشنی"],veContrast:["Contrast","کنٹراسٹ"],veSaturation:["Saturation","رنگوں کی گہرائی"],veBlur:["Blur","دھندلا پن"],veHue:["Hue","رنگ کی تبدیلی"],veWarmth:["Color Temperature","رنگوں کی گرمی"],veVignette:["Vignette","کناروں کا سایہ"],veGlow:["Glow","چمک"],veFadeIn:["Fade In","آہستہ ظاہر کریں"],veFadeOut:["Fade Out","آہستہ غائب کریں"]};
+ Object.entries(labels).forEach(([id,v])=>{const el=main.querySelector('label[for="'+id+'"]');if(el){const out=el.querySelector("output");el.childNodes[0].textContent=(ur?v[1]:v[0])+" ";if(out)el.append(out)}});
+ const opts={veTextPosition:[["Top","اوپر"],["Center","درمیان"],["Bottom","نیچے"]],veFilter:[["Original","اصل"],["Black & White","سیاہ و سفید"],["Vintage","قدیمی انداز"],["Vivid","شوخ رنگ"],["Cinema","سنیما"],["Cool Tone","ٹھنڈا رنگ"]],veRatio:[["16:9 Landscape","16:9 افقی"],["9:16 Portrait","9:16 عمودی"],["1:1 Square","1:1 مربع"],["4:5 Social","4:5 سوشل"],["4:3 Classic","4:3 کلاسک"]]};
+ Object.entries(opts).forEach(([id,a])=>{const el=$(id);if(el)Array.from(el.options).forEach((o,i)=>{if(a[i])o.textContent=ur?a[i][1]:a[i][0]})});
+ const names=main.querySelectorAll(".ve-track-name");["VIDEO","AUDIO","OVERLAY","TEXT"].forEach((v,i)=>{if(names[i])names[i].textContent=ur?["ویڈیو","آڈیو","اوورلے","تحریر"][i]:v});
+ const notes=main.querySelectorAll(".ve-track-content .ve-note");const noteText=ur?["آپ کی ویڈیو کے حصے یہاں نظر آئیں گے۔","اپنے آلے سے موسیقی شامل کریں۔","تصویر کا اوورلے شامل کریں۔","وقت کے مطابق تحریر شامل کریں۔"]:["Your video clips appear here.","Add music from your device.","Add an image overlay.","Add timed text clips."];notes.forEach((n,i)=>{if(noteText[i])n.textContent=noteText[i]});
+ const tabs=main.querySelectorAll(".ve-tab span:last-child");["Edit","Audio","Text","Effects","Export"].forEach((v,i)=>{if(tabs[i])tabs[i].textContent=ur?["ایڈیٹ","آڈیو","تحریر","ایفیکٹس","ایکسپورٹ"][i]:v});
+ set("veEmpty","Add a video from your device to start editing.","ایڈیٹنگ شروع کرنے کے لیے اپنے آلے سے ویڈیو شامل کریں۔");set("veStatus","Your media stays on your device.","آپ کی میڈیا فائلیں اسی آلے میں رہتی ہیں۔");
+ const exp=$("veExportLabel");if(exp)exp.textContent=ur?"WebM ویڈیو · براؤزر میں ایکسپورٹ":"WebM video · local browser export";
+ const expNote=main.querySelector(".ve-panel[data-panel='export'] .ve-note");if(expNote)expNote.textContent=ur?"ایکسپورٹ سے WebM ویڈیو بنے گی۔ ویڈیو اور آڈیو فائلیں اسی براؤزر میں پروسیس ہوتی ہیں، ویب سائٹ پر اپ لوڈ نہیں ہوتیں۔ بڑی ویڈیو میں وقت اور ڈیوائس کی میموری درکار ہو سکتی ہے۔":"Export creates a WebM video in supported browsers. All selected video and audio files are processed in your browser and are not uploaded to this website. Large projects may take time and need available device memory.";
+}
 try{state.language=localStorage.getItem("rde-language")==="ur"?"ur":"en"}catch{}
 applyLanguage();
 $("languageButton").addEventListener("click",()=>{state.language=state.language==="en"?"ur":"en";try{localStorage.setItem("rde-language",state.language)}catch{}applyLanguage();closeMenu()});
