@@ -167,6 +167,7 @@
           <div class="ve-actions">
             <button class="ve-btn" id="veAddVideo" type="button">＋ Add Video</button>
             <button class="ve-btn" id="veAddAudio" type="button">♫ Add Music</button>
+            <button class="ve-btn" id="veAddOverlay" type="button">▧ Add Overlay</button>
           </div>
         </div>
         <div class="ve-preview"><canvas id="veCanvas" width="1280" height="720" hidden></canvas><div class="ve-empty" id="veEmpty">Add a video from your device to start editing.</div></div>
@@ -183,6 +184,7 @@
       </div>
       <input class="ve-file" id="veVideoFiles" type="file" accept="video/*" multiple>
       <input class="ve-file" id="veAudioFile" type="file" accept="audio/*">
+      <input class="ve-file" id="veOverlayFile" type="file" accept="image/*">
       <div class="ve-panel-stack">
       <section class="ve-panel active" data-panel="timeline">
         <div class="ve-row"><h3 style="margin:0">Timeline</h3><div class="ve-actions">
@@ -195,9 +197,11 @@
         <div class="ve-track-list" style="margin-top:10px">
           <div class="ve-track"><span class="ve-track-name">VIDEO</span><div class="ve-track-content" id="veVideoTrack"><span class="ve-note">Your video clips appear here.</span></div></div>
           <div class="ve-track"><span class="ve-track-name">AUDIO</span><div class="ve-track-content" id="veAudioTrack"><span class="ve-note">Add music from your device.</span></div></div>
-          <div class="ve-track"><span class="ve-track-name">TEXT</span><div class="ve-track-content" id="veTextTrack"><span class="ve-note">Text overlay is applied to the video.</span></div></div>
+          <div class="ve-track"><span class="ve-track-name">OVERLAY</span><div class="ve-track-content" id="veOverlayTrack"><span class="ve-note">Add an image overlay.</span></div></div>
+          <div class="ve-track"><span class="ve-track-name">TEXT</span><div class="ve-track-content" id="veTextTrack"><span class="ve-note">Add timed text clips.</span></div></div>
         </div>
-        <p class="ve-note">Select a clip to edit it. Split uses the current preview position; use Move to change clip order.</p>
+        <div class="ve-control" style="margin-top:9px"><label for="vePlayhead">Timeline playhead <output id="vePlayheadValue">00:00</output></label><input id="vePlayhead" type="range" min="0" max="0" step="0.1" value="0"></div>
+        <p class="ve-note">Drag video clips to reorder. Tap a clip to select it. Move the playhead to preview the edit.</p>
       </section>
       <section class="ve-panel" data-panel="clip">
         <h3 class="ve-panel-title">Clip Editing</h3>
@@ -216,7 +220,9 @@
       <section class="ve-panel" data-panel="text">
         <h3 class="ve-panel-title">Text & Titles</h3>
         <div class="ve-controls">
-          <div class="ve-control"><label for="veText">Text overlay</label><input id="veText" type="text" maxlength="100" placeholder="Type your title..."></div>
+          <div class="ve-control"><label for="veText">Text overlay</label><input id="veText" type="text" maxlength="100" placeholder="Type your title..."><button class="ve-btn" id="veAddTextClip" type="button" style="margin-top:8px">＋ Add Text Clip</button></div>
+          <div class="ve-control"><label for="veTextStart">Text start (seconds)</label><input id="veTextStart" type="number" min="0" step="0.1" value="0"></div>
+          <div class="ve-control"><label for="veTextEnd">Text end (seconds)</label><input id="veTextEnd" type="number" min="0" step="0.1" value="5"></div>
           <div class="ve-control"><label for="veTextSize">Text size <output id="veTextSizeValue">48px</output></label><input id="veTextSize" type="range" min="18" max="110" value="48"></div>
           <div class="ve-control"><label for="veTextColor">Text color</label><input id="veTextColor" type="color" value="#ffffff"></div>
           <div class="ve-control"><label for="veTextPosition">Text position</label><select id="veTextPosition"><option value="top">Top</option><option value="center" selected>Center</option><option value="bottom">Bottom</option></select></div>
@@ -262,7 +268,7 @@
 "use strict";
 const $ = id => document.getElementById(id);
 const video = $("veVideo"), audio = $("veAudio"), canvas = $("veCanvas"), ctx = canvas.getContext("2d");
-const state = {clips:[],history:[],selected:-1,audioUrl:"",audioName:"",audioFile:null,playing:false,raf:0,playSession:0,exporting:false,ratio:"16:9",language:"en",text:"",audioContext:null,videoSource:null,audioSource:null,videoGain:null,audioGain:null,exportDestination:null};
+const state = {clips:[],history:[],selected:-1,audioUrl:"",audioName:"",audioFile:null,textClips:[],overlayUrl:"",overlayImage:null,overlayName:"",overlayStart:0,overlayEnd:99999,playing:false,raf:0,playSession:0,exporting:false,ratio:"16:9",language:"en",text:"",audioContext:null,videoSource:null,audioSource:null,videoGain:null,audioGain:null,exportDestination:null};
 const words = {
  en:{back:"Back",home:"Home",games:"Games",apps:"Apps",wallpapers:"Images",tools:"Tools",islamic:"Islamic",about:"About Us",privacy:"Privacy Policy",share:"Share Website",contact:"Contact Us",language:"Language: English"},
  ur:{back:"واپس",home:"ہوم",games:"گیمز",apps:"ایپس",wallpapers:"تصاویر",tools:"ٹولز",islamic:"اسلامی",about:"ہمارے بارے میں",privacy:"رازداری کی پالیسی",share:"ویب سائٹ شیئر کریں",contact:"رابطہ کریں",language:"زبان: اردو"}
@@ -273,14 +279,18 @@ function selected(){return state.clips[state.selected]||null}
 function saveHistory(){state.history.push(state.clips.map(c=>({...c})));if(state.history.length>30)state.history.shift();$("veUndo").disabled=false}
 function undoEdit(){if(!state.history.length)return;state.clips=state.history.pop();state.selected=state.clips.length?Math.min(Math.max(0,state.selected),state.clips.length-1):-1;if(selected())selectClip(state.selected);else{pause();canvas.hidden=true;$("veEmpty").hidden=false;renderTracks()}$("veUndo").disabled=!state.history.length;say("Last timeline change undone.")}
 function totalDuration(){return state.clips.reduce((n,c)=>n+Math.max(0,c.end-c.start)/c.speed,0)}
-function updateTime(){const c=selected();$("veTime").textContent=fmt(c?video.currentTime-c.start:0)+" / "+fmt(c?c.end-c.start:0)}
+function timelinePosition(){let t=0;for(let i=0;i<state.selected;i++){const c=state.clips[i];if(c)t+=Math.max(0,c.end-c.start)/c.speed}const c=selected();return t+(c?Math.max(0,video.currentTime-c.start)/c.speed:0)}
+function seekTimeline(value){let t=Math.max(0,Math.min(Number(value)||0,totalDuration()));for(let i=0;i<state.clips.length;i++){const c=state.clips[i],d=Math.max(0,c.end-c.start)/c.speed;if(t<=d||i===state.clips.length-1){selectClip(i);video.currentTime=Math.min(c.end,c.start+t*c.speed);drawPreview();updateTime();return}t-=d}}
+function updateTime(){const c=selected();$("veTime").textContent=fmt(timelinePosition())+" / "+fmt(totalDuration());const p=$("vePlayhead");if(p){p.max=totalDuration();p.value=Math.min(totalDuration(),timelinePosition());$("vePlayheadValue").textContent=fmt(Number(p.value))}}
 function updateButtons(){const has=state.clips.length>0, c=selected();$("veUndo").disabled=!state.history.length||state.exporting;["vePlay","vePause","veStop","veExport"].forEach(id=>$(id).disabled=!has||state.exporting);["veSplit","veMoveLeft","veMoveRight","veDelete"].forEach(id=>$(id).disabled=!c||state.exporting);$("veCutRange").disabled=!c||state.exporting;$("veMoveLeft").disabled=!c||state.selected<=0||state.exporting;$("veMoveRight").disabled=!c||state.selected>=state.clips.length-1||state.exporting}
 function renderTracks(){
  const track=$("veVideoTrack");track.textContent="";
  if(!state.clips.length)track.innerHTML='<span class="ve-note">Your video clips appear here.</span>';
- state.clips.forEach((c,i)=>{const b=document.createElement("button");b.type="button";b.className="ve-clip"+(i===state.selected?" active":"");b.innerHTML="";const name=document.createElement("strong");name.textContent=c.name;const small=document.createElement("small");small.textContent=fmt(c.end-c.start)+" · "+c.speed+"×";b.append(name,small);b.addEventListener("click",()=>selectClip(i));track.append(b)});
+ state.clips.forEach((c,i)=>{const b=document.createElement("button");b.type="button";b.draggable=true;b.className="ve-clip"+(i===state.selected?" active":"");const name=document.createElement("strong");name.textContent=c.name;const small=document.createElement("small");small.textContent=fmt(c.end-c.start)+" · "+c.speed+"×";b.append(name,small);b.addEventListener("click",()=>selectClip(i));b.addEventListener("dragstart",e=>{e.dataTransfer.setData("text/plain",String(i));e.dataTransfer.effectAllowed="move"});b.addEventListener("dragover",e=>{e.preventDefault();e.dataTransfer.dropEffect="move"});b.addEventListener("drop",e=>{e.preventDefault();const from=Number(e.dataTransfer.getData("text/plain"));if(!Number.isInteger(from)||from===i||!state.clips[from])return;saveHistory();const moved=state.clips.splice(from,1)[0];state.clips.splice(i,0,moved);state.selected=i;renderTracks();selectClip(i);say("Video clip order updated.")});track.append(b)});
  $("veAudioTrack").textContent="";if(state.audioName){const b=document.createElement("div");b.className="ve-clip active";b.textContent="♫ "+state.audioName;$("veAudioTrack").append(b)}else $("veAudioTrack").innerHTML='<span class="ve-note">Add music from your device.</span>';
- $("veTextTrack").textContent="";const t=$("veText").value;if(t){const b=document.createElement("div");b.className="ve-clip";b.textContent="T "+t;$("veTextTrack").append(b)}else $("veTextTrack").innerHTML='<span class="ve-note">Text overlay is applied to the video.</span>';
+ $("veOverlayTrack").textContent="";if(state.overlayName){const b=document.createElement("div");b.className="ve-clip active";b.textContent="▧ "+state.overlayName+" · "+fmt(state.overlayStart)+"–"+fmt(state.overlayEnd);$("veOverlayTrack").append(b)}else $("veOverlayTrack").innerHTML='<span class="ve-note">Add an image overlay.</span>';
+ $("veTextTrack").textContent="";if(state.textClips.length){state.textClips.forEach((t,i)=>{const b=document.createElement("button");b.type="button";b.className="ve-clip";b.textContent="T "+t.text+" · "+fmt(t.start)+"–"+fmt(t.end);b.addEventListener("click",()=>{$("veText").value=t.text;$("veTextStart").value=t.start;$("veTextEnd").value=t.end;$("veTextSize").value=t.size;$("veTextColor").value=t.color;$("veTextPosition").value=t.position;drawPreview()});$("veTextTrack").append(b)})}else $("veTextTrack").innerHTML='<span class="ve-note">Add timed text clips.</span>';
+ const ph=$("vePlayhead");if(ph){ph.max=totalDuration();ph.value=Math.min(totalDuration(),timelinePosition());$("vePlayheadValue").textContent=fmt(Number(ph.value))}
  updateButtons()
 }
 function selectClip(i){state.selected=i;const c=selected();if(!c)return;video.pause();video.src=c.url;video.load();video.onloadedmetadata=()=>{video.currentTime=Math.min(c.end,Math.max(c.start,c.start));video.playbackRate=c.speed;drawPreview();updateTime()};$("veTrimStart").max=c.duration;$("veTrimEnd").max=c.duration;$("veTrimStart").value=c.start;$("veTrimEnd").value=c.end;$("veCutStart").max=c.duration;$("veCutEnd").max=c.duration;$("veCutStart").value=c.start.toFixed(1);$("veCutEnd").value=c.end.toFixed(1);$("veStartValue").textContent=c.start.toFixed(1)+"s";$("veEndValue").textContent=c.end.toFixed(1)+"s";$("veSpeed").value=String(c.speed);$("veSpeedValue").textContent=c.speed+"×";$("veEmpty").hidden=true;canvas.hidden=false;renderTracks()}
@@ -290,7 +300,7 @@ function drawPreview(){
  const scale=Math.min(W/video.videoWidth,H/video.videoHeight),w=video.videoWidth*scale,h=video.videoHeight*scale;
  ctx.save();const filters=[$("veFilter").value,$("veBrightness").value+"%"==="100%"?"":"brightness("+$("veBrightness").value+"%)","contrast("+$("veContrast").value+"%)","saturate("+$("veSaturation").value+"%)"].filter(Boolean);ctx.filter=filters.join(" ");
  ctx.drawImage(video,(W-w)/2,(H-h)/2,w,h);ctx.restore();
- const txt=$("veText").value;if(txt){const size=Number($("veTextSize").value);ctx.save();ctx.font="bold "+size+"px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.lineWidth=Math.max(2,size/13);ctx.strokeStyle="rgba(0,0,0,.75)";ctx.fillStyle=$("veTextColor").value;const y=$("veTextPosition").value==="top"?size+20:$("veTextPosition").value==="bottom"?H-size-20:H/2;ctx.strokeText(txt,W/2,y, W-40);ctx.fillText(txt,W/2,y,W-40);ctx.restore()}
+ const now=timelinePosition();if(state.overlayImage&&now>=state.overlayStart&&now<=state.overlayEnd){const ow=W*.28,oh=ow*state.overlayImage.height/state.overlayImage.width;ctx.drawImage(state.overlayImage,W-ow-24,24,ow,oh)}const layers=state.textClips.length?state.textClips.filter(t=>now>=t.start&&now<=t.end):($("veText").value?[{text:$("veText").value,start:0,end:99999,size:Number($("veTextSize").value),color:$("veTextColor").value,position:$("veTextPosition").value}]:[]);layers.forEach(layer=>{const txt=layer.text,size=layer.size;ctx.save();ctx.font="bold "+size+"px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.lineWidth=Math.max(2,size/13);ctx.strokeStyle="rgba(0,0,0,.75)";ctx.fillStyle=layer.color;const y=layer.position==="top"?size+20:layer.position==="bottom"?H-size-20:H/2;ctx.strokeText(txt,W/2,y,W-40);ctx.fillText(txt,W/2,y,W-40);ctx.restore()})
 }
 async function play(){
  if(!state.clips.length||state.playing)return;
@@ -330,6 +340,10 @@ function addFiles(files){const list=Array.from(files||[]).filter(f=>f.type.start
 $("veAddVideo").addEventListener("click",()=>$("veVideoFiles").click());
 $("veVideoFiles").addEventListener("change",e=>addFiles(e.target.files));
 $("veAddAudio").addEventListener("click",()=>$("veAudioFile").click());
+$("veAddOverlay").addEventListener("click",()=>$("veOverlayFile").click());
+$("veOverlayFile").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;if(state.overlayUrl)URL.revokeObjectURL(state.overlayUrl);state.overlayUrl=URL.createObjectURL(f);state.overlayName=f.name;const img=new Image();img.onload=()=>{state.overlayImage=img;state.overlayStart=timelinePosition();state.overlayEnd=totalDuration()||99999;drawPreview();renderTracks();say("Image overlay added to the preview and export.")};img.onerror=()=>say("Could not load this image overlay.");img.src=state.overlayUrl;e.target.value=""});
+$("veAddTextClip").addEventListener("click",()=>{const text=$("veText").value.trim();if(!text){say("Type text before adding a text clip.");return}const start=Math.max(0,Number($("veTextStart").value)||0),end=Math.max(0,Number($("veTextEnd").value)||0);if(end<=start){say("Text end must be after its start.");return}state.textClips.push({text,start,end,size:Number($("veTextSize").value),color:$("veTextColor").value,position:$("veTextPosition").value});renderTracks();drawPreview();say("Timed text clip added.")});
+$("vePlayhead").addEventListener("input",e=>{pause();seekTimeline(e.target.value)});
 $("veAudioFile").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;if(state.audioUrl)URL.revokeObjectURL(state.audioUrl);state.audioFile=f;state.audioUrl=URL.createObjectURL(f);state.audioName=f.name;audio.src=state.audioUrl;audio.load();renderTracks();say("Music added from your device.");e.target.value=""});
 $("vePlay").addEventListener("click",play);$("vePause").addEventListener("click",pause);
 $("veStop").addEventListener("click",()=>{pause();const c=selected();if(c){video.currentTime=c.start;drawPreview();updateTime()}if(state.audioUrl)audio.currentTime=0;});
@@ -451,7 +465,7 @@ $("languageButton").addEventListener("click",()=>{state.language=state.language=
 $("shareButton").addEventListener("click",async()=>{closeMenu();const url=window.location.href;try{if(navigator.share)await navigator.share({title:"Video Editor | RAZA DIGITAL EMPIRE",text:"Video Editor by RAZA DIGITAL EMPIRE",url});else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);say(state.language==="ur"?"لنک کاپی ہوگیا۔":"Page link copied.")}else window.prompt("Copy page link:",url)}catch(error){if(error.name!=="AbortError")say(state.language==="ur"?"شیئر نہیں ہو سکا۔":"Sharing failed.")}});
 document.querySelectorAll(".ve-tab").forEach(tab=>tab.addEventListener("click",()=>{document.querySelectorAll(".ve-tab").forEach(item=>item.classList.toggle("active",item===tab));document.querySelectorAll(".ve-panel").forEach(panel=>panel.classList.toggle("active",panel.dataset.panel===tab.dataset.tool));}));
  setCanvasRatio("16:9");renderTracks();updateButtons();
-window.addEventListener("beforeunload",()=>{state.clips.forEach(c=>URL.revokeObjectURL(c.url));if(state.audioUrl)URL.revokeObjectURL(state.audioUrl)});
+window.addEventListener("beforeunload",()=>{state.clips.forEach(c=>URL.revokeObjectURL(c.url));if(state.audioUrl)URL.revokeObjectURL(state.audioUrl);if(state.overlayUrl)URL.revokeObjectURL(state.overlayUrl)});
 })();
 </script>
 </body>
