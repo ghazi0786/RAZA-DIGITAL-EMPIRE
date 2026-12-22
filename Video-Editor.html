@@ -189,7 +189,7 @@
           </div>
         </div>
         <div class="ve-preview"><canvas id="veCanvas" width="1280" height="720" hidden></canvas><div class="ve-empty" id="veEmpty">Add a video from your device to start editing.</div></div>
-        <video id="veVideo" playsinline preload="metadata" hidden></video>
+        <video id="veVideo" playsinline preload="auto" style="position:absolute;width:1px;height:1px;left:-9999px;opacity:0;pointer-events:none"></video>
         <audio id="veAudio" preload="metadata"></audio>
         <div class="ve-row" style="margin-top:9px">
           <div class="ve-actions">
@@ -357,7 +357,18 @@ async function loadClipMedia(c,seekTo=c.start){
    if(video.readyState>=1)finish();
   });
  }
- if(video.readyState<2){await new Promise((resolve,reject)=>{const ok=()=>{clean();resolve()},bad=()=>{clean();reject(new Error("Video frame could not be decoded."))},clean=()=>{video.removeEventListener("loadeddata",ok);video.removeEventListener("error",bad)};video.addEventListener("loadeddata",ok,{once:true});video.addEventListener("error",bad,{once:true});if(video.readyState>=2)ok()})}
+ if(video.readyState<2){
+  await new Promise((resolve,reject)=>{
+   let settled=false;
+   const clean=()=>{video.removeEventListener("loadeddata",ready);video.removeEventListener("canplay",ready);video.removeEventListener("error",failed);clearTimeout(timer)};
+   const finish=err=>{if(settled)return;settled=true;clean();err?reject(err):resolve()};
+   const ready=()=>{if(video.readyState>=2)finish()};
+   const failed=()=>finish(new Error("Video frame could not be decoded."));
+   const timer=setTimeout(()=>finish(new Error("Video preview is taking too long to load. Please try another video format.")),15000);
+   video.addEventListener("loadeddata",ready);video.addEventListener("canplay",ready);video.addEventListener("error",failed);
+   if(video.readyState>=2)finish();
+  });
+ }
  video.playbackRate=c.speed;
  const target=Math.max(c.start,Math.min(c.end,Number(seekTo)||0));
  if(Math.abs(video.currentTime-target)>.025){
