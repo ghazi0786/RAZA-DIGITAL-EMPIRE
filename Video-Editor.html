@@ -204,6 +204,11 @@
           <div class="ve-control"><label for="veTrimStart">Trim start <output id="veStartValue">0.0s</output></label><input id="veTrimStart" type="range" min="0" max="0" step=".1" value="0"></div>
           <div class="ve-control"><label for="veTrimEnd">Trim end <output id="veEndValue">0.0s</output></label><input id="veTrimEnd" type="range" min="0" max="0" step=".1" value="0"></div>
           <div class="ve-control"><label for="veSpeed">Playback speed <output id="veSpeedValue">1×</output></label><select id="veSpeed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value=".75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div>
+          <div class="ve-control"><label for="veCutStart">Cut from (seconds)</label><input id="veCutStart" type="number" min="0" step="0.1" value="0"></div>
+          <div class="ve-control"><label for="veCutEnd">Cut to (seconds)</label><input id="veCutEnd" type="number" min="0" step="0.1" value="0"></div>
+          <div class="ve-control"><button class="ve-btn danger" id="veCutRange" type="button" disabled>Cut Selected Range</button><small class="ve-note">The selected part will be removed; the parts before and after it will remain.</small></div>
+          <div class="ve-control"><label for="veVideoVolume">Original video sound <output id="veVideoVolumeValue">100%</output></label><input id="veVideoVolume" type="range" min="0" max="200" value="100"></div>
+          <div class="ve-control"><label for="veMusicVolume">Added music sound <output id="veMusicVolumeValue">100%</output></label><input id="veMusicVolume" type="range" min="0" max="200" value="100"></div>
           <div class="ve-control"><label for="veRatio">Canvas ratio</label><select id="veRatio"><option value="16:9">16:9 Landscape</option><option value="9:16">9:16 Portrait</option><option value="1:1">1:1 Square</option><option value="4:5">4:5 Social</option><option value="4:3">4:3 Classic</option></select></div>
         </div>
       </section>
@@ -256,7 +261,7 @@
 "use strict";
 const $ = id => document.getElementById(id);
 const video = $("veVideo"), audio = $("veAudio"), canvas = $("veCanvas"), ctx = canvas.getContext("2d");
-const state = {clips:[],selected:-1,audioUrl:"",audioName:"",audioFile:null,playing:false,raf:0,playSession:0,exporting:false,ratio:"16:9",language:"en",text:"",audioContext:null,videoSource:null,audioSource:null};
+const state = {clips:[],selected:-1,audioUrl:"",audioName:"",audioFile:null,playing:false,raf:0,playSession:0,exporting:false,ratio:"16:9",language:"en",text:"",audioContext:null,videoSource:null,audioSource:null,videoGain:null,audioGain:null,exportDestination:null};
 const words = {
  en:{back:"Back",home:"Home",games:"Games",apps:"Apps",wallpapers:"Images",tools:"Tools",islamic:"Islamic",about:"About Us",privacy:"Privacy Policy",share:"Share Website",contact:"Contact Us",language:"Language: English"},
  ur:{back:"واپس",home:"ہوم",games:"گیمز",apps:"ایپس",wallpapers:"تصاویر",tools:"ٹولز",islamic:"اسلامی",about:"ہمارے بارے میں",privacy:"رازداری کی پالیسی",share:"ویب سائٹ شیئر کریں",contact:"رابطہ کریں",language:"زبان: اردو"}
@@ -266,7 +271,7 @@ function fmt(s){if(!Number.isFinite(s))s=0;return Math.floor(s/60).toString().pa
 function selected(){return state.clips[state.selected]||null}
 function totalDuration(){return state.clips.reduce((n,c)=>n+Math.max(0,c.end-c.start)/c.speed,0)}
 function updateTime(){const c=selected();$("veTime").textContent=fmt(c?video.currentTime-c.start:0)+" / "+fmt(c?c.end-c.start:0)}
-function updateButtons(){const has=state.clips.length>0, c=selected();["vePlay","vePause","veStop","veExport"].forEach(id=>$(id).disabled=!has||state.exporting);["veSplit","veMoveLeft","veMoveRight","veDelete"].forEach(id=>$(id).disabled=!c||state.exporting);$("veMoveLeft").disabled=!c||state.selected<=0||state.exporting;$("veMoveRight").disabled=!c||state.selected>=state.clips.length-1||state.exporting}
+function updateButtons(){const has=state.clips.length>0, c=selected();["vePlay","vePause","veStop","veExport"].forEach(id=>$(id).disabled=!has||state.exporting);["veSplit","veMoveLeft","veMoveRight","veDelete"].forEach(id=>$(id).disabled=!c||state.exporting);$("veCutRange").disabled=!c||state.exporting;$("veMoveLeft").disabled=!c||state.selected<=0||state.exporting;$("veMoveRight").disabled=!c||state.selected>=state.clips.length-1||state.exporting}
 function renderTracks(){
  const track=$("veVideoTrack");track.textContent="";
  if(!state.clips.length)track.innerHTML='<span class="ve-note">Your video clips appear here.</span>';
@@ -275,12 +280,12 @@ function renderTracks(){
  $("veTextTrack").textContent="";const t=$("veText").value;if(t){const b=document.createElement("div");b.className="ve-clip";b.textContent="T "+t;$("veTextTrack").append(b)}else $("veTextTrack").innerHTML='<span class="ve-note">Text overlay is applied to the video.</span>';
  updateButtons()
 }
-function selectClip(i){state.selected=i;const c=selected();if(!c)return;video.pause();video.src=c.url;video.load();video.onloadedmetadata=()=>{video.currentTime=Math.min(c.end,Math.max(c.start,c.start));video.playbackRate=c.speed;drawPreview();updateTime()};$("veTrimStart").max=c.duration;$("veTrimEnd").max=c.duration;$("veTrimStart").value=c.start;$("veTrimEnd").value=c.end;$("veStartValue").textContent=c.start.toFixed(1)+"s";$("veEndValue").textContent=c.end.toFixed(1)+"s";$("veSpeed").value=String(c.speed);$("veSpeedValue").textContent=c.speed+"×";$("veEmpty").hidden=true;canvas.hidden=false;renderTracks()}
+function selectClip(i){state.selected=i;const c=selected();if(!c)return;video.pause();video.src=c.url;video.load();video.onloadedmetadata=()=>{video.currentTime=Math.min(c.end,Math.max(c.start,c.start));video.playbackRate=c.speed;drawPreview();updateTime()};$("veTrimStart").max=c.duration;$("veTrimEnd").max=c.duration;$("veTrimStart").value=c.start;$("veTrimEnd").value=c.end;$("veCutStart").max=c.duration;$("veCutEnd").max=c.duration;$("veCutStart").value=c.start.toFixed(1);$("veCutEnd").value=c.end.toFixed(1);$("veStartValue").textContent=c.start.toFixed(1)+"s";$("veEndValue").textContent=c.end.toFixed(1)+"s";$("veSpeed").value=String(c.speed);$("veSpeedValue").textContent=c.speed+"×";$("veEmpty").hidden=true;canvas.hidden=false;renderTracks()}
 function setCanvasRatio(value){const parts=value.split(":").map(Number);const w=1280,h=Math.round(w*parts[1]/parts[0]);canvas.width=w;canvas.height=h;state.ratio=value;drawPreview()}
 function drawPreview(){
  if(!video.videoWidth)return;const W=canvas.width,H=canvas.height;ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
  const scale=Math.min(W/video.videoWidth,H/video.videoHeight),w=video.videoWidth*scale,h=video.videoHeight*scale;
- ctx.save();ctx.filter=""+$("veFilter").value+" brightness("+$("veBrightness").value+"%) contrast("+$("veContrast").value+"%) saturate("+$("veSaturation").value+"%)";
+ ctx.save();const filters=[$("veFilter").value,$("veBrightness").value+"%"==="100%"?"":"brightness("+$("veBrightness").value+"%)","contrast("+$("veContrast").value+"%)","saturate("+$("veSaturation").value+"%)"].filter(Boolean);ctx.filter=filters.join(" ");
  ctx.drawImage(video,(W-w)/2,(H-h)/2,w,h);ctx.restore();
  const txt=$("veText").value;if(txt){const size=Number($("veTextSize").value);ctx.save();ctx.font="bold "+size+"px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.lineWidth=Math.max(2,size/13);ctx.strokeStyle="rgba(0,0,0,.75)";ctx.fillStyle=$("veTextColor").value;const y=$("veTextPosition").value==="top"?size+20:$("veTextPosition").value==="bottom"?H-size-20:H/2;ctx.strokeText(txt,W/2,y, W-40);ctx.fillText(txt,W/2,y,W-40);ctx.restore()}
 }
@@ -289,7 +294,7 @@ async function play(){
  const session=++state.playSession;
  const first=Math.max(0,state.selected);
  state.playing=true;updateButtons();
- if(state.audioUrl){try{audio.currentTime=0;await audio.play()}catch{say("Music preview could not start; video preview will continue.")}}
+ try{await ensureAudioGraph();if(state.audioUrl){audio.currentTime=0;await audio.play()}}catch{say("Audio controls are not supported in this browser; video preview will continue.")}
  try{
   for(let i=first;i<state.clips.length&&state.playing&&session===state.playSession;i++){
    const c=state.clips[i];state.selected=i;renderTracks();
@@ -328,7 +333,22 @@ $("veStop").addEventListener("click",()=>{pause();const c=selected();if(c){video
 $("veTrimStart").addEventListener("input",e=>{const c=selected();if(!c)return;c.start=Math.min(Number(e.target.value),c.end-.1);video.currentTime=c.start;$("veStartValue").textContent=c.start.toFixed(1)+"s";drawPreview();updateTime();renderTracks()});
 $("veTrimEnd").addEventListener("input",e=>{const c=selected();if(!c)return;c.end=Math.max(Number(e.target.value),c.start+.1);video.currentTime=Math.min(video.currentTime,c.end);$("veEndValue").textContent=c.end.toFixed(1)+"s";drawPreview();updateTime();renderTracks()});
 $("veSpeed").addEventListener("change",e=>{const c=selected();if(!c)return;c.speed=Number(e.target.value);video.playbackRate=c.speed;$("veSpeedValue").textContent=c.speed+"×";renderTracks()});
+["veVideoVolume","veMusicVolume"].forEach(id=>$(id).addEventListener("input",()=>{const isVideo=id==="veVideoVolume";$(id+"Value").textContent=$(id).value+"%";if(state.videoGain&&state.audioGain){(isVideo?state.videoGain:state.audioGain).gain.value=Number($(id).value)/100}}));
 $("veSplit").addEventListener("click",()=>{const c=selected();if(!c)return;const cut=video.currentTime;if(cut<=c.start+.1||cut>=c.end-.1){say("Move the playhead inside the clip before splitting.");return}const second={...c,start:cut};c.end=cut;state.clips.splice(state.selected+1,0,second);renderTracks();say("Clip split at the preview position.")});
+$("veCutRange").addEventListener("click",()=>{
+ const c=selected();if(!c)return;
+ const from=Math.max(c.start,Number($("veCutStart").value)),to=Math.min(c.end,Number($("veCutEnd").value));
+ if(!Number.isFinite(from)||!Number.isFinite(to)||to-from<0.05){say("Choose a valid cut range inside the selected clip.");return}
+ const pieces=[];
+ if(from-c.start>=0.05)pieces.push({...c,end:from});
+ if(c.end-to>=0.05)pieces.push({...c,start:to});
+ const index=state.selected;
+ state.clips.splice(index,1,...pieces);
+ if(!state.clips.some(x=>x.url===c.url))URL.revokeObjectURL(c.url);
+ if(!state.clips.length){state.selected=-1;pause();canvas.hidden=true;$("veEmpty").hidden=false;renderTracks();$("veTime").textContent="00:00 / 00:00";say("Selected video range removed.");return}
+ state.selected=Math.min(index+(pieces.length===2?1:0),state.clips.length-1);
+ selectClip(state.selected);say("Selected range removed from the clip.");
+});
 $("veMoveLeft").addEventListener("click",()=>moveClip(-1));$("veMoveRight").addEventListener("click",()=>moveClip(1));
 function moveClip(delta){const i=state.selected,j=i+delta;if(j<0||j>=state.clips.length)return;[state.clips[i],state.clips[j]]=[state.clips[j],state.clips[i]];state.selected=j;renderTracks();selectClip(j)}
 $("veDelete").addEventListener("click",()=>{const c=selected();if(!c)return;state.clips.splice(state.selected,1);if(!state.clips.some(x=>x.url===c.url))URL.revokeObjectURL(c.url);state.selected=state.clips.length?Math.min(state.selected,state.clips.length-1):-1;if(state.selected>=0)selectClip(state.selected);else{pause();canvas.hidden=true;$("veEmpty").hidden=false;renderTracks();$("veTime").textContent="00:00 / 00:00"}});
@@ -337,8 +357,22 @@ $("veRatio").addEventListener("change",e=>setCanvasRatio(e.target.value));
 video.addEventListener("timeupdate",()=>{drawPreview();updateTime()});
 video.addEventListener("seeked",drawPreview);
 async function ensureAudioGraph(){
- if(!state.audioContext){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error("Audio mixing is not supported in this browser.");state.audioContext=new AC();state.videoSource=state.audioContext.createMediaElementSource(video);state.videoSource.connect(state.audioContext.destination);state.audioSource=state.audioContext.createMediaElementSource(audio);state.audioSource.connect(state.audioContext.destination)}
- await state.audioContext.resume();const dest=state.audioContext.createMediaStreamDestination();state.videoSource.connect(dest);state.audioSource.connect(dest);return dest.stream
+ if(!state.audioContext){
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)throw new Error("Audio mixing is not supported in this browser.");
+  state.audioContext=new AC();
+  state.videoSource=state.audioContext.createMediaElementSource(video);
+  state.audioSource=state.audioContext.createMediaElementSource(audio);
+  state.videoGain=state.audioContext.createGain();
+  state.audioGain=state.audioContext.createGain();
+  state.videoSource.connect(state.videoGain);state.audioSource.connect(state.audioGain);
+  state.videoGain.connect(state.audioContext.destination);state.audioGain.connect(state.audioContext.createMediaStreamDestination());
+ }
+ await state.audioContext.resume();
+ state.videoGain.gain.value=Number($("veVideoVolume").value)/100;
+ state.audioGain.gain.value=Number($("veMusicVolume").value)/100;
+ if(!state.exportDestination)state.exportDestination=state.audioContext.createMediaStreamDestination();
+ return state.exportDestination.stream;
 }
 function wait(ms){return new Promise(r=>setTimeout(r,ms))}
 async function exportVideo(){
