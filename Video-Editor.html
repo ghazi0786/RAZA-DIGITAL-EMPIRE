@@ -373,7 +373,8 @@ async function loadClipMedia(c,seekTo=c.start){
    if(video.readyState>=1)finish();
   });
  }
- if(video.readyState<2){await new Promise((resolve,reject)=>{const ok=()=>{clean();resolve()},bad=()=>{clean();reject(new Error("Video frame could not be decoded."))},clean=()=>{video.removeEventListener("loadeddata",ok);video.removeEventListener("error",bad)};video.addEventListener("loadeddata",ok,{once:true});video.addEventListener("error",bad,{once:true});if(video.readyState>=2)ok()})}
+ video.preload="auto";video.playsInline=true;
+ if(video.readyState<2){await new Promise((resolve,reject)=>{let done=false;const clean=()=>{video.removeEventListener("loadeddata",ok);video.removeEventListener("canplay",ok);video.removeEventListener("error",bad);clearTimeout(timer)},finish=err=>{if(done)return;done=true;clean();err?reject(err):resolve()},ok=()=>{if(video.readyState>=2)finish()},bad=()=>finish(new Error("Video frame could not be decoded.")),timer=setTimeout(()=>finish(new Error("Video preview timed out. Try another video format.")),15000);video.addEventListener("loadeddata",ok);video.addEventListener("canplay",ok);video.addEventListener("error",bad);if(video.readyState>=2)finish()})}
  video.playbackRate=c.speed;
  const target=Math.max(c.start,Math.min(c.end,Number(seekTo)||0));
  if(Math.abs(video.currentTime-target)>.025){
@@ -386,16 +387,8 @@ function selectClip(i){
  $("veTrimStart").max=c.duration;$("veTrimEnd").max=c.duration;$("veTrimStart").value=c.start;$("veTrimEnd").value=c.end;
  $("veCutStart").max=c.duration;$("veCutEnd").max=c.duration;$("veCutStart").value=c.start.toFixed(1);$("veCutEnd").value=c.end.toFixed(1);
  $("veStartValue").textContent=c.start.toFixed(1)+"s";$("veEndValue").textContent=c.end.toFixed(1)+"s";$("veSpeed").value=String(c.speed);$("veSpeedValue").textContent=c.speed+"×";
- $("veEmpty").hidden=true;canvas.hidden=false;renderTracks();
- loadClipMedia(c,c.start).catch(err=>say(err.message||"Could not load video preview."));
-}
-function selectClip(i){
- state.selected=i;const c=selected();if(!c)return;
- $("veTrimStart").max=c.duration;$("veTrimEnd").max=c.duration;$("veTrimStart").value=c.start;$("veTrimEnd").value=c.end;
- $("veCutStart").max=c.duration;$("veCutEnd").max=c.duration;$("veCutStart").value=c.start.toFixed(1);$("veCutEnd").value=c.end.toFixed(1);
- $("veStartValue").textContent=c.start.toFixed(1)+"s";$("veEndValue").textContent=c.end.toFixed(1)+"s";$("veSpeed").value=String(c.speed);$("veSpeedValue").textContent=c.speed+"×";
- $("veEmpty").hidden=true;canvas.hidden=false;renderTracks();
- loadClipMedia(c,c.start).catch(err=>say(err.message||"Could not load video preview."));
+ $("veEmpty").hidden=true;canvas.hidden=true;renderTracks();
+ loadClipMedia(c,c.start).catch(err=>{canvas.hidden=true;say(err.message||"Could not load video preview.")});
 }
 function setCanvasRatio(value){const parts=value.split(":").map(Number);const w=1280,h=Math.round(w*parts[1]/parts[0]);canvas.width=w;canvas.height=h;state.ratio=value;drawPreview()}
 function drawPreview(){
@@ -408,7 +401,7 @@ function drawPreview(){
  ctx.save();const warmth=Number($("veWarmth").value)||0;
  const filters=[$("veFilter").value,$("veBrightness").value+"%"==="100%"?"":"brightness("+$("veBrightness").value+"%)","contrast("+$("veContrast").value+"%)","saturate("+$("veSaturation").value+"%)","blur("+$("veBlur").value+"px)","hue-rotate("+$("veHue").value+"deg)",warmth>0?"sepia("+(warmth/250)+")":warmth<0?"hue-rotate("+(warmth/3)+"deg) saturate(1.1)":""] .filter(Boolean);
  ctx.globalAlpha=alpha;ctx.filter=filters.join(" ");ctx.shadowColor="rgba(255,255,255,.8)";ctx.shadowBlur=Number($("veGlow").value)||0;
- ctx.drawImage(video,(W-w)/2,(H-h)/2,w,h);ctx.restore();canvas.hidden=false;
+ ctx.drawImage(video,(W-w)/2,(H-h)/2,w,h);ctx.restore();canvas.hidden=false;canvas.hidden=false;
  const vignette=Number($("veVignette").value)||0;if(vignette){const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.18,W/2,H/2,Math.max(W,H)*.68);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,0,0,"+(vignette/100*.85)+")");ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
  if(state.overlayImage&&now>=state.overlayStart&&now<=state.overlayEnd){const ow=W*.28,oh=ow*state.overlayImage.height/state.overlayImage.width;ctx.drawImage(state.overlayImage,W-ow-24,24,ow,oh)}const layers=state.textClips.length?state.textClips.filter(t=>now>=t.start&&now<=t.end):($("veText").value?[{text:$("veText").value,start:0,end:99999,size:Number($("veTextSize").value),color:$("veTextColor").value,position:$("veTextPosition").value}]:[]);layers.forEach(layer=>{const txt=layer.text,size=layer.size;ctx.save();ctx.font="bold "+size+"px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.lineWidth=Math.max(2,size/13);ctx.strokeStyle="rgba(0,0,0,.75)";ctx.fillStyle=layer.color;const y=layer.position==="top"?size+20:layer.position==="bottom"?H-size-20:H/2;ctx.strokeText(txt,W/2,y,W-40);ctx.fillText(txt,W/2,y,W-40);ctx.restore()})
 }
