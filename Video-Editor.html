@@ -9,7 +9,22 @@
 <link rel="stylesheet" href="style.css">
 <script src="android-back.js" defer></script>
 <style>
-.ve-main{width:min(620px,calc(100% - 24px));margin:26px auto 38px}
+.ve-main{width:min(1180px,calc(100% - 24px));margin:18px auto 34px}
+.ve-card{padding:clamp(10px,2vw,18px);border:1px solid #e8bd55;border-radius:16px;background:linear-gradient(145deg,#0b347e,#061e50);box-shadow:0 10px 30px rgba(0,0,0,.28);color:#fff}
+.ve-workspace{width:100%;display:flex;flex-direction:column;gap:12px;text-align:left}
+.ve-stage{padding:12px;border:1px solid rgba(232,189,85,.45);border-radius:13px;background:#03163c}
+.ve-preview{height:clamp(220px,42vh,520px);background:#010916;border:1px solid rgba(232,189,85,.2)}
+.ve-panel-stack{min-height:0;padding:12px;border:1px solid rgba(232,189,85,.45);border-radius:12px;background:#061e50}
+.ve-track-list{display:grid;gap:9px}
+.ve-track{display:grid;grid-template-columns:68px minmax(0,1fr);gap:8px;align-items:center}
+.ve-track-content{min-height:54px;align-items:stretch;padding:6px;background:linear-gradient(180deg,#04112b,#061a40)}
+.ve-clip{min-width:125px;max-width:240px;padding:9px 10px;border-radius:7px;background:linear-gradient(135deg,#1c5ab0,#103a7d);border-color:rgba(232,189,85,.55)}
+.ve-clip.active{border:2px solid #f5d987;background:linear-gradient(135deg,#225eae,#0b347e)}
+.ve-bottom-tools{position:sticky;bottom:0;z-index:8;justify-content:space-around;margin:0;padding:9px 5px calc(9px + env(safe-area-inset-bottom));background:#020f2b;border:1px solid #e8bd55}
+.ve-tab{flex:1 1 0;min-width:58px;max-width:130px;padding:7px 3px}
+.ve-tab span:first-child{font-size:24px}
+@media(min-width:760px){.ve-workspace{gap:14px}.ve-stage{padding:16px}.ve-preview{height:min(54vh,580px)}.ve-panel-stack{padding:16px}.ve-controls{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.ve-main{width:calc(100% - 12px);margin:10px auto 22px}.ve-card{padding:8px}.ve-stage{padding:8px}.ve-preview{height:32vh;min-height:190px}.ve-track{grid-template-columns:54px minmax(0,1fr)}.ve-track-content{min-height:48px}.ve-clip{min-width:110px}.ve-bottom-tools{border-radius:12px 12px 0 0;margin:0 -2px -2px}.ve-tab{font-size:10px}}
 .ve-heading{margin:0 0 18px;color:#fff0b5;text-align:center;font-size:clamp(24px,5vw,32px)}
 .ve-card{padding:clamp(12px,3vw,20px);border:2px solid #e8bd55;border-radius:16px;background:linear-gradient(145deg,#0b347e,#061e50);box-shadow:0 8px 24px rgba(0,0,0,.22);color:#fff}
 .ve-workspace{width:100%;display:flex;flex-direction:column;gap:10px;text-align:left}
@@ -185,8 +200,7 @@
       <input class="ve-file" id="veVideoFiles" type="file" accept="video/*" multiple>
       <input class="ve-file" id="veAudioFile" type="file" accept="audio/*" multiple>
       <input class="ve-file" id="veOverlayFile" type="file" accept="image/*">
-      <div class="ve-panel-stack">
-      <section class="ve-panel active" data-panel="timeline">
+<section class="ve-timeline-panel" aria-label="Project timeline">
         <div class="ve-row"><h3 style="margin:0">Timeline</h3><div class="ve-actions">
           <button class="ve-btn" id="veUndo" type="button" disabled>Undo</button>
           <button class="ve-btn" id="veSplit" type="button" disabled>Split</button>
@@ -202,6 +216,13 @@
         </div>
         <div class="ve-control" style="margin-top:9px"><label for="vePlayhead">Timeline playhead <output id="vePlayheadValue">00:00</output></label><input id="vePlayhead" type="range" min="0" max="0" step="0.1" value="0"></div>
         <p class="ve-note">Drag video clips to reorder. Tap a clip to select it. Move the playhead to preview the edit.</p>
+      </section>
+            <div class="ve-panel-stack">
+      <section class="ve-panel" data-panel="audio">
+        <h3 class="ve-panel-title">Audio Tracks</h3>
+        <div class="ve-actions"><button class="ve-btn" id="veAudioAddPanel" type="button">＋ Add Audio Track</button></div>
+        <p class="ve-note">Add multiple music or sound files. Each track has its own timeline position and can be removed independently.</p>
+        <div id="veAudioControls" class="ve-controls" style="margin-top:10px"></div>
       </section>
       <section class="ve-panel" data-panel="clip">
         <h3 class="ve-panel-title">Clip Editing</h3>
@@ -248,10 +269,10 @@
       </section>
       </div>
       <nav class="ve-bottom-tools" aria-label="Video editing tools">
-        <button class="ve-tab active" type="button" data-tool="timeline"><span>▤</span><span>Timeline</span></button>
-        <button class="ve-tab" type="button" data-tool="clip"><span>✂</span><span>Clip</span></button>
+        <button class="ve-tab active" type="button" data-tool="clip"><span>✂</span><span>Clip</span></button>
+        <button class="ve-tab" type="button" data-tool="audio"><span>♫</span><span>Audio</span></button>
         <button class="ve-tab" type="button" data-tool="text"><span>T</span><span>Text</span></button>
-        <button class="ve-tab" type="button" data-tool="filters"><span>◐</span><span>Filter</span></button>
+        <button class="ve-tab" type="button" data-tool="filters"><span>◐</span><span>Effects</span></button>
         <button class="ve-tab" type="button" data-tool="export"><span>↓</span><span>Export</span></button>
       </nav>
       <p class="ve-note" style="text-align:center">Your videos and music are processed locally in your browser.</p>
@@ -345,6 +366,7 @@ function addFiles(files){const list=Array.from(files||[]).filter(f=>f.type.start
 $("veAddVideo").addEventListener("click",()=>$("veVideoFiles").click());
 $("veVideoFiles").addEventListener("change",e=>addFiles(e.target.files));
 $("veAddAudio").addEventListener("click",()=>$("veAudioFile").click());
+$("veAudioAddPanel").addEventListener("click",()=>$("veAudioFile").click());
 $("veAddOverlay").addEventListener("click",()=>$("veOverlayFile").click());
 $("veOverlayFile").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;if(state.overlayUrl)URL.revokeObjectURL(state.overlayUrl);state.overlayUrl=URL.createObjectURL(f);state.overlayName=f.name;const img=new Image();img.onload=()=>{state.overlayImage=img;state.overlayStart=timelinePosition();state.overlayEnd=totalDuration()||99999;drawPreview();renderTracks();say("Image overlay added to the preview and export.")};img.onerror=()=>say("Could not load this image overlay.");img.src=state.overlayUrl;e.target.value=""});
 $("veAddTextClip").addEventListener("click",()=>{const text=$("veText").value.trim();if(!text){say("Type text before adding a text clip.");return}const start=Math.max(0,Number($("veTextStart").value)||0),end=Math.max(0,Number($("veTextEnd").value)||0);if(end<=start){say("Text end must be after its start.");return}state.textClips.push({text,start,end,size:Number($("veTextSize").value),color:$("veTextColor").value,position:$("veTextPosition").value});renderTracks();drawPreview();say("Timed text clip added.")});
