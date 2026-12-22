@@ -334,12 +334,15 @@ async function exportVideo(){
  }catch(err){if(recorder&&recorder.state!=="inactive")recorder.stop();say(err.message||"Export could not be completed.")}finally{audio.pause();if(stream)stream.getTracks().forEach(t=>t.stop());state.exporting=false;$("veProgress").hidden=true;updateButtons();const c=selected();if(c)selectClip(state.selected)}
 }
 $("veExport").addEventListener("click",exportVideo);
-$("menuButton").addEventListener("click",()=>{const p=$("menuPanel"),open=p.hidden;p.hidden=!open;$("menuButton").setAttribute("aria-expanded",String(open))});
+const menuButton=$("menuButton"),menuPanel=$("menuPanel");
+function closeMenu(){menuPanel.hidden=true;menuButton.setAttribute("aria-expanded","false")}
+menuButton.addEventListener("click",()=>{menuPanel.hidden=!menuPanel.hidden;menuButton.setAttribute("aria-expanded",String(!menuPanel.hidden))});
+document.addEventListener("click",event=>{if(!menuPanel.hidden&&!menuPanel.contains(event.target)&&!menuButton.contains(event.target))closeMenu()});
 function applyLanguage(){const t=words[state.language];$("languageButton").textContent=t.language;document.querySelectorAll("[data-i18n],[data-nav]").forEach(el=>{const k=el.getAttribute("data-i18n")||el.getAttribute("data-nav");if(t[k])el.textContent=t[k]});document.querySelectorAll("[data-menu]").forEach(el=>{const k=el.getAttribute("data-menu");if(t[k])el.textContent=t[k]});document.documentElement.lang=state.language;document.documentElement.dir=state.language==="ur"?"rtl":"ltr"}
 try{state.language=localStorage.getItem("rde-language")==="ur"?"ur":"en"}catch{}
 applyLanguage();
-$("languageButton").addEventListener("click",()=>{state.language=state.language==="en"?"ur":"en";try{localStorage.setItem("rde-language",state.language)}catch{}applyLanguage()});
-$("shareButton").addEventListener("click",async()=>{const data={title:"RAZA DIGITAL EMPIRE",text:"Explore RAZA DIGITAL EMPIRE",url:location.href};try{if(navigator.share)await navigator.share(data);else if(navigator.clipboard){await navigator.clipboard.writeText(data.url);say("Website link copied.")}else say("Sharing is not available in this browser.")}catch(e){if(e.name!=="AbortError")say("Could not share the website link.")}});
+$("languageButton").addEventListener("click",()=>{state.language=state.language==="en"?"ur":"en";try{localStorage.setItem("rde-language",state.language)}catch{}applyLanguage();closeMenu()});
+$("shareButton").addEventListener("click",async()=>{closeMenu();const url=window.location.href;try{if(navigator.share)await navigator.share({title:"Video Editor | RAZA DIGITAL EMPIRE",text:"Video Editor by RAZA DIGITAL EMPIRE",url});else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);say(state.language==="ur"?"لنک کاپی ہوگیا۔":"Page link copied.")}else window.prompt("Copy page link:",url)}catch(error){if(error.name!=="AbortError")say(state.language==="ur"?"شیئر نہیں ہو سکا۔":"Sharing failed.")}});
 document.querySelectorAll(".ve-tab").forEach(tab=>tab.addEventListener("click",()=>{document.querySelectorAll(".ve-tab").forEach(item=>item.classList.toggle("active",item===tab));document.querySelectorAll(".ve-panel").forEach(panel=>panel.classList.toggle("active",panel.dataset.panel===tab.dataset.tool));}));
  setCanvasRatio("16:9");renderTracks();updateButtons();
 window.addEventListener("beforeunload",()=>{state.clips.forEach(c=>URL.revokeObjectURL(c.url));if(state.audioUrl)URL.revokeObjectURL(state.audioUrl)});
