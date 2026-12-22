@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#092f78">
+<meta name="description" content="Create and edit videos locally with Video Editor by RAZA DIGITAL EMPIRE.">
+<title>Video Editor | RAZA DIGITAL EMPIRE</title>
+<link rel="stylesheet" href="style.css">
+<script src="android-back.js" defer></script>
+<style>
+.ve-main{width:min(1050px,calc(100% - 22px));margin:24px auto 38px}
+.ve-heading{margin:0 0 16px;text-align:center;color:#fff0b5;font-size:clamp(24px,5vw,32px)}
+.ve-card{padding:clamp(10px,2.5vw,20px);border:2px solid #e8bd55;border-radius:16px;background:linear-gradient(145deg,#0b347e,#061e50);box-shadow:0 8px 24px rgba(0,0,0,.22);color:#fff}
+.ve-back{display:inline-block;margin-bottom:14px;padding:10px 18px;border:1px solid #e8bd55;border-radius:8px;background:#061e50;color:#e8bd55}
+.ve-workspace{display:grid;gap:12px}
+.ve-stage{padding:10px;border:1px solid rgba(232,189,85,.5);border-radius:12px;background:#03163c}
+.ve-stage-top,.ve-row,.ve-clip-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ve-stage-label{font-size:11px;letter-spacing:1.5px;color:#cbd8f2;font-weight:800}
+.ve-preview{display:flex;align-items:center;justify-content:center;min-height:210px;height:clamp(220px,48vw,490px);margin-top:9px;overflow:hidden;border-radius:8px;background:#020d24}
+#veCanvas{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain}
+.ve-empty{max-width:300px;padding:20px;text-align:center;color:#cbd8f2;line-height:1.6}
+.ve-actions{display:flex;flex-wrap:wrap;gap:7px}
+.ve-btn{min-height:38px;padding:8px 12px;border:1px solid #e8bd55;border-radius:8px;background:#164b9c;color:#fff0b5;font-size:13px;font-weight:700}
+.ve-btn.primary{background:linear-gradient(145deg,#e8bd55,#f5d987);color:#061e50}
+.ve-btn:disabled{opacity:.4;cursor:not-allowed}
+.ve-btn.danger{background:#71313a;border-color:#d88b8b}
+.ve-section{padding:12px;border:1px solid rgba(232,189,85,.42);border-radius:11px;background:#061e50}
+.ve-section h3{margin:0 0 10px;color:#fff0b5;font-size:15px}
+.ve-file{display:none}
+.ve-track-list{display:grid;gap:7px}
+.ve-track{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px;align-items:center}
+.ve-track-name{color:#cbd8f2;font-size:11px;font-weight:800}
+.ve-track-content{display:flex;gap:6px;min-height:45px;overflow-x:auto;padding:5px;border:1px solid rgba(232,189,85,.25);border-radius:7px;background:#03163c}
+.ve-clip{flex:0 0 auto;min-width:125px;max-width:210px;padding:7px;border:1px solid rgba(232,189,85,.5);border-radius:6px;background:#164b9c;color:#fff;text-align:left;font-size:11px}
+.ve-clip.active{border:2px solid #f5d987;background:#0b347e}
+.ve-clip small{display:block;margin-top:4px;color:#dce7fb}
+.ve-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ve-control{min-width:0;padding:9px;border:1px solid rgba(232,189,85,.35);border-radius:8px;background:#08265f}
+.ve-control label{display:flex;justify-content:space-between;gap:6px;margin-bottom:6px;color:#fff0b5;font-size:12px;font-weight:700}
+.ve-control input,.ve-control select{width:100%;accent-color:#e8bd55}
+.ve-control input[type=number],.ve-control input[type=text],.ve-control select{min-height:36px;padding:7px;border:1px solid #e8bd55;border-radius:6px;background:#061e50;color:#fff}
+.ve-control input[type=range]{min-height:25px}
+.ve-note{margin:7px 0 0;color:#cbd8f2;font-size:11px;line-height:1.5}
+.ve-status{min-height:20px;margin:0;color:#fff0b5;text-align:center;font-size:12px}
+.ve-bottom-tools{position:sticky;bottom:0;z-index:5;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;margin:0 -4px;padding:8px 4px calc(8px + env(safe-area-inset-bottom));border:1px solid rgba(232,189,85,.7);border-radius:11px;background:#03163c;box-shadow:0 -5px 16px rgba(0,0,0,.25)}
+.ve-bottom-tools::-webkit-scrollbar{display:none}
+.ve-tab{flex:0 0 70px;min-width:70px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px 2px;border:0;border-radius:8px;background:transparent;color:#dbe6fa;font-size:11px;font-weight:700}
+.ve-tab span{color:#E8BD55;font-size:22px;line-height:1.1}
+.ve-tab.active{background:#164b9c;color:#fff0b5}
+.ve-panel{display:none}.ve-panel.active{display:block}
+.ve-export{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ve-progress{width:100%;height:9px;accent-color:#e8bd55}
+@media(max-width:520px){.ve-main{width:calc(100% - 16px);margin-top:17px}.ve-card{padding:9px}.ve-controls{grid-template-columns:1fr}.ve-track{grid-template-columns:58px minmax(0,1fr)}.ve-clip{min-width:110px}.ve-preview{height:42vh;min-height:205px}.ve-btn{font-size:12px;padding:8px 9px}}
+</style>
+</head>
+<body>
+<header class="header" id="home">
+  <a class="brand" href="index.html" aria-label="RAZA DIGITAL EMPIRE Home">
+    <div class="brand-logo"><img src="rde-logo.png" alt="RDE Logo" style="display:block;width:70px;height:70px;object-fit:contain;"></div>
+    <div class="brand-text"><h1>RAZA DIGITAL EMPIRE</h1><p>Building a Smarter Digital World</p></div>
+  </a>
+  <div class="header-actions">
+    <button id="menuButton" class="menu-button" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
+    <div id="menuPanel" class="menu-panel" hidden>
+      <button id="languageButton" type="button">Language: English</button>
+      <a href="about.html" data-menu="about">About Us</a>
+      <a href="privacy.html" data-menu="privacy">Privacy Policy</a>
+      <button id="shareButton" data-menu="share" type="button">Share Website</button>
+      <a href="about.html#contact" data-menu="contact">Contact Us</a>
+    </div>
+  </div>
+</header>
+<nav class="navigation" aria-label="Main Navigation">
+  <a href="index.html" data-nav="home">Home</a>
+  <a href="index.html#category-online-games" data-nav="games">Games</a>
+  <a href="index.html#category-online-apps" data-nav="apps">Apps</a>
+  <a href="index.html#category-wallpapers" data-nav="wallpapers">Images</a>
+  <a href="index.html#category-digital-tools" data-nav="tools" aria-current="page">Tools</a>
+  <a href="islamic.html" data-nav="islamic">Islamic</a>
+</nav>
+<main class="ve-main">
+  <a class="ve-back" href="index.html#category-digital-tools" id="backHome">← <span data-i18n="back">Back to Tools</span></a>
+  <h2 class="ve-heading">Video Editor</h2>
+  <section class="ve-card" aria-label="Video Editor">
+    <div class="ve-workspace">
+      <div class="ve-stage">
+        <div class="ve-stage-top">
+          <span class="ve-stage-label">VIDEO PREVIEW</span>
+          <div class="ve-actions">
+            <button class="ve-btn" id="veAddVideo" type="button">＋ Add Video</button>
+            <button class="ve-btn" id="veAddAudio" type="button">♫ Add Music</button>
+          </div>
+        </div>
+        <div class="ve-preview"><canvas id="veCanvas" width="1280" height="720" hidden></canvas><div class="ve-empty" id="veEmpty">Add a video from your device to start editing.</div></div>
+        <video id="veVideo" playsinline preload="metadata" hidden></video>
+        <audio id="veAudio" preload="metadata"></audio>
+        <div class="ve-row" style="margin-top:9px">
+          <div class="ve-actions">
+            <button class="ve-btn primary" id="vePlay" type="button" disabled>▶ Play</button>
+            <button class="ve-btn" id="vePause" type="button" disabled>Ⅱ Pause</button>
+            <button class="ve-btn" id="veStop" type="button" disabled>■ Stop</button>
+          </div>
+          <strong id="veTime" style="color:#fff0b5;font-size:12px">00:00 / 00:00</strong>
+        </div>
+      </div>
+      <input class="ve-file" id="veVideoFiles" type="file" accept="video/*" multiple>
+      <input class="ve-file" id="veAudioFile" type="file" accept="audio/*">
+      <section class="ve-section">
+        <div class="ve-row"><h3 style="margin:0">Timeline</h3><div class="ve-actions">
+          <button class="ve-btn" id="veSplit" type="button" disabled>Split</button>
+          <button class="ve-btn" id="veMoveLeft" type="button" disabled>← Move</button>
+          <button class="ve-btn" id="veMoveRight" type="button" disabled>Move →</button>
+          <button class="ve-btn danger" id="veDelete" type="button" disabled>Delete</button>
+        </div></div>
+        <div class="ve-track-list" style="margin-top:10px">
+          <div class="ve-track"><span class="ve-track-name">VIDEO</span><div class="ve-track-content" id="veVideoTrack"><span class="ve-note">Your video clips appear here.</span></div></div>
+          <div class="ve-track"><span class="ve-track-name">AUDIO</span><div class="ve-track-content" id="veAudioTrack"><span class="ve-note">Add music from your device.</span></div></div>
+          <div class="ve-track"><span class="ve-track-name">TEXT</span><div class="ve-track-content" id="veTextTrack"><span class="ve-note">Text overlay is applied to the video.</span></div></div>
+        </div>
+        <p class="ve-note">Select a clip to edit it. Split uses the current preview position; use Move to change clip order.</p>
+      </section>
+      <section class="ve-section">
+        <h3>Clip Editing</h3>
+        <div class="ve-controls">
+          <div class="ve-control"><label for="veTrimStart">Trim start <output id="veStartValue">0.0s</output></label><input id="veTrimStart" type="range" min="0" max="0" step=".1" value="0"></div>
+          <div class="ve-control"><label for="veTrimEnd">Trim end <output id="veEndValue">0.0s</output></label><input id="veTrimEnd" type="range" min="0" max="0" step=".1" value="0"></div>
+          <div class="ve-control"><label for="veSpeed">Playback speed <output id="veSpeedValue">1×</output></label><select id="veSpeed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value=".75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div>
+          <div class="ve-control"><label for="veRatio">Canvas ratio</label><select id="veRatio"><option value="16:9">16:9 Landscape</option><option value="9:16">9:16 Portrait</option><option value="1:1">1:1 Square</option><option value="4:5">4:5 Social</option><option value="4:3">4:3 Classic</option></select></div>
+        </div>
+      </section>
+      <section class="ve-section">
+        <h3>Text & Titles</h3>
+        <div class="ve-controls">
+          <div class="ve-control"><label for="veText">Text overlay</label><input id="veText" type="text" maxlength="100" placeholder="Type your title..."></div>
+          <div class="ve-control"><label for="veTextSize">Text size <output id="veTextSizeValue">48px</output></label><input id="veTextSize" type="range" min="18" max="110" value="48"></div>
+          <div class="ve-control"><label for="veTextColor">Text color</label><input id="veTextColor" type="color" value="#ffffff"></div>
+          <div class="ve-control"><label for="veTextPosition">Text position</label><select id="veTextPosition"><option value="top">Top</option><option value="center" selected>Center</option><option value="bottom">Bottom</option></select></div>
+        </div>
+      </section>
+      <section class="ve-section">
+        <h3>Filters & Adjustments</h3>
+        <div class="ve-controls">
+          <div class="ve-control"><label for="veFilter">Filter</label><select id="veFilter"><option value="none">Original</option><option value="grayscale(1)">Black & White</option><option value="sepia(.8)">Vintage</option><option value="saturate(1.7)">Vivid</option><option value="contrast(1.25) saturate(1.15)">Cinema</option><option value="hue-rotate(35deg) saturate(1.3)">Cool Tone</option></select></div>
+          <div class="ve-control"><label for="veBrightness">Brightness <output id="veBrightnessValue">100%</output></label><input id="veBrightness" type="range" min="40" max="180" value="100"></div>
+          <div class="ve-control"><label for="veContrast">Contrast <output id="veContrastValue">100%</output></label><input id="veContrast" type="range" min="40" max="180" value="100"></div>
+          <div class="ve-control"><label for="veSaturation">Saturation <output id="veSaturationValue">100%</output></label><input id="veSaturation" type="range" min="0" max="200" value="100"></div>
+        </div>
+      </section>
+      <section class="ve-section">
+        <h3>Export Video</h3>
+        <div class="ve-export">
+          <button class="ve-btn primary" id="veExport" type="button" disabled>Export & Download</button>
+          <span id="veExportLabel" style="font-size:12px;color:#cbd8f2">WebM video · local browser export</span>
+        </div>
+        <progress class="ve-progress" id="veProgress" value="0" max="100" hidden></progress>
+        <p class="ve-note">Export creates a WebM video in supported browsers. All selected video and audio files are processed in your browser and are not uploaded to this website. Large projects may take time and need available device memory.</p>
+      </section>
+      <p class="ve-status" id="veStatus" role="status" aria-live="polite">Your media stays on your device.</p>
+    </div>
+  </section>
+</main>
+<footer class="footer">
+  <div class="brand-footer"><div class="footer-logo"><img src="rde-logo.png" alt="RDE Logo" style="display:block;width:70px;height:70px;object-fit:contain;"></div><h2>RAZA DIGITAL EMPIRE</h2><p>Building a Smarter Digital World</p></div>
+  <p class="copyright">© 2026 RAZA DIGITAL EMPIRE. All Rights Reserved.</p>
+</footer>
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const video = $("veVideo"), audio = $("veAudio"), canvas = $("veCanvas"), ctx = canvas.getContext("2d");
+const state = {clips:[],selected:-1,audioUrl:"",audioName:"",audioFile:null,playing:false,raf:0,exporting:false,ratio:"16:9",language:"en",text:"",audioContext:null,videoSource:null,audioSource:null};
+const words = {
+ en:{back:"Back to Tools",about:"About Us",privacy:"Privacy Policy",share:"Share Website",contact:"Contact Us",language:"Language: English"},
+ ur:{back:"ٹولز پر واپس",about:"ہمارے بارے میں",privacy:"رازداری کی پالیسی",share:"ویب سائٹ شیئر کریں",contact:"رابطہ کریں",language:"زبان: اردو"}
+};
+function say(message){$("veStatus").textContent=message}
+function fmt(s){if(!Number.isFinite(s))s=0;return Math.floor(s/60).toString().padStart(2,"0")+":"+Math.floor(s%60).toString().padStart(2,"0")}
+function selected(){return state.clips[state.selected]||null}
+function totalDuration(){return state.clips.reduce((n,c)=>n+Math.max(0,c.end-c.start)/c.speed,0)}
+function updateTime(){const c=selected();$("veTime").textContent=fmt(c?video.currentTime-c.start:0)+" / "+fmt(c?c.end-c.start:0)}
+function updateButtons(){const has=state.clips.length>0, c=selected();["vePlay","vePause","veStop","veExport"].forEach(id=>$(id).disabled=!has||state.exporting);["veSplit","veMoveLeft","veMoveRight","veDelete"].forEach(id=>$(id).disabled=!c||state.exporting);$("veMoveLeft").disabled=!c||state.selected<=0||state.exporting;$("veMoveRight").disabled=!c||state.selected>=state.clips.length-1||state.exporting}
+function renderTracks(){
+ const track=$("veVideoTrack");track.textContent="";
+ if(!state.clips.length)track.innerHTML='<span class="ve-note">Your video clips appear here.</span>';
+ state.clips.forEach((c,i)=>{const b=document.createElement("button");b.type="button";b.className="ve-clip"+(i===state.selected?" active":"");b.innerHTML="";const name=document.createElement("strong");name.textContent=c.name;const small=document.createElement("small");small.textContent=fmt(c.end-c.start)+" · "+c.speed+"×";b.append(name,small);b.addEventListener("click",()=>selectClip(i));track.append(b)});
+ $("veAudioTrack").textContent="";if(state.audioName){const b=document.createElement("div");b.className="ve-clip active";b.textContent="♫ "+state.audioName;$("veAudioTrack").append(b)}else $("veAudioTrack").innerHTML='<span class="ve-note">Add music from your device.</span>';
+ $("veTextTrack").textContent="";const t=$("veText").value;if(t){const b=document.createElement("div");b.className="ve-clip";b.textContent="T "+t;$("veTextTrack").append(b)}else $("veTextTrack").innerHTML='<span class="ve-note">Text overlay is applied to the video.</span>';
+ updateButtons()
+}
+function selectClip(i){state.selected=i;const c=selected();if(!c)return;video.pause();video.src=c.url;video.load();video.onloadedmetadata=()=>{video.currentTime=Math.min(c.end,Math.max(c.start,c.start));video.playbackRate=c.speed;drawPreview();updateTime()};$("veTrimStart").max=c.duration;$("veTrimEnd").max=c.duration;$("veTrimStart").value=c.start;$("veTrimEnd").value=c.end;$("veStartValue").textContent=c.start.toFixed(1)+"s";$("veEndValue").textContent=c.end.toFixed(1)+"s";$("veSpeed").value=String(c.speed);$("veSpeedValue").textContent=c.speed+"×";$("veEmpty").hidden=true;canvas.hidden=false;renderTracks()}
+function setCanvasRatio(value){const parts=value.split(":").map(Number);const w=1280,h=Math.round(w*parts[1]/parts[0]);canvas.width=w;canvas.height=h;state.ratio=value;drawPreview()}
+function drawPreview(){
+ if(!video.videoWidth)return;const W=canvas.width,H=canvas.height;ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
+ const scale=Math.min(W/video.videoWidth,H/video.videoHeight),w=video.videoWidth*scale,h=video.videoHeight*scale;
+ ctx.save();ctx.filter=""+$("veFilter").value+" brightness("+$("veBrightness").value+"%) contrast("+$("veContrast").value+"%) saturate("+$("veSaturation").value+"%)";
+ ctx.drawImage(video,(W-w)/2,(H-h)/2,w,h);ctx.restore();
+ const txt=$("veText").value;if(txt){const size=Number($("veTextSize").value);ctx.save();ctx.font="bold "+size+"px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.lineWidth=Math.max(2,size/13);ctx.strokeStyle="rgba(0,0,0,.75)";ctx.fillStyle=$("veTextColor").value;const y=$("veTextPosition").value==="top"?size+20:$("veTextPosition").value==="bottom"?H-size-20:H/2;ctx.strokeText(txt,W/2,y, W-40);ctx.fillText(txt,W/2,y,W-40);ctx.restore()}
+}
+function tick(){if(!state.playing)return;drawPreview();const c=selected();if(c&&video.currentTime>=c.end-.04){video.pause();state.playing=false;updateButtons();say("Clip preview finished.");return}updateTime();state.raf=requestAnimationFrame(tick)}
+function play(){const c=selected();if(!c)return; if(video.currentTime<c.start||video.currentTime>=c.end)video.currentTime=c.start;video.playbackRate=c.speed;video.play().then(()=>{state.playing=true;tick();updateButtons()}).catch(()=>say("Could not play this video in the browser."))}
+function pause(){video.pause();state.playing=false;cancelAnimationFrame(state.raf);updateButtons()}
+function addFiles(files){const list=Array.from(files||[]).filter(f=>f.type.startsWith("video/"));if(!list.length)return;list.forEach(file=>{const url=URL.createObjectURL(file);const v=document.createElement("video");v.preload="metadata";v.src=url;v.onloadedmetadata=()=>{const duration=Number.isFinite(v.duration)?v.duration:0;if(duration>0){state.clips.push({file,url,name:file.name,duration,start:0,end:duration,speed:1});if(state.selected<0)selectClip(0);renderTracks();say("Added "+file.name)}else{URL.revokeObjectURL(url);say("This video could not be read.")}};v.onerror=()=>say("Could not read "+file.name)});$("veVideoFiles").value=""}
+$("veAddVideo").addEventListener("click",()=>$("veVideoFiles").click());
+$("veVideoFiles").addEventListener("change",e=>addFiles(e.target.files));
+$("veAddAudio").addEventListener("click",()=>$("veAudioFile").click());
+$("veAudioFile").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;if(state.audioUrl)URL.revokeObjectURL(state.audioUrl);state.audioFile=f;state.audioUrl=URL.createObjectURL(f);state.audioName=f.name;audio.src=state.audioUrl;audio.load();renderTracks();say("Music added from your device.");e.target.value=""});
+$("vePlay").addEventListener("click",play);$("vePause").addEventListener("click",pause);
+$("veStop").addEventListener("click",()=>{pause();const c=selected();if(c){video.currentTime=c.start;drawPreview();updateTime()}});
+$("veTrimStart").addEventListener("input",e=>{const c=selected();if(!c)return;c.start=Math.min(Number(e.target.value),c.end-.1);video.currentTime=c.start;$("veStartValue").textContent=c.start.toFixed(1)+"s";drawPreview();updateTime();renderTracks()});
+$("veTrimEnd").addEventListener("input",e=>{const c=selected();if(!c)return;c.end=Math.max(Number(e.target.value),c.start+.1);video.currentTime=Math.min(video.currentTime,c.end);$("veEndValue").textContent=c.end.toFixed(1)+"s";drawPreview();updateTime();renderTracks()});
+$("veSpeed").addEventListener("change",e=>{const c=selected();if(!c)return;c.speed=Number(e.target.value);video.playbackRate=c.speed;$("veSpeedValue").textContent=c.speed+"×";renderTracks()});
+$("veSplit").addEventListener("click",()=>{const c=selected();if(!c)return;const cut=video.currentTime;if(cut<=c.start+.1||cut>=c.end-.1){say("Move the playhead inside the clip before splitting.");return}const second={...c,start:cut};c.end=cut;state.clips.splice(state.selected+1,0,second);renderTracks();say("Clip split at the preview position.")});
+$("veMoveLeft").addEventListener("click",()=>moveClip(-1));$("veMoveRight").addEventListener("click",()=>moveClip(1));
+function moveClip(delta){const i=state.selected,j=i+delta;if(j<0||j>=state.clips.length)return;[state.clips[i],state.clips[j]]=[state.clips[j],state.clips[i]];state.selected=j;renderTracks();selectClip(j)}
+$("veDelete").addEventListener("click",()=>{const c=selected();if(!c)return;state.clips.splice(state.selected,1);if(!state.clips.some(x=>x.url===c.url))URL.revokeObjectURL(c.url);state.selected=state.clips.length?Math.min(state.selected,state.clips.length-1):-1;if(state.selected>=0)selectClip(state.selected);else{pause();canvas.hidden=true;$("veEmpty").hidden=false;renderTracks();$("veTime").textContent="00:00 / 00:00"}});
+$("veRatio").addEventListener("change",e=>setCanvasRatio(e.target.value));
+["veText","veTextSize","veTextColor","veTextPosition","veFilter","veBrightness","veContrast","veSaturation"].forEach(id=>$(id).addEventListener("input",()=>{const map={veTextSize:"veTextSizeValue",veBrightness:"veBrightnessValue",veContrast:"veContrastValue",veSaturation:"veSaturationValue"};if(map[id])$(map[id]).textContent=$(id).value+(id==="veTextSize"?"px":"%");drawPreview();renderTracks()}));
+video.addEventListener("timeupdate",()=>{drawPreview();updateTime()});
+video.addEventListener("seeked",drawPreview);
+async function ensureAudioGraph(){
+ if(!state.audioContext){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error("Audio mixing is not supported in this browser.");state.audioContext=new AC();state.videoSource=state.audioContext.createMediaElementSource(video);state.videoSource.connect(state.audioContext.destination);state.audioSource=state.audioContext.createMediaElementSource(audio);state.audioSource.connect(state.audioContext.destination)}
+ await state.audioContext.resume();const dest=state.audioContext.createMediaStreamDestination();state.videoSource.connect(dest);state.audioSource.connect(dest);return dest.stream
+}
+function wait(ms){return new Promise(r=>setTimeout(r,ms))}
+async function exportVideo(){
+ if(state.exporting||!state.clips.length)return;
+ if(!window.MediaRecorder||!canvas.captureStream){say("Video export is not supported in this browser. Try a recent Chrome or Edge browser.");return}
+ state.exporting=true;pause();updateButtons();$("veProgress").hidden=false;$("veProgress").value=0;
+ let stream=null,recorder=null,chunks=[];
+ try{
+  const audioStream=await ensureAudioGraph();stream=canvas.captureStream(30);audioStream.getAudioTracks().forEach(t=>stream.addTrack(t));
+  const mime=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(t=>MediaRecorder.isTypeSupported(t))||"";
+  recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  const stopped=new Promise((resolve,reject)=>{recorder.onstop=resolve;recorder.onerror=()=>reject(new Error("Export recording failed."))});
+  recorder.start(500);
+  if(state.audioUrl){audio.currentTime=0;audio.loop=true;await audio.play().catch(()=>{});}
+  for(let i=0;i<state.clips.length;i++){
+   const c=state.clips[i];video.pause();video.src=c.url;video.load();
+   await new Promise((resolve,reject)=>{if(video.readyState>=1)resolve();else{video.onloadedmetadata=resolve;video.onerror=()=>reject(new Error("A video clip could not be loaded."))}});
+   video.currentTime=c.start;await new Promise(resolve=>{if(Math.abs(video.currentTime-c.start)<.05)resolve();else video.onseeked=resolve});
+   video.playbackRate=c.speed;await video.play();const began=performance.now(),duration=(c.end-c.start)/c.speed;
+   await new Promise((resolve,reject)=>{const draw=()=>{if(video.currentTime>=c.end-.025||video.ended){drawPreview();resolve();return}drawPreview();requestAnimationFrame(draw)};video.onerror=()=>reject(new Error("A video clip stopped during export."));requestAnimationFrame(draw)});
+   $("veProgress").value=Math.round((i+1)/state.clips.length*100);
+  }
+  audio.pause();recorder.stop();await stopped;
+  const blob=new Blob(chunks,{type:recorder.mimeType||"video/webm"});if(!blob.size)throw new Error("The exported video is empty.");
+  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="RDE-Video-Edit.webm";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);say("Export complete. Your video download has started.");
+ }catch(err){if(recorder&&recorder.state!=="inactive")recorder.stop();say(err.message||"Export could not be completed.")}finally{audio.pause();if(stream)stream.getTracks().forEach(t=>t.stop());state.exporting=false;$("veProgress").hidden=true;updateButtons();const c=selected();if(c)selectClip(state.selected)}
+}
+$("veExport").addEventListener("click",exportVideo);
+$("menuButton").addEventListener("click",()=>{const p=$("menuPanel"),open=p.hidden;p.hidden=!open;$("menuButton").setAttribute("aria-expanded",String(open))});
+$("languageButton").addEventListener("click",()=>{state.language=state.language==="en"?"ur":"en";const t=words[state.language];$("languageButton").textContent=t.language;document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.getAttribute("data-i18n");if(t[k])el.textContent=t[k]});document.querySelector('[data-menu="about"]').textContent=t.about;document.querySelector('[data-menu="privacy"]').textContent=t.privacy;document.querySelector('[data-menu="share"]').textContent=t.share;document.querySelector('[data-menu="contact"]').textContent=t.contact;document.documentElement.lang=state.language;document.documentElement.dir=state.language==="ur"?"rtl":"ltr"});
+$("shareButton").addEventListener("click",async()=>{const data={title:"RAZA DIGITAL EMPIRE",text:"Explore RAZA DIGITAL EMPIRE",url:location.href};try{if(navigator.share)await navigator.share(data);else if(navigator.clipboard){await navigator.clipboard.writeText(data.url);say("Website link copied.")}else say("Sharing is not available in this browser.")}catch(e){if(e.name!=="AbortError")say("Could not share the website link.")}});
+setCanvasRatio("16:9");renderTracks();updateButtons();
+window.addEventListener("beforeunload",()=>{state.clips.forEach(c=>URL.revokeObjectURL(c.url));if(state.audioUrl)URL.revokeObjectURL(state.audioUrl)});
+})();
+</script>
+</body>
+</html>
