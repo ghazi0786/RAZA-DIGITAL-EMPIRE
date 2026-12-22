@@ -186,6 +186,7 @@
       <div class="ve-panel-stack">
       <section class="ve-panel active" data-panel="timeline">
         <div class="ve-row"><h3 style="margin:0">Timeline</h3><div class="ve-actions">
+          <button class="ve-btn" id="veUndo" type="button" disabled>Undo</button>
           <button class="ve-btn" id="veSplit" type="button" disabled>Split</button>
           <button class="ve-btn" id="veMoveLeft" type="button" disabled>← Move</button>
           <button class="ve-btn" id="veMoveRight" type="button" disabled>Move →</button>
@@ -261,7 +262,7 @@
 "use strict";
 const $ = id => document.getElementById(id);
 const video = $("veVideo"), audio = $("veAudio"), canvas = $("veCanvas"), ctx = canvas.getContext("2d");
-const state = {clips:[],selected:-1,audioUrl:"",audioName:"",audioFile:null,playing:false,raf:0,playSession:0,exporting:false,ratio:"16:9",language:"en",text:"",audioContext:null,videoSource:null,audioSource:null,videoGain:null,audioGain:null,exportDestination:null};
+const state = {clips:[],history:[],selected:-1,audioUrl:"",audioName:"",audioFile:null,playing:false,raf:0,playSession:0,exporting:false,ratio:"16:9",language:"en",text:"",audioContext:null,videoSource:null,audioSource:null,videoGain:null,audioGain:null,exportDestination:null};
 const words = {
  en:{back:"Back",home:"Home",games:"Games",apps:"Apps",wallpapers:"Images",tools:"Tools",islamic:"Islamic",about:"About Us",privacy:"Privacy Policy",share:"Share Website",contact:"Contact Us",language:"Language: English"},
  ur:{back:"واپس",home:"ہوم",games:"گیمز",apps:"ایپس",wallpapers:"تصاویر",tools:"ٹولز",islamic:"اسلامی",about:"ہمارے بارے میں",privacy:"رازداری کی پالیسی",share:"ویب سائٹ شیئر کریں",contact:"رابطہ کریں",language:"زبان: اردو"}
@@ -269,9 +270,11 @@ const words = {
 function say(message){$("veStatus").textContent=message}
 function fmt(s){if(!Number.isFinite(s))s=0;return Math.floor(s/60).toString().padStart(2,"0")+":"+Math.floor(s%60).toString().padStart(2,"0")}
 function selected(){return state.clips[state.selected]||null}
+function saveHistory(){state.history.push(state.clips.map(c=>({...c})));if(state.history.length>30)state.history.shift();$("veUndo").disabled=false}
+function undoEdit(){if(!state.history.length)return;state.clips=state.history.pop();state.selected=state.clips.length?Math.min(Math.max(0,state.selected),state.clips.length-1):-1;if(selected())selectClip(state.selected);else{pause();canvas.hidden=true;$("veEmpty").hidden=false;renderTracks()}$("veUndo").disabled=!state.history.length;say("Last timeline change undone.")}
 function totalDuration(){return state.clips.reduce((n,c)=>n+Math.max(0,c.end-c.start)/c.speed,0)}
 function updateTime(){const c=selected();$("veTime").textContent=fmt(c?video.currentTime-c.start:0)+" / "+fmt(c?c.end-c.start:0)}
-function updateButtons(){const has=state.clips.length>0, c=selected();["vePlay","vePause","veStop","veExport"].forEach(id=>$(id).disabled=!has||state.exporting);["veSplit","veMoveLeft","veMoveRight","veDelete"].forEach(id=>$(id).disabled=!c||state.exporting);$("veCutRange").disabled=!c||state.exporting;$("veMoveLeft").disabled=!c||state.selected<=0||state.exporting;$("veMoveRight").disabled=!c||state.selected>=state.clips.length-1||state.exporting}
+function updateButtons(){const has=state.clips.length>0, c=selected();$("veUndo").disabled=!state.history.length||state.exporting;["vePlay","vePause","veStop","veExport"].forEach(id=>$(id).disabled=!has||state.exporting);["veSplit","veMoveLeft","veMoveRight","veDelete"].forEach(id=>$(id).disabled=!c||state.exporting);$("veCutRange").disabled=!c||state.exporting;$("veMoveLeft").disabled=!c||state.selected<=0||state.exporting;$("veMoveRight").disabled=!c||state.selected>=state.clips.length-1||state.exporting}
 function renderTracks(){
  const track=$("veVideoTrack");track.textContent="";
  if(!state.clips.length)track.innerHTML='<span class="ve-note">Your video clips appear here.</span>';
@@ -334,24 +337,25 @@ $("veTrimStart").addEventListener("input",e=>{const c=selected();if(!c)return;c.
 $("veTrimEnd").addEventListener("input",e=>{const c=selected();if(!c)return;c.end=Math.max(Number(e.target.value),c.start+.1);video.currentTime=Math.min(video.currentTime,c.end);$("veEndValue").textContent=c.end.toFixed(1)+"s";drawPreview();updateTime();renderTracks()});
 $("veSpeed").addEventListener("change",e=>{const c=selected();if(!c)return;c.speed=Number(e.target.value);video.playbackRate=c.speed;$("veSpeedValue").textContent=c.speed+"×";renderTracks()});
 ["veVideoVolume","veMusicVolume"].forEach(id=>$(id).addEventListener("input",()=>{const isVideo=id==="veVideoVolume";$(id+"Value").textContent=$(id).value+"%";if(state.videoGain&&state.audioGain){(isVideo?state.videoGain:state.audioGain).gain.value=Number($(id).value)/100}}));
-$("veSplit").addEventListener("click",()=>{const c=selected();if(!c)return;const cut=video.currentTime;if(cut<=c.start+.1||cut>=c.end-.1){say("Move the playhead inside the clip before splitting.");return}const second={...c,start:cut};c.end=cut;state.clips.splice(state.selected+1,0,second);renderTracks();say("Clip split at the preview position.")});
+$("veUndo").addEventListener("click",undoEdit);
+$("veSplit").addEventListener("click",()=>{const c=selected();if(!c)return;const cut=video.currentTime;if(cut<=c.start+.1||cut>=c.end-.1){say("Move the playhead inside the clip before splitting.");return}saveHistory();const second={...c,start:cut};c.end=cut;state.clips.splice(state.selected+1,0,second);renderTracks();say("Clip split at the preview position.")});
 $("veCutRange").addEventListener("click",()=>{
  const c=selected();if(!c)return;
  const from=Math.max(c.start,Number($("veCutStart").value)),to=Math.min(c.end,Number($("veCutEnd").value));
  if(!Number.isFinite(from)||!Number.isFinite(to)||to-from<0.05){say("Choose a valid cut range inside the selected clip.");return}
+ saveHistory();
  const pieces=[];
  if(from-c.start>=0.05)pieces.push({...c,end:from});
  if(c.end-to>=0.05)pieces.push({...c,start:to});
  const index=state.selected;
  state.clips.splice(index,1,...pieces);
- if(!state.clips.some(x=>x.url===c.url))URL.revokeObjectURL(c.url);
  if(!state.clips.length){state.selected=-1;pause();canvas.hidden=true;$("veEmpty").hidden=false;renderTracks();$("veTime").textContent="00:00 / 00:00";say("Selected video range removed.");return}
  state.selected=Math.min(index+(pieces.length===2?1:0),state.clips.length-1);
  selectClip(state.selected);say("Selected range removed from the clip.");
 });
 $("veMoveLeft").addEventListener("click",()=>moveClip(-1));$("veMoveRight").addEventListener("click",()=>moveClip(1));
-function moveClip(delta){const i=state.selected,j=i+delta;if(j<0||j>=state.clips.length)return;[state.clips[i],state.clips[j]]=[state.clips[j],state.clips[i]];state.selected=j;renderTracks();selectClip(j)}
-$("veDelete").addEventListener("click",()=>{const c=selected();if(!c)return;state.clips.splice(state.selected,1);if(!state.clips.some(x=>x.url===c.url))URL.revokeObjectURL(c.url);state.selected=state.clips.length?Math.min(state.selected,state.clips.length-1):-1;if(state.selected>=0)selectClip(state.selected);else{pause();canvas.hidden=true;$("veEmpty").hidden=false;renderTracks();$("veTime").textContent="00:00 / 00:00"}});
+function moveClip(delta){const i=state.selected,j=i+delta;if(j<0||j>=state.clips.length)return;saveHistory();[state.clips[i],state.clips[j]]=[state.clips[j],state.clips[i]];state.selected=j;renderTracks();selectClip(j)}
+$("veDelete").addEventListener("click",()=>{const c=selected();if(!c)return;saveHistory();state.clips.splice(state.selected,1);state.selected=state.clips.length?Math.min(state.selected,state.clips.length-1):-1;if(state.selected>=0)selectClip(state.selected);else{pause();canvas.hidden=true;$("veEmpty").hidden=false;renderTracks();$("veTime").textContent="00:00 / 00:00"}});
 $("veRatio").addEventListener("change",e=>setCanvasRatio(e.target.value));
 ["veText","veTextSize","veTextColor","veTextPosition","veFilter","veBrightness","veContrast","veSaturation"].forEach(id=>$(id).addEventListener("input",()=>{const map={veTextSize:"veTextSizeValue",veBrightness:"veBrightnessValue",veContrast:"veContrastValue",veSaturation:"veSaturationValue"};if(map[id])$(map[id]).textContent=$(id).value+(id==="veTextSize"?"px":"%");drawPreview();renderTracks()}));
 video.addEventListener("timeupdate",()=>{drawPreview();updateTime()});
@@ -365,13 +369,14 @@ async function ensureAudioGraph(){
   state.audioSource=state.audioContext.createMediaElementSource(audio);
   state.videoGain=state.audioContext.createGain();
   state.audioGain=state.audioContext.createGain();
+  state.exportDestination=state.audioContext.createMediaStreamDestination();
   state.videoSource.connect(state.videoGain);state.audioSource.connect(state.audioGain);
-  state.videoGain.connect(state.audioContext.destination);state.audioGain.connect(state.audioContext.createMediaStreamDestination());
+  state.videoGain.connect(state.audioContext.destination);state.audioGain.connect(state.audioContext.destination);
+  state.videoGain.connect(state.exportDestination);state.audioGain.connect(state.exportDestination);
  }
  await state.audioContext.resume();
  state.videoGain.gain.value=Number($("veVideoVolume").value)/100;
  state.audioGain.gain.value=Number($("veMusicVolume").value)/100;
- if(!state.exportDestination)state.exportDestination=state.audioContext.createMediaStreamDestination();
  return state.exportDestination.stream;
 }
 function wait(ms){return new Promise(r=>setTimeout(r,ms))}
