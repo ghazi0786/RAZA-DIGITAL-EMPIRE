@@ -257,6 +257,13 @@
           <div class="ve-control"><label for="veBrightness">Brightness <output id="veBrightnessValue">100%</output></label><input id="veBrightness" type="range" min="40" max="180" value="100"></div>
           <div class="ve-control"><label for="veContrast">Contrast <output id="veContrastValue">100%</output></label><input id="veContrast" type="range" min="40" max="180" value="100"></div>
           <div class="ve-control"><label for="veSaturation">Saturation <output id="veSaturationValue">100%</output></label><input id="veSaturation" type="range" min="0" max="200" value="100"></div>
+          <div class="ve-control"><label for="veBlur">Blur <output id="veBlurValue">0px</output></label><input id="veBlur" type="range" min="0" max="12" value="0"></div>
+          <div class="ve-control"><label for="veHue">Hue <output id="veHueValue">0°</output></label><input id="veHue" type="range" min="-180" max="180" value="0"></div>
+          <div class="ve-control"><label for="veWarmth">Color Temperature <output id="veWarmthValue">0</output></label><input id="veWarmth" type="range" min="-100" max="100" value="0"></div>
+          <div class="ve-control"><label for="veVignette">Vignette <output id="veVignetteValue">0%</output></label><input id="veVignette" type="range" min="0" max="100" value="0"></div>
+          <div class="ve-control"><label for="veGlow">Glow <output id="veGlowValue">0</output></label><input id="veGlow" type="range" min="0" max="30" value="0"></div>
+          <div class="ve-control"><label for="veFadeIn">Fade In <output id="veFadeInValue">0s</output></label><input id="veFadeIn" type="range" min="0" max="5" step="0.5" value="0"></div>
+          <div class="ve-control"><label for="veFadeOut">Fade Out <output id="veFadeOutValue">0s</output></label><input id="veFadeOut" type="range" min="0" max="5" step="0.5" value="0"></div>
         </div>
       </section>
       <section class="ve-panel" data-panel="export">
@@ -325,9 +332,16 @@ function setCanvasRatio(value){const parts=value.split(":").map(Number);const w=
 function drawPreview(){
  if(!video.videoWidth)return;const W=canvas.width,H=canvas.height;ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
  const scale=Math.min(W/video.videoWidth,H/video.videoHeight),w=video.videoWidth*scale,h=video.videoHeight*scale;
- ctx.save();const filters=[$("veFilter").value,$("veBrightness").value+"%"==="100%"?"":"brightness("+$("veBrightness").value+"%)","contrast("+$("veContrast").value+"%)","saturate("+$("veSaturation").value+"%)"].filter(Boolean);ctx.filter=filters.join(" ");
+ const now=timelinePosition(),clip=selected();let alpha=1;
+ const fadeIn=Number($("veFadeIn").value)||0,fadeOut=Number($("veFadeOut").value)||0;
+ if(fadeIn>0)alpha=Math.min(alpha,Math.max(0,now/fadeIn));
+ if(fadeOut>0&&clip){const remaining=Math.max(0,(clip.end-video.currentTime)/clip.speed);alpha=Math.min(alpha,Math.max(0,remaining/fadeOut))}
+ ctx.save();const warmth=Number($("veWarmth").value)||0;
+ const filters=[$("veFilter").value,$("veBrightness").value+"%"==="100%"?"":"brightness("+$("veBrightness").value+"%)","contrast("+$("veContrast").value+"%)","saturate("+$("veSaturation").value+"%)","blur("+$("veBlur").value+"px)","hue-rotate("+$("veHue").value+"deg)",warmth>0?"sepia("+(warmth/250)+")":warmth<0?"hue-rotate("+(warmth/3)+"deg) saturate(1.1)":""] .filter(Boolean);
+ ctx.globalAlpha=alpha;ctx.filter=filters.join(" ");ctx.shadowColor="rgba(255,255,255,.8)";ctx.shadowBlur=Number($("veGlow").value)||0;
  ctx.drawImage(video,(W-w)/2,(H-h)/2,w,h);ctx.restore();
- const now=timelinePosition();if(state.overlayImage&&now>=state.overlayStart&&now<=state.overlayEnd){const ow=W*.28,oh=ow*state.overlayImage.height/state.overlayImage.width;ctx.drawImage(state.overlayImage,W-ow-24,24,ow,oh)}const layers=state.textClips.length?state.textClips.filter(t=>now>=t.start&&now<=t.end):($("veText").value?[{text:$("veText").value,start:0,end:99999,size:Number($("veTextSize").value),color:$("veTextColor").value,position:$("veTextPosition").value}]:[]);layers.forEach(layer=>{const txt=layer.text,size=layer.size;ctx.save();ctx.font="bold "+size+"px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.lineWidth=Math.max(2,size/13);ctx.strokeStyle="rgba(0,0,0,.75)";ctx.fillStyle=layer.color;const y=layer.position==="top"?size+20:layer.position==="bottom"?H-size-20:H/2;ctx.strokeText(txt,W/2,y,W-40);ctx.fillText(txt,W/2,y,W-40);ctx.restore()})
+ const vignette=Number($("veVignette").value)||0;if(vignette){const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.18,W/2,H/2,Math.max(W,H)*.68);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,0,0,"+(vignette/100*.85)+")");ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+ if(state.overlayImage&&now>=state.overlayStart&&now<=state.overlayEnd){const ow=W*.28,oh=ow*state.overlayImage.height/state.overlayImage.width;ctx.drawImage(state.overlayImage,W-ow-24,24,ow,oh)}const layers=state.textClips.length?state.textClips.filter(t=>now>=t.start&&now<=t.end):($("veText").value?[{text:$("veText").value,start:0,end:99999,size:Number($("veTextSize").value),color:$("veTextColor").value,position:$("veTextPosition").value}]:[]);layers.forEach(layer=>{const txt=layer.text,size=layer.size;ctx.save();ctx.font="bold "+size+"px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.lineWidth=Math.max(2,size/13);ctx.strokeStyle="rgba(0,0,0,.75)";ctx.fillStyle=layer.color;const y=layer.position==="top"?size+20:layer.position==="bottom"?H-size-20:H/2;ctx.strokeText(txt,W/2,y,W-40);ctx.fillText(txt,W/2,y,W-40);ctx.restore()})
 }
 async function play(){
  if(!state.clips.length||state.playing)return;
@@ -420,7 +434,7 @@ $("veMoveLeft").addEventListener("click",()=>moveClip(-1));$("veMoveRight").addE
 function moveClip(delta){const i=state.selected,j=i+delta;if(j<0||j>=state.clips.length)return;saveHistory();[state.clips[i],state.clips[j]]=[state.clips[j],state.clips[i]];state.selected=j;renderTracks();selectClip(j)}
 $("veDelete").addEventListener("click",()=>{const c=selected();if(!c)return;saveHistory();state.clips.splice(state.selected,1);state.selected=state.clips.length?Math.min(state.selected,state.clips.length-1):-1;if(state.selected>=0)selectClip(state.selected);else{pause();canvas.hidden=true;$("veEmpty").hidden=false;renderTracks();$("veTime").textContent="00:00 / 00:00"}});
 $("veRatio").addEventListener("change",e=>setCanvasRatio(e.target.value));
-["veText","veTextSize","veTextColor","veTextPosition","veFilter","veBrightness","veContrast","veSaturation"].forEach(id=>$(id).addEventListener("input",()=>{const map={veTextSize:"veTextSizeValue",veBrightness:"veBrightnessValue",veContrast:"veContrastValue",veSaturation:"veSaturationValue"};if(map[id])$(map[id]).textContent=$(id).value+(id==="veTextSize"?"px":"%");drawPreview();renderTracks()}));
+["veText","veTextSize","veTextColor","veTextPosition","veFilter","veBrightness","veContrast","veSaturation","veBlur","veHue","veWarmth","veVignette","veGlow","veFadeIn","veFadeOut"].forEach(id=>$(id).addEventListener("input",()=>{const map={veTextSize:"veTextSizeValue",veBrightness:"veBrightnessValue",veContrast:"veContrastValue",veSaturation:"veSaturationValue",veBlur:"veBlurValue",veHue:"veHueValue",veWarmth:"veWarmthValue",veVignette:"veVignetteValue",veGlow:"veGlowValue",veFadeIn:"veFadeInValue",veFadeOut:"veFadeOutValue"};if(map[id])$(map[id]).textContent=$(id).value+(id==="veTextSize"||id==="veBlur"?"px":id==="veHue"?"°":id==="veFadeIn"||id==="veFadeOut"?"s":id==="veWarmth"||id==="veGlow"?"":"%");drawPreview();renderTracks()}));
 video.addEventListener("timeupdate",()=>{drawPreview();updateTime()});
 video.addEventListener("seeked",drawPreview);
 async function ensureAudioGraph(){
