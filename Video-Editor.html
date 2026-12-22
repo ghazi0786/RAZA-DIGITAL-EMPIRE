@@ -550,7 +550,7 @@ function closeMenu(){menuPanel.hidden=true;menuPanel.style.display="none";menuBu
 menuButton.addEventListener("click",()=>{const opening=menuPanel.hidden||menuPanel.style.display==="none";if(opening){menuPanel.hidden=false;menuPanel.style.display="flex"}else closeMenu();menuButton.setAttribute("aria-expanded",String(opening))});
 document.addEventListener("click",event=>{if(!menuPanel.hidden&&!menuPanel.contains(event.target)&&!menuButton.contains(event.target))closeMenu()});
 function applyLanguage(){
- const ur=state.language==="ur",main=$(".ve-main");$("languageButton").textContent=words[state.language].language;
+ const ur=state.language==="ur",main=document.querySelector(".ve-main");$("languageButton").textContent=words[state.language].language;
  // Keep shared website language behavior aligned with Calculator.
  document.querySelectorAll("[data-i18n]").forEach(el=>{
   const key=el.dataset.i18n;
