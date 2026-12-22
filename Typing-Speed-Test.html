@@ -148,7 +148,7 @@
   </nav>
 
   <main class="typing-main">
-    <a class="calc-back-link" href="index.html#category-digital-tools" id="backHome">← <span data-i18n="back">Back to Tools</span></a>
+    <a class="calc-back-link" href="index.html#category-digital-tools" id="backHome">← <span data-i18n="back">Back</span></a>
     <h2 class="typing-heading">
       <span data-i18n="title">Typing Speed Test</span>
     </h2>
@@ -253,9 +253,21 @@
       const targetWords = currentSample().trim().split(/\s+/);
       let correct = 0;
       typedWords.forEach((word,index) => { if (word === targetWords[index]) correct++; });
-      let matchingChars = 0;
-      for (let i=0;i<typed.length;i++) if (typed[i] === currentSample()[i]) matchingChars++;
-      const accuracy = typed.length ? Math.round((matchingChars/typed.length)*100) : 0;
+      const target = currentSample();
+      let previousRow = Array.from({length:target.length+1},(_,index)=>index);
+      for (let i=1;i<=typed.length;i++) {
+        const currentRow = [i];
+        for (let j=1;j<=target.length;j++) {
+          currentRow[j] = Math.min(
+            currentRow[j-1]+1,
+            previousRow[j]+1,
+            previousRow[j-1]+(typed[i-1]===target[j-1]?0:1)
+          );
+        }
+        previousRow = currentRow;
+      }
+      const editDistance = Math.min(...previousRow);
+      const accuracy = typed.length ? Math.max(0,Math.round(((typed.length-editDistance)/typed.length)*100)) : 0;
       const elapsedSeconds = hasStarted ? Math.max(1,(Date.now()-startedAt)/1000) : 0;
       const wpm = elapsedSeconds ? Math.round(correct/(elapsedSeconds/60)) : 0;
       return {correct,wrong:Math.max(0,typedWords.length-correct),accuracy,wpm};
