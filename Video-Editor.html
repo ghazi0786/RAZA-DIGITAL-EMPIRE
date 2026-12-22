@@ -154,6 +154,11 @@
 .ve-tab{flex-direction:column!important}
 .ve-tab span{direction:ltr!important;unicode-bidi:isolate}
 .ve-clip{direction:ltr!important;text-align:left!important;unicode-bidi:isolate}
+
+/* Keep the source video attached to the preview area so mobile browsers decode frames. */
+.ve-preview{position:relative}
+#veVideo{position:absolute!important;left:2px!important;top:2px!important;width:24px!important;height:24px!important;opacity:.01!important;pointer-events:none!important;z-index:0!important}
+#veCanvas,.ve-empty{position:relative;z-index:1}
 </style>
 </head>
 <body>
@@ -201,8 +206,7 @@
             <button class="ve-btn" id="veAddOverlay" type="button">▧ Add Overlay</button>
           </div>
         </div>
-        <div class="ve-preview"><canvas id="veCanvas" width="1280" height="720" hidden></canvas><div class="ve-empty" id="veEmpty">Add a video from your device to start editing.</div></div>
-        <video id="veVideo" playsinline preload="auto" style="position:absolute;width:1px;height:1px;left:-9999px;opacity:0;pointer-events:none"></video>
+        <div class="ve-preview"><video id="veVideo" playsinline muted preload="auto" aria-hidden="true"></video><canvas id="veCanvas" width="1280" height="720" hidden></canvas><div class="ve-empty" id="veEmpty">Add a video from your device to start editing.</div></div>
         <audio id="veAudio" preload="metadata"></audio>
         <div class="ve-row" style="margin-top:9px">
           <div class="ve-actions">
@@ -358,7 +362,7 @@ function renderTracks(){
  updateButtons()
 }
 async function loadClipMedia(c,seekTo=c.start){
- video.pause();
+ video.pause();video.muted=true;video.playsInline=true;video.preload="auto";
  if(video.src!==c.url||video.readyState<1){
   await new Promise((resolve,reject)=>{
    let settled=false;
