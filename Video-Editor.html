@@ -33,8 +33,9 @@
 @media(max-width:600px){.ve-preview{height:30vh;min-height:170px;max-height:250px}.ve-panel-stack{scroll-margin-top:12px}.ve-timeline-panel{margin-bottom:12px}}
 .ve-stage-top,.ve-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
 .ve-stage-label{font-size:11px;letter-spacing:1.5px;color:#cbd8f2;font-weight:800}
-.ve-preview{width:100%;height:clamp(240px,48vh,520px);display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:8px;background:#020d24;padding:5px;box-sizing:border-box}
-#veCanvas{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain}
+.ve-preview{position:relative;width:100%;height:clamp(240px,48vh,520px);display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:8px;background:#020d24;padding:5px;box-sizing:border-box}
+#veVideo{position:absolute;inset:5px;width:calc(100% - 10px);height:calc(100% - 10px);object-fit:contain;opacity:.001;pointer-events:none;z-index:0}
+#veCanvas{position:relative;z-index:1;display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain}
 #veCanvas[hidden]{display:none !important}
 .ve-empty{max-width:260px;padding:30px 12px;text-align:center;color:#cbd8f2;line-height:1.6}
 .ve-actions{display:flex;flex-wrap:wrap;gap:8px}
@@ -319,7 +320,7 @@
 "use strict";
 const $ = id => document.getElementById(id);
 const video = $("veVideo"), audio = $("veAudio"), canvas = $("veCanvas"), ctx = canvas.getContext("2d");
-const state = {clips:[],history:[],selected:-1,audioUrl:"",audioName:"",audioFile:null,audioTracks:[],audioTrackNodes:[],textClips:[],overlayUrl:"",overlayImage:null,overlayName:"",overlayStart:0,overlayEnd:99999,playing:false,raf:0,playSession:0,exporting:false,ratio:"16:9",language:"en",text:"",audioContext:null,videoSource:null,audioSource:null,videoGain:null,audioGain:null,exportDestination:null};
+const state = {clips:[],history:[],selected:-1,loadToken:0,audioUrl:"",audioName:"",audioFile:null,audioTracks:[],audioTrackNodes:[],textClips:[],overlayUrl:"",overlayImage:null,overlayName:"",overlayStart:0,overlayEnd:99999,playing:false,raf:0,playSession:0,exporting:false,ratio:"16:9",language:"en",text:"",audioContext:null,videoSource:null,audioSource:null,videoGain:null,audioGain:null,exportDestination:null};
 const words = {
  en:{back:"Back",home:"Home",games:"Games",apps:"Apps",wallpapers:"Images",tools:"Tools",islamic:"Islamic",about:"About Us",privacy:"Privacy Policy",share:"Share Website",contact:"Contact Us",language:"Language: English"},
  ur:{back:"واپس",home:"ہوم",games:"گیمز",apps:"ایپس",wallpapers:"تصاویر",tools:"ٹولز",islamic:"اسلامی",about:"ہمارے بارے میں",privacy:"رازداری کی پالیسی",share:"ویب سائٹ شیئر کریں",contact:"رابطہ کریں",language:"زبان: اردو"}
@@ -362,7 +363,8 @@ function renderTracks(){
  updateButtons()
 }
 async function loadClipMedia(c,seekTo=c.start){
- video.pause();video.muted=true;video.playsInline=true;video.preload="auto";
+ const token=++state.loadToken;
+ video.pause();video.muted=true;video.playsInline=true;video.setAttribute("playsinline","");video.preload="auto";
  if(video.src!==c.url||video.readyState<1){
   await new Promise((resolve,reject)=>{
    let settled=false;
@@ -386,11 +388,16 @@ async function loadClipMedia(c,seekTo=c.start){
    if(video.readyState>=2)finish();
   });
  }
+ if(token!==state.loadToken||selected()!==c)return;
  video.playbackRate=c.speed;
  const target=Math.max(c.start,Math.min(c.end,Number(seekTo)||0));
  if(Math.abs(video.currentTime-target)>.025){
   await new Promise((resolve,reject)=>{let done=false;const finish=err=>{if(done)return;done=true;video.removeEventListener("seeked",ok);clearTimeout(timer);err?reject(err):resolve()},ok=()=>finish(),timer=setTimeout(()=>finish(new Error("Could not move to the selected video position.")),5000);video.addEventListener("seeked",ok,{once:true});try{video.currentTime=target}catch(e){finish(e)}});
  }
+ if(token!==state.loadToken||selected()!==c)return;
+ await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+ if(token!==state.loadToken||selected()!==c)return;
+ if(!video.videoWidth||!video.videoHeight)throw new Error("This video format could not produce a preview frame. Try an MP4 video (H.264).");
  drawPreview();updateTime();
 }
 function selectClip(i){
@@ -443,7 +450,7 @@ async function play(){
  if(session===state.playSession){video.pause();audio.pause();state.playing=false;cancelAnimationFrame(state.raf);updateButtons();drawPreview();updateTime();if(!state.clips.length)return;}
 }
 function pause(){state.playing=false;state.playSession++;video.pause();audio.pause();state.audioTracks.forEach(t=>t.element.pause());cancelAnimationFrame(state.raf);updateButtons()}
-function addFiles(files){const list=Array.from(files||[]).filter(f=>f.type.startsWith("video/"));if(!list.length)return;list.forEach(file=>{const url=URL.createObjectURL(file);const v=document.createElement("video");v.preload="metadata";v.src=url;v.onloadedmetadata=()=>{const duration=Number.isFinite(v.duration)?v.duration:0;if(duration>0){state.clips.push({file,url,name:file.name,duration,start:0,end:duration,speed:1});if(state.selected<0)selectClip(0);renderTracks();say("Added "+file.name)}else{URL.revokeObjectURL(url);say("This video could not be read.")}};v.onerror=()=>say("Could not read "+file.name)});$("veVideoFiles").value=""}
+function addFiles(files){const list=Array.from(files||[]).filter(f=>f.type.startsWith("video/"));if(!list.length)return;list.forEach(file=>{const url=URL.createObjectURL(file);const v=document.createElement("video");v.preload="auto";v.muted=true;v.onloadedmetadata=()=>{const duration=Number.isFinite(v.duration)?v.duration:0;if(duration>0){state.clips.push({file,url,name:file.name,duration,start:0,end:duration,speed:1});if(state.selected<0)selectClip(0);renderTracks();updateTime();updateButtons();say("Added "+file.name)}else{URL.revokeObjectURL(url);say("This video could not be read.")}};v.onerror=()=>{URL.revokeObjectURL(url);say("Could not read "+file.name)};v.src=url;v.load()});$("veVideoFiles").value=""}
 $("veAddVideo").addEventListener("click",()=>$("veVideoFiles").click());
 $("veVideoFiles").addEventListener("change",e=>addFiles(e.target.files));
 $("veAddAudio").addEventListener("click",()=>$("veAudioFile").click());
