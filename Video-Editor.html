@@ -551,10 +551,20 @@ menuButton.addEventListener("click",()=>{menuPanel.hidden=!menuPanel.hidden;menu
 document.addEventListener("click",event=>{if(!menuPanel.hidden&&!menuPanel.contains(event.target)&&!menuButton.contains(event.target))closeMenu()});
 function applyLanguage(){
  const ur=state.language==="ur",main=$(".ve-main");$("languageButton").textContent=words[state.language].language;
- // Only this editor is translated; shared header, navigation and footer remain untouched.
- // Restore shared website menu translations when the language is switched.
- document.querySelectorAll("[data-i18n],[data-nav]").forEach(el=>{const k=el.getAttribute("data-i18n")||el.getAttribute("data-nav");if(words[state.language][k])el.textContent=words[state.language][k]});
- document.querySelectorAll("[data-menu]").forEach(el=>{const k=el.getAttribute("data-menu");if(words[state.language][k])el.textContent=words[state.language][k]});
+ // Keep shared website language behavior aligned with Calculator.
+ document.querySelectorAll("[data-i18n]").forEach(el=>{
+  const key=el.dataset.i18n;
+  if(words[state.language][key])el.textContent=words[state.language][key];
+ });
+ document.querySelectorAll("[data-nav]").forEach(el=>{
+  const key=el.dataset.nav;
+  if(words[state.language][key])el.textContent=words[state.language][key];
+ });
+ document.querySelectorAll("[data-menu]").forEach(el=>{
+  const key=el.dataset.menu;
+  if(words[state.language][key])el.textContent=words[state.language][key];
+ });
+ document.documentElement.lang=state.language;
  main.lang=state.language;main.dir="ltr";
  const set=(id,en,urdu)=>{const el=$(id);if(el)el.textContent=ur?urdu:en};
  const fixed={backHome:["← Back to Tools","← واپس ٹولز پر"],veHeading:["Video Editor","ویڈیو ایڈیٹر"],veStageLabel:["VIDEO PREVIEW","ویڈیو کا پیش منظر"],veAddVideo:["＋ Add Video","＋ ویڈیو شامل کریں"],veAddAudio:["♫ Add Music","♫ موسیقی شامل کریں"],veAddOverlay:["▧ Add Overlay","▧ اوورلے شامل کریں"],vePlay:["▶ Play","▶ چلائیں"],vePause:["Ⅱ Pause","Ⅱ روکیں"],veStop:["■ Stop","■ بند کریں"],veTimelineTitle:["Timeline","ٹائم لائن"],veUndo:["Undo","واپس کریں"],veSplit:["Split","حصے کریں"],veMoveLeft:["← Move","← بائیں کریں"],veMoveRight:["Move →","دائیں کریں →"],veDelete:["Delete","حذف کریں"],vePlayheadLabel:["Timeline playhead","ٹائم لائن کی پوزیشن"],veTimelineHelp:["Drag video clips to reorder. Tap a clip to select it. Move the playhead to preview the edit.","ویڈیو حصوں کی ترتیب بدلنے کے لیے انہیں کھینچیں۔ حصہ منتخب کرنے کے لیے اس پر ٹیپ کریں۔ تبدیلی دیکھنے کے لیے پلے ہیڈ آگے پیچھے کریں۔"],veAudioTitle:["Audio Tracks","آڈیو ٹریکس"],veAudioAddPanel:["＋ Add Audio Track","＋ آڈیو ٹریک شامل کریں"],veAudioHelp:["Add multiple music or sound files. Each track has its own timeline position and can be removed independently.","متعدد موسیقی یا آواز کی فائلیں شامل کریں۔ ہر ٹریک کی اپنی جگہ ہے اور اسے الگ حذف کیا جا سکتا ہے۔"],veClipTitle:["Clip Editing","ویڈیو حصے کی ایڈیٹنگ"],veTextTitle:["Text & Titles","تحریر اور عنوانات"],veFiltersTitle:["Filters & Adjustments","فلٹرز اور تبدیلیاں"],veExportTitle:["Export Video","ویڈیو ایکسپورٹ کریں"],veCutRange:["Cut Selected Range","منتخب حصہ کاٹیں"],veAddTextClip:["＋ Add Text Clip","＋ تحریر شامل کریں"],veExport:["Export & Download","ایکسپورٹ اور ڈاؤن لوڈ"]};
