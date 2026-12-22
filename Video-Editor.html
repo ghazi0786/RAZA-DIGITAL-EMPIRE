@@ -183,7 +183,7 @@
         </div>
       </div>
       <input class="ve-file" id="veVideoFiles" type="file" accept="video/*" multiple>
-      <input class="ve-file" id="veAudioFile" type="file" accept="audio/*">
+      <input class="ve-file" id="veAudioFile" type="file" accept="audio/*" multiple>
       <input class="ve-file" id="veOverlayFile" type="file" accept="image/*">
       <div class="ve-panel-stack">
       <section class="ve-panel active" data-panel="timeline">
@@ -268,7 +268,7 @@
 "use strict";
 const $ = id => document.getElementById(id);
 const video = $("veVideo"), audio = $("veAudio"), canvas = $("veCanvas"), ctx = canvas.getContext("2d");
-const state = {clips:[],history:[],selected:-1,audioUrl:"",audioName:"",audioFile:null,textClips:[],overlayUrl:"",overlayImage:null,overlayName:"",overlayStart:0,overlayEnd:99999,playing:false,raf:0,playSession:0,exporting:false,ratio:"16:9",language:"en",text:"",audioContext:null,videoSource:null,audioSource:null,videoGain:null,audioGain:null,exportDestination:null};
+const state = {clips:[],history:[],selected:-1,audioUrl:"",audioName:"",audioFile:null,audioTracks:[],audioTrackNodes:[],textClips:[],overlayUrl:"",overlayImage:null,overlayName:"",overlayStart:0,overlayEnd:99999,playing:false,raf:0,playSession:0,exporting:false,ratio:"16:9",language:"en",text:"",audioContext:null,videoSource:null,audioSource:null,videoGain:null,audioGain:null,exportDestination:null};
 const words = {
  en:{back:"Back",home:"Home",games:"Games",apps:"Apps",wallpapers:"Images",tools:"Tools",islamic:"Islamic",about:"About Us",privacy:"Privacy Policy",share:"Share Website",contact:"Contact Us",language:"Language: English"},
  ur:{back:"واپس",home:"ہوم",games:"گیمز",apps:"ایپس",wallpapers:"تصاویر",tools:"ٹولز",islamic:"اسلامی",about:"ہمارے بارے میں",privacy:"رازداری کی پالیسی",share:"ویب سائٹ شیئر کریں",contact:"رابطہ کریں",language:"زبان: اردو"}
@@ -287,7 +287,12 @@ function renderTracks(){
  const track=$("veVideoTrack");track.textContent="";
  if(!state.clips.length)track.innerHTML='<span class="ve-note">Your video clips appear here.</span>';
  state.clips.forEach((c,i)=>{const b=document.createElement("button");b.type="button";b.draggable=true;b.className="ve-clip"+(i===state.selected?" active":"");const name=document.createElement("strong");name.textContent=c.name;const small=document.createElement("small");small.textContent=fmt(c.end-c.start)+" · "+c.speed+"×";b.append(name,small);b.addEventListener("click",()=>selectClip(i));b.addEventListener("dragstart",e=>{e.dataTransfer.setData("text/plain",String(i));e.dataTransfer.effectAllowed="move"});b.addEventListener("dragover",e=>{e.preventDefault();e.dataTransfer.dropEffect="move"});b.addEventListener("drop",e=>{e.preventDefault();const from=Number(e.dataTransfer.getData("text/plain"));if(!Number.isInteger(from)||from===i||!state.clips[from])return;saveHistory();const moved=state.clips.splice(from,1)[0];state.clips.splice(i,0,moved);state.selected=i;renderTracks();selectClip(i);say("Video clip order updated.")});track.append(b)});
- $("veAudioTrack").textContent="";if(state.audioName){const b=document.createElement("div");b.className="ve-clip active";b.textContent="♫ "+state.audioName;$("veAudioTrack").append(b)}else $("veAudioTrack").innerHTML='<span class="ve-note">Add music from your device.</span>';
+ $("veAudioTrack").textContent="";
+ if(state.audioTracks.length){state.audioTracks.forEach((track,i)=>{
+  const wrap=document.createElement("div");wrap.className="ve-clip active";wrap.style.display="flex";wrap.style.alignItems="center";wrap.style.gap="8px";
+  const label=document.createElement("span");label.textContent="♫ "+track.name+" · "+fmt(track.start)+"–"+fmt(track.end);label.style.flex="1";label.style.minWidth="0";
+  const del=document.createElement("button");del.type="button";del.className="ve-btn danger";del.textContent="×";del.title="Remove audio track";del.addEventListener("click",()=>removeAudioTrack(i));wrap.append(label,del);$("veAudioTrack").append(wrap);
+ })}else $("veAudioTrack").innerHTML='<span class="ve-note">Add music from your device.</span>';
  $("veOverlayTrack").textContent="";if(state.overlayName){const b=document.createElement("div");b.className="ve-clip active";b.textContent="▧ "+state.overlayName+" · "+fmt(state.overlayStart)+"–"+fmt(state.overlayEnd);$("veOverlayTrack").append(b)}else $("veOverlayTrack").innerHTML='<span class="ve-note">Add an image overlay.</span>';
  $("veTextTrack").textContent="";if(state.textClips.length){state.textClips.forEach((t,i)=>{const b=document.createElement("button");b.type="button";b.className="ve-clip";b.textContent="T "+t.text+" · "+fmt(t.start)+"–"+fmt(t.end);b.addEventListener("click",()=>{$("veText").value=t.text;$("veTextStart").value=t.start;$("veTextEnd").value=t.end;$("veTextSize").value=t.size;$("veTextColor").value=t.color;$("veTextPosition").value=t.position;drawPreview()});$("veTextTrack").append(b)})}else $("veTextTrack").innerHTML='<span class="ve-note">Add timed text clips.</span>';
  const ph=$("vePlayhead");if(ph){ph.max=totalDuration();ph.value=Math.min(totalDuration(),timelinePosition());$("vePlayheadValue").textContent=fmt(Number(ph.value))}
@@ -324,7 +329,7 @@ async function play(){
    await new Promise((resolve,reject)=>{
     const frame=()=>{
      if(!state.playing||session!==state.playSession){resolve();return}
-     drawPreview();updateTime();
+     drawPreview();updateTime();syncAudioTracks();
      if(video.currentTime>=c.end-.035||video.ended){resolve();return}
      if(video.paused){reject(new Error("Video playback stopped unexpectedly."));return}
      state.raf=requestAnimationFrame(frame);
@@ -335,7 +340,7 @@ async function play(){
  }catch(error){if(state.playing&&session===state.playSession)say(error.message||"Could not play this video.")}
  if(session===state.playSession){video.pause();audio.pause();state.playing=false;cancelAnimationFrame(state.raf);updateButtons();drawPreview();updateTime();if(!state.clips.length)return;}
 }
-function pause(){state.playing=false;state.playSession++;video.pause();audio.pause();cancelAnimationFrame(state.raf);updateButtons()}
+function pause(){state.playing=false;state.playSession++;video.pause();audio.pause();state.audioTracks.forEach(t=>t.element.pause());cancelAnimationFrame(state.raf);updateButtons()}
 function addFiles(files){const list=Array.from(files||[]).filter(f=>f.type.startsWith("video/"));if(!list.length)return;list.forEach(file=>{const url=URL.createObjectURL(file);const v=document.createElement("video");v.preload="metadata";v.src=url;v.onloadedmetadata=()=>{const duration=Number.isFinite(v.duration)?v.duration:0;if(duration>0){state.clips.push({file,url,name:file.name,duration,start:0,end:duration,speed:1});if(state.selected<0)selectClip(0);renderTracks();say("Added "+file.name)}else{URL.revokeObjectURL(url);say("This video could not be read.")}};v.onerror=()=>say("Could not read "+file.name)});$("veVideoFiles").value=""}
 $("veAddVideo").addEventListener("click",()=>$("veVideoFiles").click());
 $("veVideoFiles").addEventListener("change",e=>addFiles(e.target.files));
@@ -344,7 +349,28 @@ $("veAddOverlay").addEventListener("click",()=>$("veOverlayFile").click());
 $("veOverlayFile").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;if(state.overlayUrl)URL.revokeObjectURL(state.overlayUrl);state.overlayUrl=URL.createObjectURL(f);state.overlayName=f.name;const img=new Image();img.onload=()=>{state.overlayImage=img;state.overlayStart=timelinePosition();state.overlayEnd=totalDuration()||99999;drawPreview();renderTracks();say("Image overlay added to the preview and export.")};img.onerror=()=>say("Could not load this image overlay.");img.src=state.overlayUrl;e.target.value=""});
 $("veAddTextClip").addEventListener("click",()=>{const text=$("veText").value.trim();if(!text){say("Type text before adding a text clip.");return}const start=Math.max(0,Number($("veTextStart").value)||0),end=Math.max(0,Number($("veTextEnd").value)||0);if(end<=start){say("Text end must be after its start.");return}state.textClips.push({text,start,end,size:Number($("veTextSize").value),color:$("veTextColor").value,position:$("veTextPosition").value});renderTracks();drawPreview();say("Timed text clip added.")});
 $("vePlayhead").addEventListener("input",e=>{pause();seekTimeline(e.target.value)});
-$("veAudioFile").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;if(state.audioUrl)URL.revokeObjectURL(state.audioUrl);state.audioFile=f;state.audioUrl=URL.createObjectURL(f);state.audioName=f.name;audio.src=state.audioUrl;audio.load();renderTracks();say("Music added from your device.");e.target.value=""});
+function createAudioTrackNode(track){
+ if(!state.audioContext||track.source)return;
+ track.source=state.audioContext.createMediaElementSource(track.element);
+ track.gain=state.audioContext.createGain();track.gain.gain.value=track.volume/100;
+ track.source.connect(track.gain);track.gain.connect(state.audioContext.destination);track.gain.connect(state.exportDestination);
+ state.audioTrackNodes.push(track);
+}
+function addAudioFiles(files){
+ const list=Array.from(files||[]).filter(f=>f.type.startsWith("audio/"));if(!list.length)return;
+ list.forEach(file=>{
+  const url=URL.createObjectURL(file),el=new Audio(),start=timelinePosition();el.preload="auto";el.src=url;
+  const track={file,url,name:file.name,element:el,start,end:start,duration:0,volume:100,source:null,gain:null};
+  el.addEventListener("loadedmetadata",()=>{track.duration=Number.isFinite(el.duration)?el.duration:0;track.end=track.start+track.duration;if(!track.duration){URL.revokeObjectURL(url);state.audioTracks=state.audioTracks.filter(x=>x!==track);say("This audio file could not be read.");}else{if(state.audioContext)createAudioTrackNode(track);renderTracks();say("Added audio track: "+file.name)}},{once:true});
+  el.addEventListener("error",()=>say("Could not read audio: "+file.name),{once:true});state.audioTracks.push(track);el.load();
+ });$("veAudioFile").value="";renderTracks();
+}
+function removeAudioTrack(index){const track=state.audioTracks[index];if(!track)return;track.element.pause();if(track.gain)track.gain.disconnect();if(track.source)track.source.disconnect();URL.revokeObjectURL(track.url);state.audioTracks.splice(index,1);state.audioTrackNodes=state.audioTrackNodes.filter(x=>x!==track);renderTracks();say("Audio track removed.")}
+function syncAudioTracks(time=timelinePosition()){
+ if(!(state.playing||state.exporting))return;
+ state.audioTracks.forEach(track=>{const el=track.element,active=time>=track.start&&time<track.end;if(!active){if(!el.paused)el.pause();return}const target=Math.max(0,time-track.start);if(Math.abs(el.currentTime-target)>.28){try{el.currentTime=Math.min(target,Math.max(0,track.duration-.02))}catch{}}if(el.paused)el.play().catch(()=>{})});
+}
+$("veAudioFile").addEventListener("change",e=>addAudioFiles(e.target.files));
 $("vePlay").addEventListener("click",play);$("vePause").addEventListener("click",pause);
 $("veStop").addEventListener("click",()=>{pause();const c=selected();if(c){video.currentTime=c.start;drawPreview();updateTime()}if(state.audioUrl)audio.currentTime=0;});
 $("veTrimStart").addEventListener("input",e=>{const c=selected();if(!c)return;c.start=Math.min(Number(e.target.value),c.end-.1);video.currentTime=c.start;$("veStartValue").textContent=c.start.toFixed(1)+"s";drawPreview();updateTime();renderTracks()});
@@ -386,9 +412,9 @@ async function ensureAudioGraph(){
   state.exportDestination=state.audioContext.createMediaStreamDestination();
   state.videoSource.connect(state.videoGain);state.audioSource.connect(state.audioGain);
   state.videoGain.connect(state.audioContext.destination);state.audioGain.connect(state.audioContext.destination);
-  state.videoGain.connect(state.exportDestination);state.audioGain.connect(state.exportDestination);
+  state.videoGain.connect(state.exportDestination);state.audioGain.connect(state.exportDestination);state.audioTracks.forEach(createAudioTrackNode);
  }
- await state.audioContext.resume();
+ await state.audioContext.resume();state.audioTracks.forEach(t=>{if(t.gain)t.gain.gain.value=t.volume/100});
  state.videoGain.gain.value=Number($("veVideoVolume").value)/100;
  state.audioGain.gain.value=Number($("veMusicVolume").value)/100;
  return state.exportDestination.stream;
@@ -411,7 +437,7 @@ async function exportVideo(){
   recorder.start(250);
   if(state.audioUrl){audio.currentTime=0;await audio.play();}
   for(let i=0;i<state.clips.length;i++){
-   const c=state.clips[i];video.pause();video.src=c.url;video.load();
+   const c=state.clips[i];state.selected=i;renderTracks();video.pause();video.src=c.url;video.load();
    await new Promise((resolve,reject)=>{
     if(video.readyState>=1){resolve();return}
     const ok=()=>{cleanup();resolve()},bad=()=>{cleanup();reject(new Error("Could not load "+c.name+" for export."))};
@@ -429,7 +455,7 @@ async function exportVideo(){
    await new Promise((resolve,reject)=>{
     const deadline=performance.now()+Math.max(15000,((c.end-c.start)/c.speed)*1000+10000);
     const frame=()=>{
-     drawPreview();
+     drawPreview();syncAudioTracks();
      if(video.currentTime>=c.end-.035||video.ended){resolve();return}
      if(video.paused){reject(new Error("Video playback stopped during export."));return}
      if(performance.now()>deadline){reject(new Error("Export timed out while processing a clip."));return}
@@ -439,7 +465,7 @@ async function exportVideo(){
    });
    $("veProgress").value=Math.round((i+1)/state.clips.length*100);
   }
-  audio.pause();recorder.stop();await stopped;
+  audio.pause();state.audioTracks.forEach(t=>t.element.pause());recorder.stop();await stopped;
   const blob=new Blob(chunks,{type:recorder.mimeType||"video/webm"});
   if(!blob.size)throw new Error("The exported video is empty.");
   const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="RDE-Video-Edit.webm";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
@@ -448,7 +474,7 @@ async function exportVideo(){
   if(recorder&&recorder.state!=="inactive"){try{recorder.stop()}catch{}}
   say(err.message||"Export could not be completed.");
  }finally{
-  audio.pause();if(stream)stream.getTracks().forEach(track=>track.stop());
+  audio.pause();state.audioTracks.forEach(t=>t.element.pause());if(stream)stream.getTracks().forEach(track=>track.stop());
   state.exporting=false;$("veProgress").hidden=true;updateButtons();
   const c=selected();if(c)selectClip(state.selected);
  }
@@ -465,7 +491,7 @@ $("languageButton").addEventListener("click",()=>{state.language=state.language=
 $("shareButton").addEventListener("click",async()=>{closeMenu();const url=window.location.href;try{if(navigator.share)await navigator.share({title:"Video Editor | RAZA DIGITAL EMPIRE",text:"Video Editor by RAZA DIGITAL EMPIRE",url});else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);say(state.language==="ur"?"لنک کاپی ہوگیا۔":"Page link copied.")}else window.prompt("Copy page link:",url)}catch(error){if(error.name!=="AbortError")say(state.language==="ur"?"شیئر نہیں ہو سکا۔":"Sharing failed.")}});
 document.querySelectorAll(".ve-tab").forEach(tab=>tab.addEventListener("click",()=>{document.querySelectorAll(".ve-tab").forEach(item=>item.classList.toggle("active",item===tab));document.querySelectorAll(".ve-panel").forEach(panel=>panel.classList.toggle("active",panel.dataset.panel===tab.dataset.tool));}));
  setCanvasRatio("16:9");renderTracks();updateButtons();
-window.addEventListener("beforeunload",()=>{state.clips.forEach(c=>URL.revokeObjectURL(c.url));if(state.audioUrl)URL.revokeObjectURL(state.audioUrl);if(state.overlayUrl)URL.revokeObjectURL(state.overlayUrl)});
+window.addEventListener("beforeunload",()=>{state.clips.forEach(c=>URL.revokeObjectURL(c.url));if(state.audioUrl)URL.revokeObjectURL(state.audioUrl);state.audioTracks.forEach(t=>{t.element.pause();URL.revokeObjectURL(t.url)});if(state.overlayUrl)URL.revokeObjectURL(state.overlayUrl)});
 })();
 </script>
 </body>
