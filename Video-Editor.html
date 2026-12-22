@@ -9,49 +9,44 @@
 <link rel="stylesheet" href="style.css">
 <script src="android-back.js" defer></script>
 <style>
-.ve-main{width:min(1050px,calc(100% - 22px));margin:24px auto 38px}
-.ve-heading{margin:0 0 16px;text-align:center;color:#fff0b5;font-size:clamp(24px,5vw,32px)}
-.ve-card{padding:clamp(10px,2.5vw,20px);border:2px solid #e8bd55;border-radius:16px;background:linear-gradient(145deg,#0b347e,#061e50);box-shadow:0 8px 24px rgba(0,0,0,.22);color:#fff}
-.ve-back{display:inline-block;margin-bottom:14px;padding:10px 18px;border:1px solid #e8bd55;border-radius:8px;background:#061e50;color:#e8bd55}
-.ve-workspace{display:grid;gap:12px}
-.ve-stage{padding:10px;border:1px solid rgba(232,189,85,.5);border-radius:12px;background:#03163c}
-.ve-stage-top,.ve-row,.ve-clip-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ve-main{width:min(620px,calc(100% - 24px));margin:26px auto 38px}
+.ve-heading{margin:0 0 18px;color:#fff0b5;text-align:center;font-size:clamp(24px,5vw,32px)}
+.ve-card{padding:clamp(12px,3vw,20px);border:2px solid #e8bd55;border-radius:16px;background:linear-gradient(145deg,#0b347e,#061e50);box-shadow:0 8px 24px rgba(0,0,0,.22);color:#fff}
+.ve-workspace{width:100%;display:flex;flex-direction:column;gap:10px;text-align:left}
+.ve-stage{padding:9px;border:1px solid rgba(232,189,85,.35);border-radius:12px;background:#03163c}
+.ve-stage-top,.ve-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
 .ve-stage-label{font-size:11px;letter-spacing:1.5px;color:#cbd8f2;font-weight:800}
-.ve-preview{display:flex;align-items:center;justify-content:center;min-height:210px;height:clamp(220px,48vw,490px);margin-top:9px;overflow:hidden;border-radius:8px;background:#020d24}
+.ve-preview{width:100%;height:clamp(240px,48vh,520px);display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:8px;background:#020d24;padding:5px;box-sizing:border-box}
 #veCanvas{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain}
-.ve-empty{max-width:300px;padding:20px;text-align:center;color:#cbd8f2;line-height:1.6}
-.ve-actions{display:flex;flex-wrap:wrap;gap:7px}
-.ve-btn{min-height:38px;padding:8px 12px;border:1px solid #e8bd55;border-radius:8px;background:#164b9c;color:#fff0b5;font-size:13px;font-weight:700}
+.ve-empty{max-width:260px;padding:30px 12px;text-align:center;color:#cbd8f2;line-height:1.6}
+.ve-actions{display:flex;flex-wrap:wrap;gap:8px}
+.ve-btn{flex:1 1 auto;min-height:40px;padding:9px 11px;border:1px solid #e8bd55;border-radius:8px;background:#164b9c;color:#fff0b5;font-size:13px;font-weight:700}
 .ve-btn.primary{background:linear-gradient(145deg,#e8bd55,#f5d987);color:#061e50}
-.ve-btn:disabled{opacity:.4;cursor:not-allowed}
-.ve-btn.danger{background:#71313a;border-color:#d88b8b}
-.ve-section{padding:12px;border:1px solid rgba(232,189,85,.42);border-radius:11px;background:#061e50}
-.ve-section h3{margin:0 0 10px;color:#fff0b5;font-size:15px}
+.ve-btn:disabled{opacity:.4;cursor:not-allowed}.ve-btn.danger{background:#71313a;border-color:#d88b8b}
 .ve-file{display:none}
+.ve-panel-stack{min-height:132px;padding:11px;border:1px solid rgba(232,189,85,.4);border-radius:11px;background:#061e50}
+.ve-panel{display:none}.ve-panel.active{display:block}
+.ve-panel-title{margin:2px 0 9px;color:#fff0b5;font-size:15px}
 .ve-track-list{display:grid;gap:7px}
-.ve-track{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px;align-items:center}
+.ve-track{display:grid;grid-template-columns:58px minmax(0,1fr);gap:8px;align-items:center}
 .ve-track-name{color:#cbd8f2;font-size:11px;font-weight:800}
 .ve-track-content{display:flex;gap:6px;min-height:45px;overflow-x:auto;padding:5px;border:1px solid rgba(232,189,85,.25);border-radius:7px;background:#03163c}
-.ve-clip{flex:0 0 auto;min-width:125px;max-width:210px;padding:7px;border:1px solid rgba(232,189,85,.5);border-radius:6px;background:#164b9c;color:#fff;text-align:left;font-size:11px}
-.ve-clip.active{border:2px solid #f5d987;background:#0b347e}
-.ve-clip small{display:block;margin-top:4px;color:#dce7fb}
-.ve-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.ve-control{min-width:0;padding:9px;border:1px solid rgba(232,189,85,.35);border-radius:8px;background:#08265f}
-.ve-control label{display:flex;justify-content:space-between;gap:6px;margin-bottom:6px;color:#fff0b5;font-size:12px;font-weight:700}
+.ve-clip{flex:0 0 auto;min-width:110px;max-width:210px;padding:7px;border:1px solid rgba(232,189,85,.5);border-radius:6px;background:#164b9c;color:#fff;text-align:left;font-size:11px}
+.ve-clip.active{border:2px solid #f5d987;background:#0b347e}.ve-clip small{display:block;margin-top:4px;color:#dce7fb}
+.ve-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.ve-control{min-width:0;padding:10px;border:1px solid rgba(232,189,85,.45);border-radius:9px;background:#08265f;color:#fff}
+.ve-control label{display:flex;justify-content:space-between;gap:6px;margin-bottom:7px;color:#fff0b5;font-size:13px;font-weight:700}
 .ve-control input,.ve-control select{width:100%;accent-color:#e8bd55}
-.ve-control input[type=number],.ve-control input[type=text],.ve-control select{min-height:36px;padding:7px;border:1px solid #e8bd55;border-radius:6px;background:#061e50;color:#fff}
+.ve-control input[type=number],.ve-control input[type=text],.ve-control select{min-height:40px;padding:9px;border:1px solid #e8bd55;border-radius:6px;background:#061e50;color:#fff}
 .ve-control input[type=range]{min-height:25px}
 .ve-note{margin:7px 0 0;color:#cbd8f2;font-size:11px;line-height:1.5}
-.ve-status{min-height:20px;margin:0;color:#fff0b5;text-align:center;font-size:12px}
-.ve-bottom-tools{position:sticky;bottom:0;z-index:5;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;margin:0 -4px;padding:8px 4px calc(8px + env(safe-area-inset-bottom));border:1px solid rgba(232,189,85,.7);border-radius:11px;background:#03163c;box-shadow:0 -5px 16px rgba(0,0,0,.25)}
+.ve-status{min-height:18px;margin:0;color:#fff0b5;font-size:12px;text-align:center}
+.ve-bottom-tools{position:sticky;bottom:0;z-index:5;display:flex;overflow-x:auto;scrollbar-width:none;gap:5px;margin:0 -5px -5px;padding:8px 4px calc(8px + env(safe-area-inset-bottom));border:1px solid rgba(232,189,85,.7);border-radius:12px;background:#03163c;box-shadow:0 -5px 16px rgba(0,0,0,.25)}
 .ve-bottom-tools::-webkit-scrollbar{display:none}
 .ve-tab{flex:0 0 70px;min-width:70px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px 2px;border:0;border-radius:8px;background:transparent;color:#dbe6fa;font-size:11px;font-weight:700}
-.ve-tab span{color:#E8BD55;font-size:22px;line-height:1.1}
-.ve-tab.active{background:#164b9c;color:#fff0b5}
-.ve-panel{display:none}.ve-panel.active{display:block}
-.ve-export{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.ve-progress{width:100%;height:9px;accent-color:#e8bd55}
-@media(max-width:520px){.ve-main{width:calc(100% - 16px);margin-top:17px}.ve-card{padding:9px}.ve-controls{grid-template-columns:1fr}.ve-track{grid-template-columns:58px minmax(0,1fr)}.ve-clip{min-width:110px}.ve-preview{height:42vh;min-height:205px}.ve-btn{font-size:12px;padding:8px 9px}}
+.ve-tab span:first-child{color:#E8BD55;font-size:22px;line-height:1.1}.ve-tab.active{background:#164b9c;color:#fff0b5}
+.ve-export{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ve-progress{width:100%;height:9px;accent-color:#e8bd55}
+@media(max-width:390px){.ve-main{width:calc(100% - 18px);margin-top:18px}.ve-card{padding:11px}.ve-controls{grid-template-columns:1fr}.ve-panel-stack{min-height:150px}.ve-preview{height:34vh;min-height:200px}.ve-btn{font-size:13px}}
     /* APPROVED NAVIGATION BAR DESIGN */
     .navigation {
       background: #F2C230 !important;
@@ -186,7 +181,8 @@
       </div>
       <input class="ve-file" id="veVideoFiles" type="file" accept="video/*" multiple>
       <input class="ve-file" id="veAudioFile" type="file" accept="audio/*">
-      <section class="ve-section">
+      <div class="ve-panel-stack">
+      <section class="ve-panel active" data-panel="timeline">
         <div class="ve-row"><h3 style="margin:0">Timeline</h3><div class="ve-actions">
           <button class="ve-btn" id="veSplit" type="button" disabled>Split</button>
           <button class="ve-btn" id="veMoveLeft" type="button" disabled>← Move</button>
@@ -200,8 +196,8 @@
         </div>
         <p class="ve-note">Select a clip to edit it. Split uses the current preview position; use Move to change clip order.</p>
       </section>
-      <section class="ve-section">
-        <h3>Clip Editing</h3>
+      <section class="ve-panel" data-panel="clip">
+        <h3 class="ve-panel-title">Clip Editing</h3>
         <div class="ve-controls">
           <div class="ve-control"><label for="veTrimStart">Trim start <output id="veStartValue">0.0s</output></label><input id="veTrimStart" type="range" min="0" max="0" step=".1" value="0"></div>
           <div class="ve-control"><label for="veTrimEnd">Trim end <output id="veEndValue">0.0s</output></label><input id="veTrimEnd" type="range" min="0" max="0" step=".1" value="0"></div>
@@ -209,8 +205,8 @@
           <div class="ve-control"><label for="veRatio">Canvas ratio</label><select id="veRatio"><option value="16:9">16:9 Landscape</option><option value="9:16">9:16 Portrait</option><option value="1:1">1:1 Square</option><option value="4:5">4:5 Social</option><option value="4:3">4:3 Classic</option></select></div>
         </div>
       </section>
-      <section class="ve-section">
-        <h3>Text & Titles</h3>
+      <section class="ve-panel" data-panel="text">
+        <h3 class="ve-panel-title">Text & Titles</h3>
         <div class="ve-controls">
           <div class="ve-control"><label for="veText">Text overlay</label><input id="veText" type="text" maxlength="100" placeholder="Type your title..."></div>
           <div class="ve-control"><label for="veTextSize">Text size <output id="veTextSizeValue">48px</output></label><input id="veTextSize" type="range" min="18" max="110" value="48"></div>
@@ -218,8 +214,8 @@
           <div class="ve-control"><label for="veTextPosition">Text position</label><select id="veTextPosition"><option value="top">Top</option><option value="center" selected>Center</option><option value="bottom">Bottom</option></select></div>
         </div>
       </section>
-      <section class="ve-section">
-        <h3>Filters & Adjustments</h3>
+      <section class="ve-panel" data-panel="filters">
+        <h3 class="ve-panel-title">Filters & Adjustments</h3>
         <div class="ve-controls">
           <div class="ve-control"><label for="veFilter">Filter</label><select id="veFilter"><option value="none">Original</option><option value="grayscale(1)">Black & White</option><option value="sepia(.8)">Vintage</option><option value="saturate(1.7)">Vivid</option><option value="contrast(1.25) saturate(1.15)">Cinema</option><option value="hue-rotate(35deg) saturate(1.3)">Cool Tone</option></select></div>
           <div class="ve-control"><label for="veBrightness">Brightness <output id="veBrightnessValue">100%</output></label><input id="veBrightness" type="range" min="40" max="180" value="100"></div>
@@ -227,8 +223,8 @@
           <div class="ve-control"><label for="veSaturation">Saturation <output id="veSaturationValue">100%</output></label><input id="veSaturation" type="range" min="0" max="200" value="100"></div>
         </div>
       </section>
-      <section class="ve-section">
-        <h3>Export Video</h3>
+      <section class="ve-panel" data-panel="export">
+        <h3 class="ve-panel-title">Export Video</h3>
         <div class="ve-export">
           <button class="ve-btn primary" id="veExport" type="button" disabled>Export & Download</button>
           <span id="veExportLabel" style="font-size:12px;color:#cbd8f2">WebM video · local browser export</span>
@@ -236,6 +232,15 @@
         <progress class="ve-progress" id="veProgress" value="0" max="100" hidden></progress>
         <p class="ve-note">Export creates a WebM video in supported browsers. All selected video and audio files are processed in your browser and are not uploaded to this website. Large projects may take time and need available device memory.</p>
       </section>
+      </div>
+      <nav class="ve-bottom-tools" aria-label="Video editing tools">
+        <button class="ve-tab active" type="button" data-tool="timeline"><span>▤</span><span>Timeline</span></button>
+        <button class="ve-tab" type="button" data-tool="clip"><span>✂</span><span>Clip</span></button>
+        <button class="ve-tab" type="button" data-tool="text"><span>T</span><span>Text</span></button>
+        <button class="ve-tab" type="button" data-tool="filters"><span>◐</span><span>Filter</span></button>
+        <button class="ve-tab" type="button" data-tool="export"><span>↓</span><span>Export</span></button>
+      </nav>
+      <p class="ve-note" style="text-align:center">Your videos and music are processed locally in your browser.</p>
       <p class="ve-status" id="veStatus" role="status" aria-live="polite">Your media stays on your device.</p>
     </div>
   </section>
@@ -335,7 +340,8 @@ try{state.language=localStorage.getItem("rde-language")==="ur"?"ur":"en"}catch{}
 applyLanguage();
 $("languageButton").addEventListener("click",()=>{state.language=state.language==="en"?"ur":"en";try{localStorage.setItem("rde-language",state.language)}catch{}applyLanguage()});
 $("shareButton").addEventListener("click",async()=>{const data={title:"RAZA DIGITAL EMPIRE",text:"Explore RAZA DIGITAL EMPIRE",url:location.href};try{if(navigator.share)await navigator.share(data);else if(navigator.clipboard){await navigator.clipboard.writeText(data.url);say("Website link copied.")}else say("Sharing is not available in this browser.")}catch(e){if(e.name!=="AbortError")say("Could not share the website link.")}});
-setCanvasRatio("16:9");renderTracks();updateButtons();
+document.querySelectorAll(".ve-tab").forEach(tab=>tab.addEventListener("click",()=>{document.querySelectorAll(".ve-tab").forEach(item=>item.classList.toggle("active",item===tab));document.querySelectorAll(".ve-panel").forEach(panel=>panel.classList.toggle("active",panel.dataset.panel===tab.dataset.tool));}));
+ setCanvasRatio("16:9");renderTracks();updateButtons();
 window.addEventListener("beforeunload",()=>{state.clips.forEach(c=>URL.revokeObjectURL(c.url));if(state.audioUrl)URL.revokeObjectURL(state.audioUrl)});
 })();
 </script>
