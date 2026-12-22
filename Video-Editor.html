@@ -29,7 +29,7 @@
 .ve-card{padding:clamp(12px,3vw,20px);border:2px solid #e8bd55;border-radius:16px;background:linear-gradient(145deg,#0b347e,#061e50);box-shadow:0 8px 24px rgba(0,0,0,.22);color:#fff}
 .ve-workspace{width:100%;display:flex;flex-direction:column;gap:10px;text-align:left}
 .ve-stage{padding:9px;border:1px solid rgba(232,189,85,.35);border-radius:12px;background:#03163c}
-@media(max-width:600px){.ve-stage{position:sticky;top:0;z-index:7;box-shadow:0 8px 18px rgba(0,0,0,.3)}.ve-preview{height:30vh;min-height:170px;max-height:250px}.ve-panel-stack{scroll-margin-top:12px}.ve-timeline-panel{margin-bottom:12px}}
+@media(max-width:600px){.ve-preview{height:30vh;min-height:170px;max-height:250px}.ve-panel-stack{scroll-margin-top:12px}.ve-timeline-panel{margin-bottom:12px}}
 .ve-stage-top,.ve-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
 .ve-stage-label{font-size:11px;letter-spacing:1.5px;color:#cbd8f2;font-weight:800}
 .ve-preview{width:100%;height:clamp(240px,48vh,520px);display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:8px;background:#020d24;padding:5px;box-sizing:border-box}
@@ -199,20 +199,7 @@
           <strong id="veTime" style="color:#fff0b5;font-size:12px">00:00 / 00:00</strong>
         </div>
       </div>
-      <input class="ve-file" id="veVideoFiles" type="file" accept="video/*" multiple>
-      <input class="ve-file" id="veAudioFile" type="file" accept="audio/*" multiple>
-      <input class="ve-file" id="veOverlayFile" type="file" accept="image/*">
-
-            <div class="ve-panel-stack">
-      <section class="ve-panel" data-panel="audio">
-        <h3 class="ve-panel-title">Audio Tracks</h3>
-        <div class="ve-actions"><button class="ve-btn" id="veAudioAddPanel" type="button">＋ Add Audio Track</button></div>
-        <p class="ve-note">Add multiple music or sound files. Each track has its own timeline position and can be removed independently.</p>
-        <div id="veAudioControls" class="ve-controls" style="margin-top:10px"></div>
-      </section>
-      <section class="ve-panel" data-panel="clip">
-        <h3 class="ve-panel-title">Clip Editing</h3>
-        <section class="ve-timeline-panel" aria-label="Project timeline">
+      <section class="ve-timeline-panel" aria-label="Project timeline">
         <div class="ve-row"><h3 style="margin:0">Timeline</h3><div class="ve-actions">
           <button class="ve-btn" id="veUndo" type="button" disabled>Undo</button>
           <button class="ve-btn" id="veSplit" type="button" disabled>Split</button>
@@ -229,6 +216,20 @@
         <div class="ve-control" style="margin-top:9px"><label for="vePlayhead">Timeline playhead <output id="vePlayheadValue">00:00</output></label><input id="vePlayhead" type="range" min="0" max="0" step="0.1" value="0"></div>
         <p class="ve-note">Drag video clips to reorder. Tap a clip to select it. Move the playhead to preview the edit.</p>
       </section>
+      <input class="ve-file" id="veVideoFiles" type="file" accept="video/*" multiple>
+      <input class="ve-file" id="veAudioFile" type="file" accept="audio/*" multiple>
+      <input class="ve-file" id="veOverlayFile" type="file" accept="image/*">
+
+            <div class="ve-panel-stack">
+      <section class="ve-panel" data-panel="audio">
+        <h3 class="ve-panel-title">Audio Tracks</h3>
+        <div class="ve-actions"><button class="ve-btn" id="veAudioAddPanel" type="button">＋ Add Audio Track</button></div>
+        <p class="ve-note">Add multiple music or sound files. Each track has its own timeline position and can be removed independently.</p>
+        <div id="veAudioControls" class="ve-controls" style="margin-top:10px"></div>
+      </section>
+      <section class="ve-panel active" data-panel="clip">
+        <h3 class="ve-panel-title">Clip Editing</h3>
+        
 
         <div class="ve-controls">
           <div class="ve-control"><label for="veTrimStart">Trim start <output id="veStartValue">0.0s</output></label><input id="veTrimStart" type="range" min="0" max="0" step=".1" value="0"></div>
@@ -280,7 +281,7 @@
       </section>
       </div>
       <nav class="ve-bottom-tools" aria-label="Video editing tools">
-        <button class="ve-tab active" type="button" data-tool="clip"><span>✂</span><span>Clip</span></button>
+        <button class="ve-tab active" type="button" data-tool="clip"><span>✂</span><span>Edit</span></button>
         <button class="ve-tab" type="button" data-tool="audio"><span>♫</span><span>Audio</span></button>
         <button class="ve-tab" type="button" data-tool="text"><span>T</span><span>Text</span></button>
         <button class="ve-tab" type="button" data-tool="filters"><span>◐</span><span>Effects</span></button>
