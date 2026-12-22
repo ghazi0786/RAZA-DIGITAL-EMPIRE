@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#092f78">
+  <meta name="description" content="Test your Urdu and English typing speed with RAZA DIGITAL EMPIRE.">
+  <title>Typing Speed Test | RAZA DIGITAL EMPIRE</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="android-back.js" defer></script>
+  <style>
+    /* Page-scoped styles: shared website files are not changed. */
+    .typing-main { width:min(720px,calc(100% - 24px)); margin:26px auto 38px; }
+    .typing-back-link { display:inline-block; margin-bottom:14px; padding:10px 18px; border:1px solid #e8bd55; border-radius:8px; background:#061e50; color:#e8bd55; font:inherit; text-decoration:none; }
+    .typing-heading { display:flex; justify-content:center; align-items:center; gap:13px; margin:0 0 18px; color:#fff0b5; text-align:center; font-size:clamp(23px,5vw,32px); }
+    .typing-heading svg { width:54px; height:48px; flex:0 0 54px; padding:3px; border-radius:8px; background:#092f78; }
+    .typing-card { padding:clamp(14px,3vw,24px); border:2px solid #e8bd55; border-radius:16px; background:linear-gradient(145deg,#0b347e,#061e50); box-shadow:0 8px 24px rgba(0,0,0,.22); }
+    .typing-controls { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:15px; }
+    .typing-field { display:grid; gap:6px; color:#fff0b5; font-weight:700; }
+    .typing-field select { width:100%; min-height:45px; padding:9px 11px; border:1.5px solid #e8bd55; border-radius:9px; background:#08265f; color:#fff; font:inherit; }
+    .typing-timer { margin:0 0 14px; padding:12px; border:1.5px solid #e8bd55; border-radius:10px; background:#08265f; color:#fff0b5; text-align:center; }
+    .typing-timer strong { display:block; font-size:clamp(30px,7vw,40px); line-height:1.2; }
+    .typing-prompt { min-height:118px; margin-bottom:13px; padding:15px; border:1.5px solid rgba(232,189,85,.8); border-radius:10px; background:#08265f; color:#fff; font-size:18px; line-height:1.9; overflow-wrap:anywhere; }
+    .typing-prompt[dir="rtl"] { text-align:right; }
+    .typing-input { display:block; width:100%; min-height:125px; resize:vertical; padding:13px; border:2px solid #e8bd55; border-radius:10px; outline:none; background:#fff; color:#172033; font:18px/1.8 system-ui,sans-serif; }
+    .typing-input:focus { box-shadow:0 0 0 3px rgba(232,189,85,.25); }
+    .typing-input[dir="rtl"] { text-align:right; }
+    .typing-input:disabled { opacity:.78; }
+    .typing-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:14px; }
+    .typing-button { min-height:45px; padding:10px 20px; border:1px solid #e8bd55; border-radius:9px; background:#08265f; color:#fff0b5; font:inherit; font-weight:700; cursor:pointer; }
+    .typing-button.primary { background:linear-gradient(145deg,#e8bd55,#f5d987); color:#061e50; }
+    .typing-button:disabled { opacity:.55; cursor:not-allowed; }
+    .typing-status { min-height:22px; margin:12px 0 0; color:#fff0b5; text-align:center; }
+    .typing-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; margin-top:15px; }
+    .typing-stat { min-width:0; padding:12px 6px; border:1px solid rgba(232,189,85,.8); border-radius:9px; background:#08265f; color:#fff; text-align:center; }
+    .typing-stat strong { display:block; color:#fff0b5; font-size:clamp(20px,4vw,27px); overflow-wrap:anywhere; }
+    .typing-stat span { display:block; margin-top:4px; font-size:12px; line-height:1.35; }
+    .typing-result { margin-top:15px; padding:14px; border:1.5px solid #e8bd55; border-radius:10px; background:#08265f; color:#fff; }
+    .typing-result[hidden] { display:none; }
+    .typing-result h3 { margin:0 0 10px; color:#fff0b5; text-align:center; }
+    .typing-result-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+    .typing-result-item { padding:9px; border:1px solid rgba(232,189,85,.5); border-radius:7px; text-align:center; }
+    .typing-result-item strong { display:block; color:#fff0b5; font-size:21px; }
+    /* Calculator's approved navigation appearance, scoped to this page. */
+    .navigation { background:#F2C230 !important; border:0 !important; min-height:58px !important; padding:5px 6px !important; gap:0 !important; align-items:center !important; }
+    .navigation a { display:flex !important; flex:1 1 0 !important; min-width:0 !important; flex-direction:column !important; align-items:center !important; justify-content:center !important; gap:3px !important; padding:2px 0 !important; border:0 !important; border-radius:0 !important; background:transparent !important; color:#111 !important; font-size:13px !important; font-weight:600 !important; line-height:1.1 !important; white-space:nowrap !important; text-decoration:none !important; }
+    .navigation a::before { display:block; width:27px; height:27px; content:""; background-color:currentColor; -webkit-mask:var(--nav-icon) center/contain no-repeat; mask:var(--nav-icon) center/contain no-repeat; flex:0 0 27px; }
+    .navigation a[data-nav="home"] { --nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 10.5 12 3l9 7.5M5.5 9.5V21h13V9.5M9.5 21v-7h5v7' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E"); }
+    .navigation a[data-nav="games"] { --nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 8h10a4 4 0 0 1 3.8 5l-1 4a2 2 0 0 1-3.3 1l-2.2-2H9.7l-2.2 2a2 2 0 0 1-3.3-1l-1-4A4 4 0 0 1 7 8Z' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E"); }
+    .navigation a[data-nav="apps"] { --nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='4' y='4' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='14' y='4' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='4' y='14' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='14' y='14' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E"); }
+    .navigation a[data-nav="wallpapers"] { --nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='4' width='18' height='16' rx='2' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E"); }
+    .navigation a[data-nav="tools"] { --nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 6h4M13 6h8M3 12h10M19 12h2M3 18h2M11 18h10' fill='none' stroke='%23000' stroke-width='2.2'/%3E%3C/svg%3E"); }
+    .navigation a[data-nav="islamic"] { --nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15.5 3.5a9 9 0 1 0 5 15.5A9 9 0 0 1 15.5 3.5Z' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E"); }
+    .navigation a.is-selected,.navigation a[aria-current="page"] { color:#003399 !important; font-weight:600 !important; }
+    .navigation a.is-selected::before,.navigation a[aria-current="page"]::before { background-color:#003399 !important; }
+    .navigation a:hover,.navigation a:focus-visible { background:transparent !important; color:#111 !important; outline:none !important; }
+    .navigation a.is-selected:hover,.navigation a.is-selected:focus-visible,.navigation a[aria-current="page"]:hover,.navigation a[aria-current="page"]:focus-visible { color:#003399 !important; }
+    @media(max-width:600px) { .navigation a { font-size:12px !important; } .navigation a::before { width:26px; height:26px; flex-basis:26px; } }
+    @media(max-width:420px) {
+      .typing-main { width:calc(100% - 18px); margin-top:18px; }
+      .typing-card { padding:11px; }
+      .typing-controls { gap:8px; }
+      .typing-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .typing-prompt,.typing-input { font-size:16px; }
+    }
+    @media(max-width:380px) { .navigation { padding-left:2px !important; padding-right:2px !important; } .navigation a { font-size:13px !important; } .navigation a::before { width:28px; height:28px; flex-basis:28px; } }
+  </style>
+</head>
+<body>
+  <header class="header" id="home">
+    <a class="brand" href="index.html" aria-label="RAZA DIGITAL EMPIRE Home">
+      <div class="brand-logo"><img src="rde-logo.png" alt="RDE Logo" style="display:block;width:70px;height:70px;object-fit:contain;"></div>
+      <div class="brand-text"><h1>RAZA DIGITAL EMPIRE</h1><p>Building a Smarter Digital World</p></div>
+    </a>
+    <div class="header-actions">
+      <button id="menuButton" class="menu-button" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
+      <div id="menuPanel" class="menu-panel" hidden>
+        <button id="languageButton" type="button">Language: English</button>
+        <a href="about.html" data-menu="about">About Us</a>
+        <a href="privacy.html" data-menu="privacy">Privacy Policy</a>
+        <button id="shareButton" data-menu="share" type="button">Share Website</button>
+        <a href="about.html#contact" data-menu="contact">Contact Us</a>
+      </div>
+    </div>
+  </header>
+
+  <nav class="navigation" aria-label="Main Navigation">
+    <a href="index.html" data-nav="home">Home</a>
+    <a href="index.html#category-online-games" data-nav="games">Games</a>
+    <a href="index.html#category-online-apps" data-nav="apps">Apps</a>
+    <a href="index.html#category-wallpapers" data-nav="wallpapers">Images</a>
+    <a href="index.html#category-digital-tools" data-nav="tools" aria-current="page">Tools</a>
+    <a href="islamic.html" data-nav="islamic">Islamic</a>
+  </nav>
+
+  <main class="typing-main">
+    <a class="typing-back-link" href="index.html#category-digital-tools" id="backHome">← <span data-i18n="back">Back to Tools</span></a>
+    <h2 class="typing-heading">
+      <svg viewBox="0 0 120 100" role="img" aria-label="Fast typing keyboard icon">
+        <g fill="none" stroke="#E9BD55" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="10" y="48" width="100" height="42" rx="6"/>
+          <path d="M24 61h8 M42 61h8 M60 61h8 M78 61h8 M36 76h48"/>
+          <path d="M42 34l12-17 9 10 16-17 M72 10h10v10"/>
+        </g>
+      </svg>
+      <span data-i18n="title">Typing Speed Test</span>
+    </h2>
+
+    <section class="typing-card" aria-label="Typing Speed Test">
+      <div class="typing-controls">
+        <label class="typing-field"><span data-i18n="languageLabel">Typing Language</span>
+          <select id="typingLanguage"><option value="en">English</option><option value="ur">اردو</option></select>
+        </label>
+        <label class="typing-field"><span data-i18n="durationLabel">Test Duration</span>
+          <select id="typingDuration">
+            <option value="30">30 seconds</option><option value="60" selected>60 seconds</option><option value="120">120 seconds</option>
+          </select>
+        </label>
+      </div>
+      <div class="typing-timer"><span data-i18n="timeLeft">Time Left</span><strong id="timeLeft">60</strong></div>
+      <div class="typing-prompt" id="typingPrompt" dir="ltr" aria-label="Text to type"></div>
+      <label class="typing-field" for="typingInput"><span data-i18n="typeHere">Type the text here</span></label>
+      <textarea class="typing-input" id="typingInput" dir="ltr" placeholder="Press Start Test, then type the text above..." disabled spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+      <div class="typing-actions">
+        <button class="typing-button primary" id="startButton" type="button" data-i18n="start">Start Test</button>
+        <button class="typing-button" id="resetButton" type="button" data-i18n="restart">Restart</button>
+      </div>
+      <p class="typing-status" id="typingStatus" role="status" aria-live="polite"></p>
+      <div class="typing-stats" aria-live="polite">
+        <div class="typing-stat"><strong id="liveWpm">0</strong><span data-i18n="wpm">WPM</span></div>
+        <div class="typing-stat"><strong id="liveAccuracy">0%</strong><span data-i18n="accuracy">Accuracy</span></div>
+        <div class="typing-stat"><strong id="liveCorrect">0</strong><span data-i18n="correctWords">Correct Words</span></div>
+        <div class="typing-stat"><strong id="liveWrong">0</strong><span data-i18n="wrongWords">Wrong Words</span></div>
+      </div>
+      <section class="typing-result" id="typingResult" hidden>
+        <h3 data-i18n="resultTitle">Your Result</h3>
+        <div class="typing-result-grid">
+          <div class="typing-result-item"><strong id="resultWpm">0</strong><span data-i18n="wpm">WPM</span></div>
+          <div class="typing-result-item"><strong id="resultAccuracy">0%</strong><span data-i18n="accuracy">Accuracy</span></div>
+          <div class="typing-result-item"><strong id="resultCorrect">0</strong><span data-i18n="correctWords">Correct Words</span></div>
+          <div class="typing-result-item"><strong id="resultWrong">0</strong><span data-i18n="wrongWords">Wrong Words</span></div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="brand-footer">
+      <div class="footer-logo"><img src="rde-logo.png" alt="RDE Logo" style="display:block;width:70px;height:70px;object-fit:contain;"></div>
+      <h2>RAZA DIGITAL EMPIRE</h2><p>Building a Smarter Digital World</p>
+    </div>
+    <p class="copyright">© 2026 RAZA DIGITAL EMPIRE. All Rights Reserved.</p>
+  </footer>
+
+  <script>
+  (() => {
+    "use strict";
+    const $ = id => document.getElementById(id);
+    const languageSelect = $("typingLanguage");
+    const durationSelect = $("typingDuration");
+    const promptEl = $("typingPrompt");
+    const inputEl = $("typingInput");
+    const timeEl = $("timeLeft");
+    const statusEl = $("typingStatus");
+    const resultPanel = $("typingResult");
+    let uiLanguage = "en";
+    let typingLanguage = "en";
+    let remaining = 60;
+    let timerId = null;
+    let active = false;
+    let startedAt = 0;
+    let hasStarted = false;
+
+    const samples = {
+      en:"Learning a new skill takes patience and regular practice. Every day, spend a little time improving your focus, accuracy, and speed. Stay calm, keep your hands relaxed, and try to type each word correctly. Progress comes from steady effort and careful practice.",
+      ur:"نئی مہارت سیکھنے کے لیے صبر اور مسلسل مشق ضروری ہے۔ ہر روز کچھ وقت اپنی توجہ، درستگی اور رفتار بہتر بنانے کے لیے نکالیں۔ پرسکون رہیں، ہاتھوں کو آرام دہ رکھیں اور ہر لفظ درست لکھنے کی کوشش کریں۔ مستقل محنت سے بہتری آتی ہے۔"
+    };
+    const words = {
+      en:{
+        back:"Back to Tools",title:"Typing Speed Test",languageLabel:"Typing Language",durationLabel:"Test Duration",
+        timeLeft:"Time Left",typeHere:"Type the text here",placeholder:"Press Start Test, then type the text above...",
+        start:"Start Test",restart:"Restart",wpm:"WPM",accuracy:"Accuracy",correctWords:"Correct Words",
+        wrongWords:"Wrong Words",resultTitle:"Your Result",ready:"Press Start Test to begin.",
+        typing:"The timer will start when you begin typing.",finished:"Time is up! Your result is ready.",
+        started:"Test started. Start typing now.",seconds:"seconds",home:"Home",games:"Games",apps:"Apps",
+        wallpapers:"Images",tools:"Tools",islamic:"Islamic",about:"About Us",privacy:"Privacy Policy",
+        share:"Share Website",contact:"Contact Us",languageMenu:"Language: English"
+      },
+      ur:{
+        back:"ٹولز پر واپس",title:"ٹائپنگ اسپیڈ ٹیسٹ",languageLabel:"ٹائپنگ کی زبان",durationLabel:"ٹیسٹ کا دورانیہ",
+        timeLeft:"باقی وقت",typeHere:"یہاں عبارت ٹائپ کریں",placeholder:"ٹیسٹ شروع کریں، پھر اوپر دی گئی عبارت ٹائپ کریں...",
+        start:"ٹیسٹ شروع کریں",restart:"دوبارہ شروع کریں",wpm:"الفاظ فی منٹ",accuracy:"درستگی",
+        correctWords:"درست الفاظ",wrongWords:"غلط الفاظ",resultTitle:"آپ کا نتیجہ",ready:"شروع کرنے کے لیے ٹیسٹ کا بٹن دبائیں۔",
+        typing:"آپ کے ٹائپ کرنا شروع کرتے ہی ٹائمر چلے گا۔",finished:"وقت ختم ہوگیا! آپ کا نتیجہ تیار ہے۔",
+        started:"ٹیسٹ شروع ہوگیا۔ اب ٹائپ کریں۔",seconds:"سیکنڈ",home:"ہوم",games:"گیمز",apps:"ایپس",
+        wallpapers:"تصاویر",tools:"ٹولز",islamic:"اسلامی",about:"ہمارے بارے میں",privacy:"رازداری کی پالیسی",
+        share:"ویب سائٹ شیئر کریں",contact:"رابطہ کریں",languageMenu:"زبان: اردو"
+      }
+    };
+    const t = key => words[uiLanguage][key] || key;
+    const currentSample = () => samples[typingLanguage];
+
+    function getMetrics() {
+      const typed = inputEl.value;
+      const typedWords = typed.trim() ? typed.trim().split(/\s+/) : [];
+      const targetWords = currentSample().trim().split(/\s+/);
+      let correct = 0;
+      typedWords.forEach((word,index) => { if (word === targetWords[index]) correct++; });
+      let matchingChars = 0;
+      for (let i=0;i<typed.length;i++) if (typed[i] === currentSample()[i]) matchingChars++;
+      const accuracy = typed.length ? Math.round((matchingChars/typed.length)*100) : 0;
+      const elapsedSeconds = hasStarted ? Math.max(1,(Date.now()-startedAt)/1000) : 0;
+      const wpm = elapsedSeconds ? Math.round(correct/(elapsedSeconds/60)) : 0;
+      return {correct,wrong:Math.max(0,typedWords.length-correct),accuracy,wpm};
+    }
+    function updateStats() {
+      const m=getMetrics();
+      $("liveWpm").textContent=String(m.wpm);
+      $("liveAccuracy").textContent=m.accuracy+"%";
+      $("liveCorrect").textContent=String(m.correct);
+      $("liveWrong").textContent=String(m.wrong);
+      return m;
+    }
+    function stopTimer() {
+      if(timerId!==null) window.clearInterval(timerId);
+      timerId=null; active=false;
+    }
+    function finishTest() {
+      stopTimer(); inputEl.disabled=true;
+      const m=updateStats();
+      $("resultWpm").textContent=String(m.wpm);
+      $("resultAccuracy").textContent=m.accuracy+"%";
+      $("resultCorrect").textContent=String(m.correct);
+      $("resultWrong").textContent=String(m.wrong);
+      resultPanel.hidden=false;
+      statusEl.textContent=t("finished");
+      $("startButton").textContent=t("restart");
+    }
+    function startClockOnFirstInput() {
+      if(hasStarted||!active) return;
+      hasStarted=true; startedAt=Date.now(); statusEl.textContent=t("started");
+      timerId=window.setInterval(()=>{
+        remaining--; timeEl.textContent=String(remaining); updateStats();
+        if(remaining<=0) finishTest();
+      },1000);
+    }
+    function resetTest(showReady=true) {
+      stopTimer(); remaining=Number(durationSelect.value); hasStarted=false; startedAt=0;
+      timeEl.textContent=String(remaining); inputEl.value=""; inputEl.disabled=true;
+      resultPanel.hidden=true; $("startButton").textContent=t("start");
+      $("liveWpm").textContent="0"; $("liveAccuracy").textContent="0%";
+      $("liveCorrect").textContent="0"; $("liveWrong").textContent="0";
+      statusEl.textContent=showReady?t("ready"):"";
+    }
+    function applyLanguage() {
+      document.querySelectorAll("[data-i18n]").forEach(el=>{
+        const key=el.dataset.i18n;
+        if(words[uiLanguage][key]) el.textContent=t(key);
+      });
+      document.querySelectorAll("[data-nav],[data-menu]").forEach(el=>{
+        const key=el.dataset.nav||el.dataset.menu;
+        if(words[uiLanguage][key]) el.textContent=t(key);
+      });
+      $("languageButton").textContent=t("languageMenu");
+      document.documentElement.lang=uiLanguage;
+      promptEl.dir=typingLanguage==="ur"?"rtl":"ltr";
+      inputEl.dir=typingLanguage==="ur"?"rtl":"ltr";
+      inputEl.placeholder=t("placeholder");
+      promptEl.textContent=currentSample();
+      durationSelect.options[0].textContent="30 "+t("seconds");
+      durationSelect.options[1].textContent="60 "+t("seconds");
+      durationSelect.options[2].textContent="120 "+t("seconds");
+    }
+
+    $("startButton").addEventListener("click",()=>{
+      if(active) return;
+      if(hasStarted||!inputEl.disabled) resetTest(false);
+      active=true; inputEl.disabled=false; inputEl.focus();
+      statusEl.textContent=t("typing"); $("startButton").textContent=t("restart");
+    });
+    $("resetButton").addEventListener("click",()=>resetTest(true));
+    inputEl.addEventListener("input",()=>{
+      if(!active) return;
+      startClockOnFirstInput(); updateStats();
+      if(inputEl.value.length>=currentSample().length) finishTest();
+    });
+    languageSelect.addEventListener("change",()=>{
+      typingLanguage=languageSelect.value;
+      applyLanguage(); resetTest(true);
+    });
+    durationSelect.addEventListener("change",()=>resetTest(true));
+
+    const menuButton=$("menuButton"),menuPanel=$("menuPanel");
+    menuButton.addEventListener("click",()=>{
+      menuPanel.hidden=!menuPanel.hidden;
+      menuButton.setAttribute("aria-expanded",String(!menuPanel.hidden));
+    });
+    document.addEventListener("click",event=>{
+      if(!menuPanel.hidden&&!menuPanel.contains(event.target)&&!menuButton.contains(event.target)){
+        menuPanel.hidden=true; menuButton.setAttribute("aria-expanded","false");
+      }
+    });
+    $("languageButton").addEventListener("click",()=>{
+      uiLanguage=uiLanguage==="en"?"ur":"en";
+      try{localStorage.setItem("rde-language",uiLanguage);}catch{}
+      applyLanguage(); resetTest(true);
+      menuPanel.hidden=true; menuButton.setAttribute("aria-expanded","false");
+    });
+    async function shareWebsite() {
+      const url=window.location.href;
+      try {
+        if(navigator.share) await navigator.share({title:"Typing Speed Test",text:"Typing Speed Test by RAZA DIGITAL EMPIRE",url});
+        else if(navigator.clipboard?.writeText){
+          await navigator.clipboard.writeText(url);
+          statusEl.textContent=uiLanguage==="ur"?"لنک کاپی ہوگیا۔":"Page link copied.";
+        } else window.prompt("Copy page link:",url);
+      } catch(error) {
+        if(error.name!=="AbortError") statusEl.textContent=uiLanguage==="ur"?"شیئر نہیں ہو سکا۔":"Sharing failed.";
+      }
+    }
+    $("shareButton").addEventListener("click",()=>{
+      menuPanel.hidden=true; menuButton.setAttribute("aria-expanded","false"); shareWebsite();
+    });
+
+    try{uiLanguage=localStorage.getItem("rde-language")==="ur"?"ur":"en";}catch{}
+    applyLanguage(); resetTest(true);
+  })();
+  </script>
+</body>
+</html>
