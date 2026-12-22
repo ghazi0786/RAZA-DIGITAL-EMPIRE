@@ -171,8 +171,8 @@ const $ = id => document.getElementById(id);
 const video = $("veVideo"), audio = $("veAudio"), canvas = $("veCanvas"), ctx = canvas.getContext("2d");
 const state = {clips:[],selected:-1,audioUrl:"",audioName:"",audioFile:null,playing:false,raf:0,exporting:false,ratio:"16:9",language:"en",text:"",audioContext:null,videoSource:null,audioSource:null};
 const words = {
- en:{back:"Back to Tools",about:"About Us",privacy:"Privacy Policy",share:"Share Website",contact:"Contact Us",language:"Language: English"},
- ur:{back:"ٹولز پر واپس",about:"ہمارے بارے میں",privacy:"رازداری کی پالیسی",share:"ویب سائٹ شیئر کریں",contact:"رابطہ کریں",language:"زبان: اردو"}
+ en:{back:"Back to Tools",home:"Home",games:"Games",apps:"Apps",wallpapers:"Images",tools:"Tools",islamic:"Islamic",about:"About Us",privacy:"Privacy Policy",share:"Share Website",contact:"Contact Us",language:"Language: English"},
+ ur:{back:"ٹولز پر واپس",home:"ہوم",games:"گیمز",apps:"ایپس",wallpapers:"تصاویر",tools:"ٹولز",islamic:"اسلامی",about:"ہمارے بارے میں",privacy:"رازداری کی پالیسی",share:"ویب سائٹ شیئر کریں",contact:"رابطہ کریں",language:"زبان: اردو"}
 };
 function say(message){$("veStatus").textContent=message}
 function fmt(s){if(!Number.isFinite(s))s=0;return Math.floor(s/60).toString().padStart(2,"0")+":"+Math.floor(s%60).toString().padStart(2,"0")}
@@ -250,7 +250,10 @@ async function exportVideo(){
 }
 $("veExport").addEventListener("click",exportVideo);
 $("menuButton").addEventListener("click",()=>{const p=$("menuPanel"),open=p.hidden;p.hidden=!open;$("menuButton").setAttribute("aria-expanded",String(open))});
-$("languageButton").addEventListener("click",()=>{state.language=state.language==="en"?"ur":"en";const t=words[state.language];$("languageButton").textContent=t.language;document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.getAttribute("data-i18n");if(t[k])el.textContent=t[k]});document.querySelector('[data-menu="about"]').textContent=t.about;document.querySelector('[data-menu="privacy"]').textContent=t.privacy;document.querySelector('[data-menu="share"]').textContent=t.share;document.querySelector('[data-menu="contact"]').textContent=t.contact;document.documentElement.lang=state.language;document.documentElement.dir=state.language==="ur"?"rtl":"ltr"});
+function applyLanguage(){const t=words[state.language];$("languageButton").textContent=t.language;document.querySelectorAll("[data-i18n],[data-nav]").forEach(el=>{const k=el.getAttribute("data-i18n")||el.getAttribute("data-nav");if(t[k])el.textContent=t[k]});document.querySelectorAll("[data-menu]").forEach(el=>{const k=el.getAttribute("data-menu");if(t[k])el.textContent=t[k]});document.documentElement.lang=state.language;document.documentElement.dir=state.language==="ur"?"rtl":"ltr"}
+try{state.language=localStorage.getItem("rde-language")==="ur"?"ur":"en"}catch{}
+applyLanguage();
+$("languageButton").addEventListener("click",()=>{state.language=state.language==="en"?"ur":"en";try{localStorage.setItem("rde-language",state.language)}catch{}applyLanguage()});
 $("shareButton").addEventListener("click",async()=>{const data={title:"RAZA DIGITAL EMPIRE",text:"Explore RAZA DIGITAL EMPIRE",url:location.href};try{if(navigator.share)await navigator.share(data);else if(navigator.clipboard){await navigator.clipboard.writeText(data.url);say("Website link copied.")}else say("Sharing is not available in this browser.")}catch(e){if(e.name!=="AbortError")say("Could not share the website link.")}});
 setCanvasRatio("16:9");renderTracks();updateButtons();
 window.addEventListener("beforeunload",()=>{state.clips.forEach(c=>URL.revokeObjectURL(c.url));if(state.audioUrl)URL.revokeObjectURL(state.audioUrl)});
