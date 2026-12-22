@@ -33,9 +33,8 @@
 @media(max-width:600px){.ve-preview{height:30vh;min-height:170px;max-height:250px}.ve-panel-stack{scroll-margin-top:12px}.ve-timeline-panel{margin-bottom:12px}}
 .ve-stage-top,.ve-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
 .ve-stage-label{font-size:11px;letter-spacing:1.5px;color:#cbd8f2;font-weight:800}
-.ve-preview{position:relative;width:100%;height:clamp(240px,48vh,520px);display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:8px;background:#020d24;padding:5px;box-sizing:border-box}
-#veVideo{position:absolute;inset:5px;width:calc(100% - 10px);height:calc(100% - 10px);object-fit:contain;opacity:1;pointer-events:none;z-index:0}
-#veCanvas{position:relative;z-index:1;display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain}
+.ve-preview{width:100%;height:clamp(240px,48vh,520px);display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:8px;background:#020d24;padding:5px;box-sizing:border-box}
+#veCanvas{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain}
 #veCanvas[hidden]{display:none !important}
 .ve-empty{max-width:260px;padding:30px 12px;text-align:center;color:#cbd8f2;line-height:1.6}
 .ve-actions{display:flex;flex-wrap:wrap;gap:8px}
@@ -157,9 +156,7 @@
 .ve-clip{direction:ltr!important;text-align:left!important;unicode-bidi:isolate}
 
 /* Keep the source video visible while its first preview frame is loading. */
-.ve-preview{position:relative}
-#veVideo{position:absolute!important;inset:5px!important;width:calc(100% - 10px)!important;height:calc(100% - 10px)!important;object-fit:contain!important;opacity:1!important;pointer-events:none!important;z-index:0!important}
-#veCanvas,.ve-empty{position:relative;z-index:1}
+
 </style>
 </head>
 <body>
@@ -207,7 +204,8 @@
             <button class="ve-btn" id="veAddOverlay" type="button">▧ Add Overlay</button>
           </div>
         </div>
-        <div class="ve-preview"><video id="veVideo" playsinline muted preload="auto" aria-hidden="true"></video><canvas id="veCanvas" width="1280" height="720" hidden></canvas><div class="ve-empty" id="veEmpty">Add a video from your device to start editing.</div></div>
+        <div class="ve-preview"><canvas id="veCanvas" width="1280" height="720" hidden></canvas><div class="ve-empty" id="veEmpty">Add a video from your device to start editing.</div></div>
+        <video id="veVideo" playsinline preload="metadata" hidden></video>
         <audio id="veAudio" preload="metadata"></audio>
         <div class="ve-row" style="margin-top:9px">
           <div class="ve-actions">
@@ -363,12 +361,11 @@ function renderTracks(){
  updateButtons()
 }
 async function loadClipMedia(c,seekTo=c.start){
- const token=++state.loadToken;
- video.pause();video.playsInline=true;video.setAttribute("playsinline","");
+ video.pause();
  if(video.src!==c.url||video.readyState<1){
   await new Promise((resolve,reject)=>{
    let settled=false;
-   const finish=err=>{if(settled)return;settled=true;video.removeEventListener("loadedmetadata",ready);video.removeEventListener("error",failed);clearTimeout(timer);err?reject(err):resolve()};
+   const finish=(err)=>{if(settled)return;settled=true;video.removeEventListener("loadedmetadata",ready);video.removeEventListener("error",failed);clearTimeout(timer);err?reject(err):resolve()};
    const ready=()=>finish(),failed=()=>finish(new Error("Could not load video: "+c.name));
    const timer=setTimeout(()=>finish(new Error("Video loading timed out: "+c.name)),15000);
    video.addEventListener("loadedmetadata",ready,{once:true});video.addEventListener("error",failed,{once:true});
@@ -376,31 +373,28 @@ async function loadClipMedia(c,seekTo=c.start){
    if(video.readyState>=1)finish();
   });
  }
- if(token!==state.loadToken||selected()!==c)return;
+ if(video.readyState<2){await new Promise((resolve,reject)=>{const ok=()=>{clean();resolve()},bad=()=>{clean();reject(new Error("Video frame could not be decoded."))},clean=()=>{video.removeEventListener("loadeddata",ok);video.removeEventListener("error",bad)};video.addEventListener("loadeddata",ok,{once:true});video.addEventListener("error",bad,{once:true});if(video.readyState>=2)ok()})}
  video.playbackRate=c.speed;
  const target=Math.max(c.start,Math.min(c.end,Number(seekTo)||0));
  if(Math.abs(video.currentTime-target)>.025){
-  await new Promise((resolve,reject)=>{
-   let done=false;
-   const finish=err=>{if(done)return;done=true;video.removeEventListener("seeked",ok);video.removeEventListener("error",bad);clearTimeout(timer);err?reject(err):resolve()};
-   const ok=()=>finish(),bad=()=>finish(new Error("Could not seek in this video."));
-   const timer=setTimeout(()=>finish(new Error("Could not move to the selected video position.")),5000);
-   video.addEventListener("seeked",ok,{once:true});video.addEventListener("error",bad,{once:true});
-   try{video.currentTime=target}catch(e){finish(e)}
-  });
+  await new Promise((resolve,reject)=>{let done=false;const finish=err=>{if(done)return;done=true;video.removeEventListener("seeked",ok);clearTimeout(timer);err?reject(err):resolve()},ok=()=>finish(),timer=setTimeout(()=>finish(new Error("Could not move to the selected video position.")),5000);video.addEventListener("seeked",ok,{once:true});try{video.currentTime=target}catch(e){finish(e)}});
  }
- if(token!==state.loadToken||selected()!==c)return;
- await new Promise(resolve=>requestAnimationFrame(resolve));
- if(token!==state.loadToken||selected()!==c)return;
- if(video.videoWidth&&video.videoHeight&&video.readyState>=2)drawPreview();
- updateTime();
+ drawPreview();updateTime();
 }
 function selectClip(i){
  state.selected=i;const c=selected();if(!c)return;
  $("veTrimStart").max=c.duration;$("veTrimEnd").max=c.duration;$("veTrimStart").value=c.start;$("veTrimEnd").value=c.end;
  $("veCutStart").max=c.duration;$("veCutEnd").max=c.duration;$("veCutStart").value=c.start.toFixed(1);$("veCutEnd").value=c.end.toFixed(1);
  $("veStartValue").textContent=c.start.toFixed(1)+"s";$("veEndValue").textContent=c.end.toFixed(1)+"s";$("veSpeed").value=String(c.speed);$("veSpeedValue").textContent=c.speed+"×";
- $("veEmpty").hidden=true;canvas.hidden=true;renderTracks();
+ $("veEmpty").hidden=true;canvas.hidden=false;renderTracks();
+ loadClipMedia(c,c.start).catch(err=>say(err.message||"Could not load video preview."));
+}
+function selectClip(i){
+ state.selected=i;const c=selected();if(!c)return;
+ $("veTrimStart").max=c.duration;$("veTrimEnd").max=c.duration;$("veTrimStart").value=c.start;$("veTrimEnd").value=c.end;
+ $("veCutStart").max=c.duration;$("veCutEnd").max=c.duration;$("veCutStart").value=c.start.toFixed(1);$("veCutEnd").value=c.end.toFixed(1);
+ $("veStartValue").textContent=c.start.toFixed(1)+"s";$("veEndValue").textContent=c.end.toFixed(1)+"s";$("veSpeed").value=String(c.speed);$("veSpeedValue").textContent=c.speed+"×";
+ $("veEmpty").hidden=true;canvas.hidden=false;renderTracks();
  loadClipMedia(c,c.start).catch(err=>say(err.message||"Could not load video preview."));
 }
 function setCanvasRatio(value){const parts=value.split(":").map(Number);const w=1280,h=Math.round(w*parts[1]/parts[0]);canvas.width=w;canvas.height=h;state.ratio=value;drawPreview()}
@@ -422,23 +416,14 @@ async function play(){
  if(!state.clips.length||state.playing)return;
  const session=++state.playSession;
  const first=Math.max(0,state.selected);
- const firstClip=state.clips[first];
- if(!firstClip)return;
  state.playing=true;updateButtons();
- // Start video playback directly in the click gesture, before any await.
- let firstPlay;
- try{firstPlay=video.play()}catch(error){firstPlay=Promise.reject(error)}
- const audioReady=ensureAudioGraph().then(()=>{if(state.audioUrl){audio.currentTime=0;return audio.play()}}).catch(()=>say("Audio controls are not supported in this browser; video preview will continue."));
+ try{await ensureAudioGraph();if(state.audioUrl){audio.currentTime=0;await audio.play()}}catch{say("Audio controls are not supported in this browser; video preview will continue.")}
  try{
-  await audioReady;
-  await firstPlay;
   for(let i=first;i<state.clips.length&&state.playing&&session===state.playSession;i++){
    const c=state.clips[i];state.selected=i;renderTracks();
-   if(i!==first){
-    await loadClipMedia(c,c.start);
-    if(!state.playing||session!==state.playSession)break;
-    await video.play();
-   }
+   await loadClipMedia(c,c.start);
+   if(!state.playing||session!==state.playSession)break;
+   await video.play();
    await new Promise((resolve,reject)=>{
     const frame=()=>{
      if(!state.playing||session!==state.playSession){resolve();return}
