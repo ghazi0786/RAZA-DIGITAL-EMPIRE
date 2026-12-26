@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#092f78">
+  <meta name="description" content="Image to Video by RAZA DIGITAL EMPIRE.">
+  <title>Image to Video | RAZA DIGITAL EMPIRE</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="android-back.js" defer></script>
+  <style>
+    /* Calculator page: styles are scoped to avoid changing shared website files. */
+    .calculator-main { width:min(620px,calc(100% - 24px)); margin:26px auto 38px; }
+    .calculator-heading { margin:0 0 18px; color:#fff0b5; text-align:center; font-size:clamp(24px,5vw,32px); }
+    .calculator-card { padding:clamp(14px,3vw,24px); border:2px solid #e8bd55; border-radius:16px; background:linear-gradient(145deg,#0b347e,#061e50); box-shadow:0 8px 24px rgba(0,0,0,.22); }
+    .calculator-display { min-height:112px; margin-bottom:14px; padding:14px; border:2px solid #e8bd55; border-radius:11px; background:#08265f; text-align:right; overflow-wrap:anywhere; }
+    #expression { min-height:25px; color:#e0e8f7; font-size:17px; }
+    #result { display:block; min-height:43px; margin-top:7px; color:#fff0b5; font-size:clamp(29px,7vw,39px); font-weight:800; }
+    .calculator-keys { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; }
+    .calc-key { min-height:58px; padding:10px 5px; border:1.5px solid #e8bd55; border-radius:10px; background:#08265f; color:#fff; font-size:21px; font-weight:700; touch-action:manipulation; }
+    .calc-key:active { transform:scale(.97); background:#164b9c; }
+    .calc-key.utility { background:#164b9c; color:#fff0b5; }
+    .calc-key.operator { background:#0b347e; color:#fff0b5; }
+    .calc-key.equals { background:linear-gradient(145deg,#e8bd55,#f5d987); color:#061e50; }
+    .calc-key.zero { grid-column:span 2; }
+    .calculator-tools { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-top:15px; }
+    .calc-small-button { padding:9px 13px; border:1px solid #e8bd55; border-radius:8px; background:#08265f; color:#fff0b5; font-weight:700; }
+    .calc-status { min-height:20px; margin:10px 2px 0; color:#fff0b5; font-size:13px; text-align:center; }
+    .history-panel { margin-top:16px; padding:14px; border:1.5px solid #e8bd55; border-radius:11px; background:#08265f; }
+    .history-panel[hidden] { display:none; }
+    .history-heading { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; color:#fff0b5; }
+    .history-heading h3 { margin:0; font-size:18px; }
+    #historyList { display:grid; gap:7px; margin:0; padding:0; list-style:none; }
+    #historyList li { padding:9px; border:1px solid rgba(232,189,85,.55); border-radius:7px; color:#fff; overflow-wrap:anywhere; }
+    #historyList button { display:block; width:100%; border:0; background:transparent; color:inherit; text-align:right; font:inherit; }
+    .calc-back-link { display:inline-block; margin-bottom:14px; padding:10px 18px; border:1px solid #e8bd55; border-radius:8px; background:#061e50; color:#e8bd55; font:inherit; }
+    @media(max-width:420px) {
+      .calculator-main { width:calc(100% - 18px); margin-top:18px; }
+      .calculator-card { padding:11px; }
+      .calculator-keys { gap:7px; }
+      .calc-key { min-height:54px; font-size:19px; }
+    }
+
+    .image-to-video-panel { display:grid; gap:14px; }
+    .image-to-video-description { margin:0; color:#fff; text-align:center; line-height:1.6; }
+    .screen-audio-option { display:flex; align-items:center; justify-content:center; gap:10px; color:#fff0b5; font-size:15px; }
+    .screen-audio-option input { width:19px; height:19px; accent-color:#e8bd55; }
+    .image-to-video-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .screen-action-button { display:flex; align-items:center; justify-content:center; min-height:52px; padding:11px 14px; border:1.5px solid #e8bd55; border-radius:9px; background:#08265f; color:#fff0b5; font:inherit; font-weight:700; text-align:center; text-decoration:none; cursor:pointer; touch-action:manipulation; }
+    .screen-action-button:active:not(:disabled) { transform:scale(.98); background:#164b9c; }
+    .screen-action-button:disabled { opacity:.48; cursor:not-allowed; }
+    .screen-stop-button { background:#164b9c; }
+    .image-to-video-status { min-height:24px; color:#fff0b5; text-align:center; line-height:1.5; overflow-wrap:anywhere; }
+    .image-to-video-timer { color:#fff; font-size:clamp(30px,8vw,42px); font-weight:800; font-variant-numeric:tabular-nums; text-align:center; letter-spacing:2px; }
+    .screen-recorded-preview { display:block; width:100%; max-height:360px; border:1px solid #e8bd55; border-radius:9px; background:#000; }
+    .screen-recorded-preview[hidden] { display:none; }
+    .screen-download { width:100%; background:linear-gradient(145deg,#e8bd55,#f5d987); color:#061e50; }
+    .screen-download[hidden] { display:none; }
+    .image-to-video-note { margin:0; color:#dce6fa; font-size:13px; line-height:1.6; text-align:center; }
+    @media(max-width:420px) { .image-to-video-actions { grid-template-columns:1fr; } .screen-action-button { min-height:50px; } }
+
+    /* APPROVED NAVIGATION BAR DESIGN */
+    .navigation {
+      background: #F2C230 !important;
+      border: 0 !important;
+      min-height: 58px !important;
+      padding: 5px 6px !important;
+      gap: 0 !important;
+      align-items: center !important;
+    }
+    .navigation a {
+      display: flex !important;
+      flex: 1 1 0 !important;
+      min-width: 0 !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 3px !important;
+      padding: 2px 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      color: #111111 !important;
+      font-size: 13px !important;
+      font-weight: 600 !important;
+      line-height: 1.1 !important;
+      white-space: nowrap !important;
+      text-decoration: none !important;
+    }
+    .navigation a::before {
+      display: block;
+      width: 27px;
+      height: 27px;
+      content: "";
+      background-color: currentColor;
+      -webkit-mask: var(--nav-icon) center / contain no-repeat;
+      mask: var(--nav-icon) center / contain no-repeat;
+      flex: 0 0 27px;
+    }
+    .navigation a[data-nav="home"] { --nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 10.5 12 3l9 7.5M5.5 9.5V21h13V9.5M9.5 21v-7h5v7' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+    .navigation a[data-nav="games"] { --nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 8h10a4 4 0 0 1 3.8 5l-1 4a2 2 0 0 1-3.3 1l-2.2-2H9.7l-2.2 2a2 2 0 0 1-3.3-1l-1-4A4 4 0 0 1 7 8Z' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M8 11v4m-2-2h4m6-1h.01M18 14h.01' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
+    .navigation a[data-nav="apps"] { --nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='4' y='4' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='14' y='4' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='4' y='14' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='14' y='14' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E"); }
+    .navigation a[data-nav="wallpapers"] { --nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='4' width='18' height='16' rx='2' fill='none' stroke='%23000' stroke-width='2'/%3E%3Ccircle cx='16' cy='9' r='2' fill='%23000'/%3E%3Cpath d='m4 17 5-5 4 4 2-2 5 5' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+    .navigation a[data-nav="tools"] { --nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 6h4M13 6h8M3 12h10M19 12h2M3 18h2M11 18h10' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'/%3E%3Ccircle cx='10' cy='6' r='3' fill='%23000'/%3E%3Ccircle cx='16' cy='12' r='3' fill='%23000'/%3E%3Ccircle cx='8' cy='18' r='3' fill='%23000'/%3E%3C/svg%3E"); }
+    .navigation a[data-nav="islamic"] { --nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15.5 3.5a9 9 0 1 0 5 15.5A9 9 0 0 1 15.5 3.5Z' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='m18.5 4 .8 2 2 .2-1.6 1.2.5 2-1.7-1.1-1.7 1.1.5-2-1.6-1.2 2-.2Z' fill='%23000'/%3E%3C/svg%3E"); }
+    .navigation a.is-selected,
+    .navigation a[aria-current="page"] {
+      color: #003399 !important;
+      font-weight: 600 !important;
+    }
+    .navigation a.is-selected::before,
+    .navigation a[aria-current="page"]::before {
+      background-color: #003399 !important;
+    }
+    .navigation a:hover,
+    .navigation a:focus-visible {
+      background: transparent !important;
+      color: #111111 !important;
+      outline: none !important;
+    }
+    .navigation a.is-selected:hover,
+    .navigation a.is-selected:focus-visible,
+    .navigation a[aria-current="page"]:hover,
+    .navigation a[aria-current="page"]:focus-visible {
+      color: #003399 !important;
+    }
+    @media (max-width: 600px) {
+      .navigation a { font-size: 12px !important; }
+      .navigation a::before { width: 26px; height: 26px; flex-basis: 26px; }
+    }
+    @media (max-width: 380px) {
+      .navigation { padding-left: 2px !important; padding-right: 2px !important; }
+      .navigation a { font-size: 13px !important; }
+      .navigation a::before { width: 28px; height: 28px; flex-basis: 28px; }
+    }
+
+  </style>
+</head>
+<body>
+  <header class="header" id="home">
+    <a class="brand" href="index.html" aria-label="RAZA DIGITAL EMPIRE Home">
+      <div class="brand-logo">
+        <img src="rde-logo.png" alt="RDE Logo" style="display:block;width:70px;height:70px;object-fit:contain;">
+      </div>
+      <div class="brand-text">
+        <h1>RAZA DIGITAL EMPIRE</h1>
+        <p>Building a Smarter Digital World</p>
+      </div>
+    </a>
+    <div class="header-actions">
+      <button id="menuButton" class="menu-button" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
+      <div id="menuPanel" class="menu-panel" hidden>
+        <button id="languageButton" type="button">Language: English</button>
+        <a href="about.html" data-menu="about">About Us</a>
+        <a href="privacy.html" data-menu="privacy">Privacy Policy</a>
+        <button id="shareButton" data-menu="share" type="button">Share Website</button>
+        <a href="about.html#contact" data-menu="contact">Contact Us</a>
+      </div>
+    </div>
+  </header>
+
+  <nav class="navigation" aria-label="Main Navigation">
+    <a href="index.html" data-nav="home">Home</a>
+    <a href="index.html#category-online-games" data-nav="games">Games</a>
+    <a href="index.html#category-online-apps" data-nav="apps">Apps</a>
+    <a href="index.html#category-wallpapers" data-nav="wallpapers">Images</a>
+    <a href="index.html#category-digital-tools" data-nav="tools" aria-current="page">Tools</a>
+    <a href="islamic.html" data-nav="islamic">Islamic</a>
+  </nav>
+
+  <main class="calculator-main">
+    <a class="calc-back-link" href="index.html#category-digital-tools" id="backHome">← <span data-i18n="back">Back</span></a>
+    <h2 class="calculator-heading" data-i18n="title">Image to Video</h2>
+    <section class="calculator-card" aria-label="Image to Video">
+      <div class="screen-recorder-panel">
+        <p class="screen-recorder-description" data-i18n="description">Create a video from photos selected on your device.</p>
+        <label class="itv-file-button" for="imageInput"><span data-i18n="chooseImages">Select Photos</span></label><input id="imageInput" type="file" accept="image/*" multiple hidden>
+        <ul class="itv-list" id="imageList" aria-live="polite"></ul><div class="itv-summary" id="imageSummary" data-i18n="noImages">No photos selected.</div>
+        <label class="itv-control"><span data-i18n="duration">Time per photo</span><input id="durationInput" type="range" min="1" max="10" step="0.5" value="3"><span id="durationValue">3 seconds</span></label>
+        <div class="itv-summary"><span data-i18n="totalDuration">Total video time</span>: <strong id="totalDuration">0:00</strong></div>
+        <label class="itv-control"><span data-i18n="music">Add music (optional)</span><input id="musicInput" type="file" accept="audio/*"></label><div class="itv-summary" id="musicName" data-i18n="noMusic">No music selected.</div>
+        <label class="itv-control"><span data-i18n="ratio">Video ratio</span><select id="ratioInput"><option value="16:9">16:9 — Landscape</option><option value="9:16">9:16 — Portrait</option><option value="1:1">1:1 — Square</option><option value="4:3">4:3 — Classic</option></select></label>
+        <div class="itv-actions"><button class="itv-action-button itv-primary" id="createButton" type="button" data-i18n="create">Create Video</button></div>
+        <div class="itv-status" id="statusText" role="status" aria-live="polite" data-i18n="ready">Select photos to begin.</div><progress class="itv-progress" id="progress" value="0" max="100"></progress>
+        <video id="videoPreview" class="itv-preview" controls playsinline hidden></video><a class="itv-action-button itv-primary itv-download" id="downloadLink" hidden download="image-to-video.webm" data-i18n="download">Download Video</a>
+        <p class="itv-note" data-i18n="note">Photos and music are processed only on this device. Nothing is uploaded to RDE. The video is exported as WebM.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="footer">
+    <div class="brand-footer">
+      <div class="footer-logo">
+        <img src="rde-logo.png" alt="RDE Logo" style="display:block;width:70px;height:70px;object-fit:contain;">
+      </div>
+      <h2>RAZA DIGITAL EMPIRE</h2>
+      <p>Building a Smarter Digital World</p>
+    </div>
+    <p class="copyright">© 2026 RAZA DIGITAL EMPIRE. All Rights Reserved.</p>
+  </footer>
+
+<script>
+(()=>{"use strict";
+const $=id=>document.getElementById(id),imageInput=$("imageInput"),musicInput=$("musicInput"),durationInput=$("durationInput"),ratioInput=$("ratioInput"),imageList=$("imageList"),imageSummary=$("imageSummary"),durationValue=$("durationValue"),totalDuration=$("totalDuration"),musicName=$("musicName"),createButton=$("createButton"),status=$("statusText"),progress=$("progress"),preview=$("videoPreview"),download=$("downloadLink");
+let language="en",images=[],musicFile=null,outputUrl="",busy=false;
+const words={
+en:{back:"Back",title:"Image to Video",home:"Home",games:"Games",apps:"Apps",wallpapers:"Images",tools:"Tools",islamic:"Islamic",about:"About Us",privacy:"Privacy Policy",share:"Share Website",contact:"Contact Us",language:"Language: English",description:"Create a video from photos selected on your device.",chooseImages:"Select Photos",noImages:"No photos selected.",duration:"Time per photo",second:"seconds",totalDuration:"Total video time",music:"Add music (optional)",noMusic:"No music selected.",ratio:"Video ratio",create:"Create Video",download:"Download Video",ready:"Select photos to begin.",needImages:"Please select at least one photo.",loading:"Loading photos…",creating:"Creating your video…",done:"Your video is ready to download.",unsupported:"Video creation is not supported in this browser. Please update Chrome or use a supported desktop browser.",musicError:"The selected music could not be read. Try another audio file.",failed:"Video could not be created. Please try again.",note:"Photos and music are processed only on this device. Nothing is uploaded to RDE. The video is exported as WebM.",remove:"Remove",photoCount:"photos selected",copied:"Page link copied.",shareFailed:"Sharing failed."},
+ur:{back:"واپس",title:"امیج ٹو ویڈیو",home:"ہوم",games:"گیمز",apps:"ایپس",wallpapers:"تصاویر",tools:"ٹولز",islamic:"اسلامی",about:"ہمارے بارے میں",privacy:"رازداری کی پالیسی",share:"ویب سائٹ شیئر کریں",contact:"رابطہ کریں",language:"زبان: اردو",description:"اپنی ڈیوائس کی تصاویر سے ویڈیو بنائیں۔",chooseImages:"تصاویر منتخب کریں",noImages:"ابھی کوئی تصویر منتخب نہیں۔",duration:"ہر تصویر کا وقت",second:"سیکنڈ",totalDuration:"ویڈیو کا کل دورانیہ",music:"میوزک شامل کریں (اختیاری)",noMusic:"کوئی میوزک منتخب نہیں۔",ratio:"ویڈیو کا ریشو",create:"ویڈیو بنائیں",download:"ویڈیو ڈاؤن لوڈ کریں",ready:"شروع کرنے کے لیے تصاویر منتخب کریں۔",needImages:"براہ کرم کم از کم ایک تصویر منتخب کریں۔",loading:"تصاویر لوڈ ہو رہی ہیں…",creating:"ویڈیو بن رہی ہے…",done:"آپ کی ویڈیو ڈاؤن لوڈ کے لیے تیار ہے۔",unsupported:"اس براؤزر میں ویڈیو بنانا دستیاب نہیں۔ کروم اپ ڈیٹ کریں یا معاون ڈیسک ٹاپ براؤزر استعمال کریں۔",musicError:"منتخب میوزک فائل نہیں کھل سکی۔ دوسری آڈیو فائل آزمائیں۔",failed:"ویڈیو نہیں بن سکی۔ دوبارہ کوشش کریں۔",note:"تصاویر اور میوزک صرف اسی ڈیوائس پر پراسیس ہوتے ہیں۔ RDE پر کچھ اپ لوڈ نہیں ہوتا۔ ویڈیو WebM فارمیٹ میں بنے گی۔",remove:"حذف کریں",photoCount:"تصاویر منتخب ہیں",copied:"صفحے کا لنک کاپی ہوگیا۔",shareFailed:"شیئر نہیں ہو سکا۔"}};
+const t=k=>words[language][k]||k,say=k=>status.textContent=t(k);
+function applyLanguage(){document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(words[language][k])el.textContent=t(k);});document.querySelectorAll("[data-nav],[data-menu]").forEach(el=>{const k=el.dataset.nav||el.dataset.menu;if(words[language][k])el.textContent=t(k);});$("languageButton").textContent=t("language");document.documentElement.lang=language;document.documentElement.dir=language==="ur"?"rtl":"ltr";document.querySelector(".calculator-heading").textContent=t("title");updateDuration();}
+function fmt(n){return Math.floor(n/60)+":"+String(Math.floor(n%60)).padStart(2,"0");}
+function updateDuration(){const d=Number(durationInput.value);durationValue.textContent=d+" "+t("second");totalDuration.textContent=fmt(images.length*d);imageSummary.textContent=images.length?images.length+" "+t("photoCount"):t("noImages");}
+function clearOutput(){if(outputUrl)URL.revokeObjectURL(outputUrl);outputUrl="";preview.pause();preview.removeAttribute("src");preview.load();preview.hidden=true;download.hidden=true;download.removeAttribute("href");}
+function renderImages(){imageList.replaceChildren();images.forEach((item,i)=>{const li=document.createElement("li"),img=document.createElement("img"),name=document.createElement("span"),remove=document.createElement("button");img.className="itv-thumb";img.src=item.url;img.alt="";name.className="itv-file-name";name.textContent=item.file.name;remove.className="itv-remove";remove.type="button";remove.textContent=t("remove");remove.dataset.removeIndex=String(i);li.append(img,name,remove);imageList.appendChild(li);});updateDuration();}
+imageInput.addEventListener("change",()=>{for(const file of Array.from(imageInput.files||[])){if(file.type.startsWith("image/"))images.push({file,url:URL.createObjectURL(file)});}imageInput.value="";clearOutput();renderImages();say(images.length?"ready":"needImages");});
+imageList.addEventListener("click",e=>{const btn=e.target.closest("[data-remove-index]");if(!btn)return;const i=Number(btn.dataset.removeIndex),item=images[i];if(item)URL.revokeObjectURL(item.url);images.splice(i,1);clearOutput();renderImages();});
+durationInput.addEventListener("input",updateDuration);musicInput.addEventListener("change",()=>{musicFile=musicInput.files&&musicInput.files[0]||null;musicName.textContent=musicFile?musicFile.name:t("noMusic");clearOutput();});ratioInput.addEventListener("change",clearOutput);
+function loadImage(item){return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=item.url;if(img.complete&&img.naturalWidth)resolve(img);});}
+function drawPhoto(ctx,img,w,h){ctx.fillStyle="#000";ctx.fillRect(0,0,w,h);const scale=Math.min(w/img.naturalWidth,h/img.naturalHeight),dw=img.naturalWidth*scale,dh=img.naturalHeight*scale;ctx.drawImage(img,(w-dw)/2,(h-dh)/2,dw,dh);}
+async function createVideo(){
+if(busy)return;if(!images.length){say("needImages");return;}const canvas=document.createElement("canvas");if(!canvas.captureStream||typeof MediaRecorder==="undefined"){say("unsupported");return;}
+busy=true;createButton.disabled=true;clearOutput();progress.value=0;say("loading");let audioContext=null,source=null,recordStream=null,recorder=null;
+try{
+const loaded=[];for(const item of images)loaded.push(await loadImage(item));const dims={"16:9":[1280,720],"9:16":[720,1280],"1:1":[900,900],"4:3":[960,720]},[w,h]=dims[ratioInput.value]||dims["16:9"];canvas.width=w;canvas.height=h;const ctx=canvas.getContext("2d");if(!ctx)throw Error("Canvas unavailable");
+const videoStream=canvas.captureStream(30),tracks=[...videoStream.getVideoTracks()];
+if(musicFile){const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)throw Error("Audio unavailable");audioContext=new AudioCtx();await audioContext.resume();let decoded;try{decoded=await audioContext.decodeAudioData((await musicFile.arrayBuffer()).slice(0));}catch{throw Error("MUSIC");}const destination=audioContext.createMediaStreamDestination();source=audioContext.createBufferSource();source.buffer=decoded;source.loop=true;source.connect(destination);source.connect(audioContext.destination);source.start();tracks.push(...destination.stream.getAudioTracks());}
+recordStream=new MediaStream(tracks);const formats=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm;codecs=vp8","video/webm"];let mime="";for(const f of formats){if(MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(f)){mime=f;break;}}
+recorder=mime?new MediaRecorder(recordStream,{mimeType:mime,videoBitsPerSecond:5000000}):new MediaRecorder(recordStream);const chunks=[];recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};const stopped=new Promise(resolve=>recorder.addEventListener("stop",resolve,{once:true}));recorder.start(1000);say("creating");const perPhoto=Number(durationInput.value)*1000,total=images.length*perPhoto;let elapsed=0;
+for(const img of loaded){const began=performance.now();while(performance.now()-began<perPhoto){drawPhoto(ctx,img,w,h);progress.value=Math.min(99,(elapsed+Math.min(perPhoto,performance.now()-began))/total*100);await new Promise(resolve=>requestAnimationFrame(resolve));}elapsed+=perPhoto;drawPhoto(ctx,img,w,h);}
+recorder.stop();await stopped;if(source){try{source.stop();}catch{}}const blob=new Blob(chunks,{type:recorder.mimeType||"video/webm"});if(!blob.size)throw Error("Empty video");outputUrl=URL.createObjectURL(blob);preview.src=outputUrl;preview.hidden=false;preview.load();download.href=outputUrl;download.download="image-to-video.webm";download.hidden=false;progress.value=100;say("done");
+}catch(error){console.error("Image to Video error:",error);say(error&&error.message==="MUSIC"?"musicError":"failed");}
+finally{if(source){try{source.stop();}catch{}}if(recordStream)recordStream.getTracks().forEach(track=>{try{track.stop();}catch{}});if(audioContext){try{await audioContext.close();}catch{}}busy=false;createButton.disabled=false;}
+}
+createButton.addEventListener("click",createVideo);
+const menuButton=$("menuButton"),menuPanel=$("menuPanel");menuButton.addEventListener("click",()=>{menuPanel.hidden=!menuPanel.hidden;menuButton.setAttribute("aria-expanded",String(!menuPanel.hidden));});document.addEventListener("click",e=>{if(!menuPanel.hidden&&!menuPanel.contains(e.target)&&!menuButton.contains(e.target)){menuPanel.hidden=true;menuButton.setAttribute("aria-expanded","false");}});
+try{language=localStorage.getItem("rde-language")==="ur"?"ur":"en";}catch{}$("languageButton").addEventListener("click",()=>{language=language==="en"?"ur":"en";try{localStorage.setItem("rde-language",language);}catch{}applyLanguage();menuPanel.hidden=true;menuButton.setAttribute("aria-expanded","false");});
+async function share(){try{const url=location.href;if(navigator.share)await navigator.share({title:"Image to Video",text:"Image to Video by RAZA DIGITAL EMPIRE",url});else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);say("copied");}else window.prompt("Copy page link:",url);}catch(e){if(e.name!=="AbortError")say("shareFailed");}}
+$("shareButton").addEventListener("click",()=>{menuPanel.hidden=true;share();});window.addEventListener("beforeunload",()=>{images.forEach(item=>URL.revokeObjectURL(item.url));if(outputUrl)URL.revokeObjectURL(outputUrl);});applyLanguage();renderImages();
+})();
+</script></body>
+          </html>
