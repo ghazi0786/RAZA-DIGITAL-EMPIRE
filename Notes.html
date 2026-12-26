@@ -12,7 +12,6 @@
     .notes-main{width:min(720px,calc(100% - 24px));margin:26px auto 38px}
     .calc-back-link{display:inline-block;margin-bottom:14px;padding:10px 18px;border:1px solid #e8bd55;border-radius:8px;background:#061e50;color:#e8bd55;font:inherit}
     .notes-heading{display:flex;justify-content:center;align-items:center;gap:12px;margin:0 0 18px;color:#fff0b5;text-align:center;font-size:clamp(24px,5vw,32px)}
-    .notes-heading svg{width:54px;height:54px;flex:0 0 54px}
     .notes-card{padding:clamp(14px,3vw,24px);border:2px solid #e8bd55;border-radius:16px;background:linear-gradient(145deg,#0b347e,#061e50);box-shadow:0 8px 24px rgba(0,0,0,.22)}
     .notes-search{width:100%;min-height:44px;margin-bottom:12px;padding:10px 12px;border:1.5px solid #e8bd55;border-radius:9px;background:#fff;color:#172033;font:16px Arial,sans-serif}
     .notes-editor{display:block;width:100%;min-height:230px;padding:14px;border:2px solid #e8bd55;border-radius:10px;resize:vertical;background:#fff;color:#172033;font:17px/1.7 system-ui,sans-serif}
@@ -77,12 +76,7 @@
   </nav>
   <main class="notes-main">
     <a class="calc-back-link" href="index.html#category-digital-tools" id="backHome">← <span data-i18n="back">Back</span></a>
-    <h2 class="notes-heading">
-      <svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#E8BD55" stroke-width="4.08" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <rect x="9" y="6" width="46" height="52" rx="4"/><path d="M18 18h14M18 29h12M18 40h8"/><path d="m29 43 16-16 6 6-16 16-8 2z"/>
-      </svg>
-      <span>Notes</span>
-    </h2>
+    <h2 class="notes-heading"><span id="notesPageTitle">Notes</span></h2>
     <section class="notes-card" aria-label="Notes">
       <input class="notes-search" id="searchNotes" type="search" placeholder="Search notes..." aria-label="Search notes">
       <textarea class="notes-editor" id="noteEditor" placeholder="Write your note here..." spellcheck="true"></textarea>
@@ -115,8 +109,8 @@
     const STORAGE_KEY = "rde-notes";
     let notes = [], activeId = null, language = "en", saveTimer = null;
     const words = {
-      en:{back:"Back",home:"Home",games:"Games",apps:"Apps",wallpapers:"Images",tools:"Tools",islamic:"Islamic",newNote:"New Note",save:"Save",copy:"Copy Note",copySelected:"Copy Selected",delete:"Delete",savedNotes:"Saved Notes",search:"Search notes...",write:"Write your note here...",saved:"Note saved.",copied:"Note copied.",selectedCopied:"Selected text copied.",selectText:"Select some text first.",empty:"There is no note to copy.",deleted:"Note deleted.",noNotes:"No saved notes yet.",language:"Language: English",about:"About Us",privacy:"Privacy Policy",share:"Share Website",contact:"Contact Us",confirmDelete:"Delete this note?"},
-      ur:{back:"واپس",home:"ہوم",games:"گیمز",apps:"ایپس",wallpapers:"تصاویر",tools:"ٹولز",islamic:"اسلامی",newNote:"نیا نوٹ",save:"محفوظ کریں",copy:"نوٹ کاپی کریں",copySelected:"منتخب متن کاپی کریں",delete:"حذف کریں",savedNotes:"محفوظ نوٹس",search:"نوٹس تلاش کریں...",write:"یہاں اپنا نوٹ لکھیں...",saved:"نوٹ محفوظ ہوگیا۔",copied:"نوٹ کاپی ہوگیا۔",selectedCopied:"منتخب متن کاپی ہوگیا۔",selectText:"پہلے کچھ متن منتخب کریں۔",empty:"کاپی کرنے کے لیے کوئی نوٹ نہیں۔",deleted:"نوٹ حذف ہوگیا۔",noNotes:"ابھی کوئی نوٹ محفوظ نہیں۔",language:"زبان: اردو",about:"ہمارے بارے میں",privacy:"رازداری کی پالیسی",share:"ویب سائٹ شیئر کریں",contact:"رابطہ کریں",confirmDelete:"کیا یہ نوٹ حذف کرنا ہے؟"}
+      en:{notesTitle:"Notes",back:"Back",home:"Home",games:"Games",apps:"Apps",wallpapers:"Images",tools:"Tools",islamic:"Islamic",newNote:"New Note",save:"Save",copy:"Copy Note",copySelected:"Copy Selected",delete:"Delete",savedNotes:"Saved Notes",search:"Search notes...",write:"Write your note here...",saved:"Note saved.",copied:"Note copied.",selectedCopied:"Selected text copied.",selectText:"Select some text first.",empty:"There is no note to copy.",deleted:"Note deleted.",noNotes:"No saved notes yet.",language:"Language: English",about:"About Us",privacy:"Privacy Policy",share:"Share Website",contact:"Contact Us",confirmDelete:"Delete this note?"},
+      ur:{notesTitle:"نوٹس",back:"واپس",home:"ہوم",games:"گیمز",apps:"ایپس",wallpapers:"تصاویر",tools:"ٹولز",islamic:"اسلامی",newNote:"نیا نوٹ",save:"محفوظ کریں",copy:"نوٹ کاپی کریں",copySelected:"منتخب متن کاپی کریں",delete:"حذف کریں",savedNotes:"محفوظ نوٹس",search:"نوٹس تلاش کریں...",write:"یہاں اپنا نوٹ لکھیں...",saved:"نوٹ محفوظ ہوگیا۔",copied:"نوٹ کاپی ہوگیا۔",selectedCopied:"منتخب متن کاپی ہوگیا۔",selectText:"پہلے کچھ متن منتخب کریں۔",empty:"کاپی کرنے کے لیے کوئی نوٹ نہیں۔",deleted:"نوٹ حذف ہوگیا۔",noNotes:"ابھی کوئی نوٹ محفوظ نہیں۔",language:"زبان: اردو",about:"ہمارے بارے میں",privacy:"رازداری کی پالیسی",share:"ویب سائٹ شیئر کریں",contact:"رابطہ کریں",confirmDelete:"کیا یہ نوٹ حذف کرنا ہے؟"}
     };
     const t = key => words[language][key] || key;
     function showStatus(message){status.textContent=message;clearTimeout(showStatus.timer);showStatus.timer=setTimeout(()=>status.textContent="",2300);}
@@ -147,6 +141,7 @@
       catch{editor.focus();editor.select();try{showStatus(document.execCommand("copy")?message:(language==="ur"?"کاپی نہیں ہو سکا۔":"Copy failed."));}catch{showStatus(language==="ur"?"کاپی نہیں ہو سکا۔":"Copy failed.");}}
     }
     function applyLanguage(){
+      $("notesPageTitle").textContent=t("notesTitle");
       document.querySelectorAll("[data-nav]").forEach(el=>{const key=el.dataset.nav;if(words[language][key])el.textContent=t(key);});
       document.querySelectorAll("[data-menu]").forEach(el=>{const key=el.dataset.menu;if(words[language][key])el.textContent=t(key);});
       $("languageButton").textContent=t("language");$("backHome").querySelector("span").textContent=t("back");
