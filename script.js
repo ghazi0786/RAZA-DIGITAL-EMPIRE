@@ -751,16 +751,28 @@
   const startingCategory = categoryFromHash();
 
   if (startingCategory) {
-    // Preserve the category URL so repeated refreshes reopen the same category.
-    const startingUrl = location.href;
+    const currentState = history.state;
+    const isExistingCategoryEntry =
+      currentState?.rdePage === "category" &&
+      currentState.categoryId === startingCategory.id;
 
-    // Keep Home immediately behind a directly opened category for Back navigation.
-    history.replaceState({ rdePage: "home" }, "", location.pathname + location.search);
-    history.pushState(
-      { rdePage: "category", categoryId: startingCategory.id },
-      "",
-      startingUrl
-    );
+    // A refresh keeps the existing category history entry.
+    // Create the Home -> Category pair only when this URL has no matching entry.
+    if (!isExistingCategoryEntry) {
+      const startingUrl = location.href;
+
+      history.replaceState(
+        { rdePage: "home" },
+        "",
+        location.pathname + location.search
+      );
+      history.pushState(
+        { rdePage: "category", categoryId: startingCategory.id },
+        "",
+        startingUrl
+      );
+    }
+
     renderCategory(startingCategory, false);
   } else {
     history.replaceState(
