@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#092f78">
+  <meta name="description" content="Compress videos on your device with Video Compressor by RAZA DIGITAL EMPIRE.">
+  <title>Video Compressor | RAZA DIGITAL EMPIRE</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="android-back.js" defer></script>
+  <style>
+    /* Calculator page: styles are scoped to avoid changing shared website files. */
+    .calculator-main { width:min(620px,calc(100% - 24px)); margin:26px auto 38px; }
+    .calculator-heading { margin:0 0 18px; color:#fff0b5; text-align:center; font-size:clamp(24px,5vw,32px); }
+    .calculator-card { padding:clamp(14px,3vw,24px); border:2px solid #e8bd55; border-radius:16px; background:linear-gradient(145deg,#0b347e,#061e50); box-shadow:0 8px 24px rgba(0,0,0,.22); }
+    .calculator-display { min-height:112px; margin-bottom:14px; padding:14px; border:2px solid #e8bd55; border-radius:11px; background:#08265f; text-align:right; overflow-wrap:anywhere; }
+    #expression { min-height:25px; color:#e0e8f7; font-size:17px; }
+    #result { display:block; min-height:43px; margin-top:7px; color:#fff0b5; font-size:clamp(29px,7vw,39px); font-weight:800; }
+    .calculator-keys { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; }
+    .calc-key { min-height:58px; padding:10px 5px; border:1.5px solid #e8bd55; border-radius:10px; background:#08265f; color:#fff; font-size:21px; font-weight:700; touch-action:manipulation; }
+    .calc-key:active { transform:scale(.97); background:#164b9c; }
+    .calc-key.utility { background:#164b9c; color:#fff0b5; }
+    .calc-key.operator { background:#0b347e; color:#fff0b5; }
+    .calc-key.equals { background:linear-gradient(145deg,#e8bd55,#f5d987); color:#061e50; }
+    .calc-key.zero { grid-column:span 2; }
+    .calculator-tools { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-top:15px; }
+    .calc-small-button { padding:9px 13px; border:1px solid #e8bd55; border-radius:8px; background:#08265f; color:#fff0b5; font-weight:700; }
+    .calc-status { min-height:20px; margin:10px 2px 0; color:#fff0b5; font-size:13px; text-align:center; }
+    .history-panel { margin-top:16px; padding:14px; border:1.5px solid #e8bd55; border-radius:11px; background:#08265f; }
+    .history-panel[hidden] { display:none; }
+    .history-heading { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; color:#fff0b5; }
+    .history-heading h3 { margin:0; font-size:18px; }
+    #historyList { display:grid; gap:7px; margin:0; padding:0; list-style:none; }
+    #historyList li { padding:9px; border:1px solid rgba(232,189,85,.55); border-radius:7px; color:#fff; overflow-wrap:anywhere; }
+    #historyList button { display:block; width:100%; border:0; background:transparent; color:inherit; text-align:right; font:inherit; }
+    .calc-back-link { display:inline-block; margin-bottom:14px; padding:10px 18px; border:1px solid #e8bd55; border-radius:8px; background:#061e50; color:#e8bd55; font:inherit; }
+    @media(max-width:420px) {
+      .calculator-main { width:calc(100% - 18px); margin-top:18px; }
+      .calculator-card { padding:11px; }
+      .calculator-keys { gap:7px; }
+      .calc-key { min-height:54px; font-size:19px; }
+    }
+    /* APPROVED NAVIGATION BAR DESIGN */
+
+    .video-compressor-panel { display:grid; gap:12px; }
+    .video-label { color:#fff0b5; font-size:16px; font-weight:700; }
+    .video-file-input,.video-select { width:100%; min-height:48px; padding:10px; border:1.5px solid #e8bd55; border-radius:9px; background:#08265f; color:#fff; font:inherit; }
+    .video-file-info,.video-status,.video-note { margin:0; color:#e0e8f7; font-size:14px; overflow-wrap:anywhere; }
+    #videoPreview { display:block; width:100%; max-height:300px; border:1.5px solid #e8bd55; border-radius:9px; background:#000; }
+    #videoPreview[hidden] { display:none; }
+    .video-action-button { display:block; width:100%; min-height:50px; padding:12px; border:1.5px solid #e8bd55; border-radius:9px; background:linear-gradient(145deg,#e8bd55,#f5d987); color:#061e50; font:inherit; font-weight:800; text-align:center; text-decoration:none; }
+    .video-action-button:disabled { opacity:.5; }
+    .video-progress-wrap { display:grid; gap:6px; }
+    .video-progress-track { height:13px; overflow:hidden; border:1px solid #e8bd55; border-radius:20px; background:#08265f; }
+    #progressBar { width:0; height:100%; background:#e8bd55; transition:width .15s linear; }
+    #progressText { margin:0; color:#fff0b5; text-align:center; font-variant-numeric:tabular-nums; }
+    .video-note { padding-top:8px; border-top:1px solid rgba(232,189,85,.4); line-height:1.5; }
+
+    .navigation {
+      background: #F2C230 !important;
+      border: 0 !important;
+      min-height: 58px !important;
+      padding: 5px 6px !important;
+      gap: 0 !important;
+      align-items: center !important;
+    }
+    .navigation a {
+      display: flex !important;
+      flex: 1 1 0 !important;
+      min-width: 0 !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 3px !important;
+      padding: 2px 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      color: #111111 !important;
+      font-size: 13px !important;
+      font-weight: 600 !important;
+      line-height: 1.1 !important;
+      white-space: nowrap !important;
+      text-decoration: none !important;
+    }
+    .navigation a::before {
+      display: block;
+      width: 27px;
+      height: 27px;
+      content: "";
+      background-color: currentColor;
+      -webkit-mask: var(--nav-icon) center / contain no-repeat;
+      mask: var(--nav-icon) center / contain no-repeat;
+      flex: 0 0 27px;
+    }
+    .navigation a[data-nav="home"] { --nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 10.5 12 3l9 7.5M5.5 9.5V21h13V9.5M9.5 21v-7h5v7' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+    .navigation a[data-nav="games"] { --nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 8h10a4 4 0 0 1 3.8 5l-1 4a2 2 0 0 1-3.3 1l-2.2-2H9.7l-2.2 2a2 2 0 0 1-3.3-1l-1-4A4 4 0 0 1 7 8Z' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M8 11v4m-2-2h4m6-1h.01M18 14h.01' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
+    .navigation a[data-nav="apps"] { --nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='4' y='4' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='14' y='4' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='4' y='14' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='14' y='14' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E"); }
+    .navigation a[data-nav="wallpapers"] { --nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='4' width='18' height='16' rx='2' fill='none' stroke='%23000' stroke-width='2'/%3E%3Ccircle cx='16' cy='9' r='2' fill='%23000'/%3E%3Cpath d='m4 17 5-5 4 4 2-2 5 5' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+    .navigation a[data-nav="tools"] { --nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 6h4M13 6h8M3 12h10M19 12h2M3 18h2M11 18h10' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'/%3E%3Ccircle cx='10' cy='6' r='3' fill='%23000'/%3E%3Ccircle cx='16' cy='12' r='3' fill='%23000'/%3E%3Ccircle cx='8' cy='18' r='3' fill='%23000'/%3E%3C/svg%3E"); }
+    .navigation a[data-nav="islamic"] { --nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15.5 3.5a9 9 0 1 0 5 15.5A9 9 0 0 1 15.5 3.5Z' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='m18.5 4 .8 2 2 .2-1.6 1.2.5 2-1.7-1.1-1.7 1.1.5-2-1.6-1.2 2-.2Z' fill='%23000'/%3E%3C/svg%3E"); }
+    .navigation a.is-selected,
+    .navigation a[aria-current="page"] {
+      color: #003399 !important;
+      font-weight: 600 !important;
+    }
+    .navigation a.is-selected::before,
+    .navigation a[aria-current="page"]::before {
+      background-color: #003399 !important;
+    }
+    .navigation a:hover,
+    .navigation a:focus-visible {
+      background: transparent !important;
+      color: #111111 !important;
+      outline: none !important;
+    }
+    .navigation a.is-selected:hover,
+    .navigation a.is-selected:focus-visible,
+    .navigation a[aria-current="page"]:hover,
+    .navigation a[aria-current="page"]:focus-visible {
+      color: #003399 !important;
+    }
+    @media (max-width: 600px) {
+      .navigation a { font-size: 12px !important; }
+      .navigation a::before { width: 26px; height: 26px; flex-basis: 26px; }
+    }
+    @media (max-width: 380px) {
+      .navigation { padding-left: 2px !important; padding-right: 2px !important; }
+      .navigation a { font-size: 13px !important; }
+      .navigation a::before { width: 28px; height: 28px; flex-basis: 28px; }
+    }
+
+  </style>
+</head>
+<body>
+  <header class="header" id="home">
+    <a class="brand" href="index.html" aria-label="RAZA DIGITAL EMPIRE Home">
+      <div class="brand-logo">
+        <img src="rde-logo.png" alt="RDE Logo" style="display:block;width:70px;height:70px;object-fit:contain;">
+      </div>
+      <div class="brand-text">
+        <h1>RAZA DIGITAL EMPIRE</h1>
+        <p>Building a Smarter Digital World</p>
+      </div>
+    </a>
+    <div class="header-actions">
+      <button id="menuButton" class="menu-button" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
+      <div id="menuPanel" class="menu-panel" hidden>
+        <button id="languageButton" type="button">Language: English</button>
+        <a href="about.html" data-menu="about">About Us</a>
+        <a href="privacy.html" data-menu="privacy">Privacy Policy</a>
+        <button id="shareButton" data-menu="share" type="button">Share Website</button>
+        <a href="about.html#contact" data-menu="contact">Contact Us</a>
+      </div>
+    </div>
+  </header>
+
+  <nav class="navigation" aria-label="Main Navigation">
+    <a href="index.html" data-nav="home">Home</a>
+    <a href="index.html#category-online-games" data-nav="games">Games</a>
+    <a href="index.html#category-online-apps" data-nav="apps">Apps</a>
+    <a href="index.html#category-wallpapers" data-nav="wallpapers">Images</a>
+    <a href="index.html#category-digital-tools" data-nav="tools" aria-current="page">Tools</a>
+    <a href="islamic.html" data-nav="islamic">Islamic</a>
+  </nav>
+
+  <main class="calculator-main">
+    <a class="calc-back-link" href="index.html#category-digital-tools" id="backHome"><span data-i18n="back">Back</span></a>
+    <h2 class="calculator-heading" data-i18n="title">Video Compressor</h2>
+    <section class="calculator-card" aria-label="Video Compressor">
+      <div class="video-compressor-panel">
+        <label class="video-label" for="videoFile" data-i18n="chooseVideo">Choose Video</label>
+        <input class="video-file-input" id="videoFile" type="file" accept="video/*">
+        <p class="video-file-info" id="fileInfo" data-i18n="noFile">No video selected.</p>
+        <video id="videoPreview" controls playsinline hidden></video>
+        <label class="video-label" for="qualitySelect" data-i18n="quality">Compression Quality</label>
+        <select id="qualitySelect" class="video-select">
+          <option value="1080" data-i18n="high">High (1080p)</option>
+          <option value="720" selected data-i18n="medium">Medium (720p)</option>
+          <option value="480" data-i18n="small">Small (480p)</option>
+        </select>
+        <button class="video-action-button" id="compressButton" type="button" disabled data-i18n="compress">Compress Video</button>
+        <div class="video-progress-wrap" id="progressWrap" hidden>
+          <div class="video-progress-track"><div id="progressBar"></div></div>
+          <p id="progressText" role="status">0%</p>
+        </div>
+        <p class="video-status" id="statusText" role="status" aria-live="polite"></p>
+        <a class="video-action-button video-download" id="downloadLink" hidden download="compressed-video.webm" data-i18n="download">Download Compressed Video</a>
+        <p class="video-note" data-i18n="note">Video is processed on your device. The compressed file is saved as WebM. Keep this page open while compressing.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="brand-footer">
+      <div class="footer-logo">
+        <img src="rde-logo.png" alt="RDE Logo" style="display:block;width:70px;height:70px;object-fit:contain;">
+      </div>
+      <h2>RAZA DIGITAL EMPIRE</h2>
+      <p>Building a Smarter Digital World</p>
+    </div>
+    <p class="copyright">© 2026 RAZA DIGITAL EMPIRE. All Rights Reserved.</p>
+  </footer>
+
+  <script>
+  (() => {
+    "use strict";
+    const $ = id => document.getElementById(id);
+    const fileInput = $("videoFile");
+    const preview = $("videoPreview");
+    const qualitySelect = $("qualitySelect");
+    const compressButton = $("compressButton");
+    const fileInfo = $("fileInfo");
+    const statusText = $("statusText");
+    const progressWrap = $("progressWrap");
+    const progressBar = $("progressBar");
+    const progressText = $("progressText");
+    const downloadLink = $("downloadLink");
+    let language = "en";
+    let selectedFile = null;
+    let sourceUrl = "";
+    let outputUrl = "";
+    let recorder = null;
+    let animationFrame = 0;
+    let busy = false;
+
+    const words = {
+      en: {
+        back:"Back", title:"Video Compressor", home:"Home", games:"Games", apps:"Apps", wallpapers:"Images", tools:"Tools", islamic:"Islamic",
+        about:"About Us", privacy:"Privacy Policy", share:"Share Website", contact:"Contact Us", language:"Language: English",
+        chooseVideo:"Choose Video", noFile:"No video selected.", quality:"Compression Quality",
+        high:"High (1080p)", medium:"Medium (720p)", small:"Small (480p)",
+        compress:"Compress Video", compressing:"Compressing video…", download:"Download Compressed Video",
+        note:"Video is processed on your device. The compressed file is saved as WebM. Keep this page open while compressing.",
+        ready:"Ready to compress.", unsupported:"Video compression is not supported by this browser. Try an updated Chrome browser.",
+        failed:"Could not compress this video. Try another video or a lower quality.",
+        done:"Compression complete. Download your video below.", chooseFirst:"Please choose a video first.",
+        file:"Selected:", original:"Original size:", output:"Compressed size:"
+      },
+      ur: {
+        back:"واپس", title:"ویڈیو کمپریسر", home:"ہوم", games:"گیمز", apps:"ایپس", wallpapers:"تصاویر", tools:"ٹولز", islamic:"اسلامی",
+        about:"ہمارے بارے میں", privacy:"رازداری کی پالیسی", share:"ویب سائٹ شیئر کریں", contact:"رابطہ کریں", language:"زبان: اردو",
+        chooseVideo:"ویڈیو منتخب کریں", noFile:"ابھی کوئی ویڈیو منتخب نہیں۔", quality:"کمپریس کرنے کا معیار",
+        high:"بہترین (1080p)", medium:"درمیانہ (720p)", small:"کم سائز (480p)",
+        compress:"ویڈیو کمپریس کریں", compressing:"ویڈیو کمپریس ہو رہی ہے…", download:"کمپریس شدہ ویڈیو ڈاؤن لوڈ کریں",
+        note:"ویڈیو آپ کے آلے پر ہی پروسیس ہوتی ہے۔ کمپریس شدہ فائل WebM فارمیٹ میں محفوظ ہوگی۔ عمل کے دوران یہ صفحہ کھلا رکھیں۔",
+        ready:"کمپریس کرنے کے لیے تیار۔", unsupported:"یہ براؤزر ویڈیو کمپریشن سپورٹ نہیں کرتا۔ اپ ڈیٹ شدہ Chrome استعمال کریں۔",
+        failed:"ویڈیو کمپریس نہیں ہو سکی۔ دوسری ویڈیو یا کم معیار آزمائیں۔",
+        done:"کمپریشن مکمل ہوگئی۔ نیچے سے ویڈیو ڈاؤن لوڈ کریں۔", chooseFirst:"پہلے ویڈیو منتخب کریں۔",
+        file:"منتخب فائل:", original:"اصل سائز:", output:"کمپریس شدہ سائز:"
+      }
+    };
+    const t = key => words[language][key] || key;
+    const formatSize = bytes => {
+      if (!Number.isFinite(bytes)) return "";
+      const units = ["B","KB","MB","GB"];
+      let size = bytes, index = 0;
+      while (size >= 1024 && index < units.length - 1) { size /= 1024; index++; }
+      return size.toFixed(index ? 2 : 0) + " " + units[index];
+    };
+    function revokeOutput() {
+      if (outputUrl) URL.revokeObjectURL(outputUrl);
+      outputUrl = "";
+      downloadLink.hidden = true;
+      downloadLink.removeAttribute("href");
+    }
+    function applyLanguage() {
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.dataset.i18n;
+        if (words[language][key]) el.textContent = t(key);
+      });
+      document.querySelectorAll("[data-nav]").forEach(el => {
+        const key = el.dataset.nav;
+        if (words[language][key]) el.textContent = t(key);
+      });
+      document.querySelectorAll("[data-menu]").forEach(el => {
+        const key = el.dataset.menu;
+        if (words[language][key]) el.textContent = t(key);
+      });
+      $("languageButton").textContent = t("language");
+      document.documentElement.lang = language;
+      document.documentElement.dir = language === "ur" ? "rtl" : "ltr";
+      if (selectedFile) updateFileInfo();
+    }
+    function updateFileInfo() {
+      fileInfo.textContent = selectedFile
+        ? t("file") + " " + selectedFile.name + " • " + t("original") + " " + formatSize(selectedFile.size)
+        : t("noFile");
+    }
+    fileInput.addEventListener("change", () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      if (busy) return;
+      selectedFile = file;
+      if (sourceUrl) URL.revokeObjectURL(sourceUrl);
+      sourceUrl = URL.createObjectURL(file);
+      preview.src = sourceUrl;
+      preview.hidden = false;
+      preview.load();
+      revokeOutput();
+      updateFileInfo();
+      statusText.textContent = t("ready");
+      compressButton.disabled = false;
+      progressWrap.hidden = true;
+    });
+    async function compressVideo() {
+      if (!selectedFile) { statusText.textContent = t("chooseFirst"); return; }
+      if (!("MediaRecorder" in window) || !HTMLCanvasElement.prototype.captureStream) {
+        statusText.textContent = t("unsupported"); return;
+      }
+      if (busy) return;
+      busy = true;
+      compressButton.disabled = true;
+      fileInput.disabled = true;
+      qualitySelect.disabled = true;
+      revokeOutput();
+      statusText.textContent = t("compressing");
+      progressWrap.hidden = false;
+      progressBar.style.width = "0%";
+      progressText.textContent = "0%";
+      const maxHeight = Number(qualitySelect.value);
+      const video = document.createElement("video");
+      video.muted = true;
+      video.playsInline = true;
+      video.preload = "auto";
+      video.src = sourceUrl;
+      let canvasStream = null, combinedStream = null;
+      try {
+        await new Promise((resolve,reject) => {
+          video.onloadedmetadata = resolve;
+          video.onerror = () => reject(new Error("Video could not be loaded"));
+        });
+        if (!video.videoWidth || !video.videoHeight || !Number.isFinite(video.duration)) throw new Error("Invalid video");
+        const scale = Math.min(1, maxHeight / video.videoHeight);
+        const width = Math.max(2, Math.round(video.videoWidth * scale / 2) * 2);
+        const height = Math.max(2, Math.round(video.videoHeight * scale / 2) * 2);
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d", {alpha:false});
+        if (!ctx) throw new Error("Canvas unavailable");
+        const fps = 24;
+        canvasStream = canvas.captureStream(fps);
+        const audioStream = typeof video.captureStream === "function" ? video.captureStream() :
+          typeof video.mozCaptureStream === "function" ? video.mozCaptureStream() : null;
+        const tracks = [...canvasStream.getVideoTracks()];
+        if (audioStream) tracks.push(...audioStream.getAudioTracks());
+        combinedStream = new MediaStream(tracks);
+        const mimeTypes = ["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
+        const mimeType = mimeTypes.find(type => MediaRecorder.isTypeSupported(type));
+        if (!mimeType) throw new Error("WebM recording unavailable");
+        const videoBitrate = maxHeight >= 1080 ? 3500000 : maxHeight >= 720 ? 1800000 : 900000;
+        recorder = new MediaRecorder(combinedStream, {mimeType, videoBitsPerSecond:videoBitrate});
+        const chunks = [];
+        const recordingDone = new Promise((resolve,reject) => {
+          recorder.ondataavailable = event => { if (event.data && event.data.size) chunks.push(event.data); };
+          recorder.onerror = () => reject(new Error("Recording failed"));
+          recorder.onstop = () => resolve(new Blob(chunks, {type:mimeType}));
+        });
+        const drawFrame = () => {
+          if (!busy) return;
+          if (video.readyState >= 2) ctx.drawImage(video,0,0,width,height);
+          const percent = video.duration ? Math.min(99, Math.floor(video.currentTime / video.duration * 100)) : 0;
+          progressBar.style.width = percent + "%";
+          progressText.textContent = percent + "%";
+          if (!video.ended && !video.paused) animationFrame = requestAnimationFrame(drawFrame);
+        };
+        video.currentTime = 0;
+        await video.play();
+        recorder.start(500);
+        drawFrame();
+        await new Promise((resolve,reject) => {
+          video.onended = resolve;
+          video.onerror = () => reject(new Error("Playback failed"));
+        });
+        if (recorder.state !== "inactive") recorder.stop();
+        const blob = await recordingDone;
+        if (!blob.size) throw new Error("Empty output");
+        outputUrl = URL.createObjectURL(blob);
+        downloadLink.href = outputUrl;
+        downloadLink.download = "compressed-video.webm";
+        downloadLink.hidden = false;
+        progressBar.style.width = "100%";
+        progressText.textContent = "100%";
+        statusText.textContent = t("done") + " " + t("output") + " " + formatSize(blob.size);
+      } catch (error) {
+        if (recorder && recorder.state !== "inactive") recorder.stop();
+        statusText.textContent = t("failed");
+      } finally {
+        busy = false;
+        cancelAnimationFrame(animationFrame);
+        if (canvasStream) canvasStream.getTracks().forEach(track => track.stop());
+        if (combinedStream) combinedStream.getTracks().forEach(track => track.stop());
+        video.pause();
+        video.removeAttribute("src");
+        video.load();
+        fileInput.disabled = false;
+        qualitySelect.disabled = false;
+        compressButton.disabled = !selectedFile;
+      }
+    }
+    compressButton.addEventListener("click", compressVideo);
+    const menuButton = $("menuButton"), menuPanel = $("menuPanel");
+    menuButton.addEventListener("click", () => {
+      menuPanel.hidden = !menuPanel.hidden;
+      menuButton.setAttribute("aria-expanded", String(!menuPanel.hidden));
+    });
+    document.addEventListener("click", event => {
+      if (!menuPanel.hidden && !menuPanel.contains(event.target) && !menuButton.contains(event.target)) {
+        menuPanel.hidden = true;
+        menuButton.setAttribute("aria-expanded","false");
+      }
+    });
+    try { language = localStorage.getItem("rde-language") === "ur" ? "ur" : "en"; } catch {}
+    $("languageButton").addEventListener("click", () => {
+      language = language === "en" ? "ur" : "en";
+      try { localStorage.setItem("rde-language",language); } catch {}
+      applyLanguage();
+      menuPanel.hidden = true;
+      menuButton.setAttribute("aria-expanded","false");
+    });
+    async function shareWebsite() {
+      const url = window.location.href;
+      try {
+        if (navigator.share) await navigator.share({title:"Video Compressor",text:"Video Compressor by RAZA DIGITAL EMPIRE",url});
+        else if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(url);
+        else window.prompt("Copy page link:",url);
+      } catch (error) {
+        if (error.name !== "AbortError") statusText.textContent = t("failed");
+      }
+    }
+    $("shareButton").addEventListener("click", () => { menuPanel.hidden = true; shareWebsite(); });
+    window.addEventListener("beforeunload", () => {
+      if (sourceUrl) URL.revokeObjectURL(sourceUrl);
+      if (outputUrl) URL.revokeObjectURL(outputUrl);
+    });
+    applyLanguage();
+  })();
+  </script>
+</body>
+          </html>
