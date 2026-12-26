@@ -448,6 +448,7 @@
         if(words[language][key]) el.textContent=t(key);
       });
       $("languageButton").textContent=t("language");
+      document.title=language==="ur"?"ایکولائزر | RAZA DIGITAL EMPIRE":"Equalizer | RAZA DIGITAL EMPIRE";
       document.documentElement.lang=language;
       $("languageButton").setAttribute("lang",language);
       $("eqStatus").textContent="";
