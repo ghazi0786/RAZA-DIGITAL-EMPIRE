@@ -133,7 +133,7 @@
       imageCollageMaker: "امیج کولیج میکر",
       photoEditor: "فوٹو ایڈیٹر",
       typingSpeedTest: "ٹائپنگ اسپیڈ ٹیسٹ",
-      notes: "Notes",
+      notes: "نوٹس",
       videoEditor: "ویڈیو ایڈیٹر",
       categoryMessage: "اس سیکشن کا مواد جلد شامل کیا جائے گا۔",
       shareError: "اس ڈیوائس پر شیئر کی سہولت دستیاب نہیں۔",
