@@ -59,6 +59,47 @@
     .image-to-video-note { margin:0; color:#dce6fa; font-size:13px; line-height:1.6; text-align:center; }
     @media(max-width:420px) { .image-to-video-actions { grid-template-columns:1fr; } .screen-action-button { min-height:50px; } }
 
+
+    /* Image editor workspace */
+    .screen-recorder-panel{display:grid;gap:16px;color:#fff}
+    .screen-recorder-description{margin:0;text-align:center;color:#dce6fa}
+    .itv-editor{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(220px,.85fr);gap:14px}
+    .itv-preview-wrap,.itv-settings,.itv-timeline-wrap{min-width:0;padding:13px;border:1.5px solid #e8bd55;border-radius:12px;background:#061e50}
+    .itv-preview-wrap{display:grid;gap:10px;align-content:start}
+    .itv-section-title{margin:0 0 9px;color:#fff0b5;font-size:16px}
+    .itv-stage{display:grid;place-items:center;min-height:190px;aspect-ratio:16/9;background:#020817;border:1px solid #45618f;border-radius:8px;overflow:hidden}
+    .itv-stage img{display:block;width:100%;height:100%;max-height:340px;object-fit:contain}
+    .itv-empty{padding:20px;color:#b9c9e8;text-align:center}
+    .itv-preview-tools{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+    .itv-file-button,.itv-action-button,.itv-small{display:inline-flex;align-items:center;justify-content:center;min-height:43px;padding:9px 14px;border:1.5px solid #e8bd55;border-radius:8px;background:#08265f;color:#fff0b5;font:inherit;font-weight:700;text-align:center;cursor:pointer;text-decoration:none}
+    .itv-primary{background:linear-gradient(145deg,#e8bd55,#f5d987);color:#061e50}
+    .itv-settings{display:grid;align-content:start;gap:13px}
+    .itv-control{display:grid;gap:7px;color:#fff0b5;font-weight:600}
+    .itv-control input[type=range]{width:100%;accent-color:#e8bd55}
+    .itv-control select,.itv-control input[type=file]{width:100%;min-width:0;padding:9px;border:1px solid #7890b8;border-radius:7px;background:#08265f;color:#fff;font:inherit}
+    .itv-summary{color:#dce6fa;font-size:13px}
+    .itv-timeline-wrap{display:grid;gap:10px}
+    .itv-timeline-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .itv-list{display:flex;gap:10px;overflow-x:auto;margin:0;padding:4px 2px 12px;list-style:none;min-height:125px}
+    .itv-list li{position:relative;flex:0 0 112px;width:112px;padding:7px;border:1.5px solid #526b94;border-radius:9px;background:#0b347e;display:grid;gap:6px;cursor:grab}
+    .itv-list li.selected{border:2px solid #f5d987;box-shadow:0 0 0 2px rgba(232,189,85,.2)}
+    .itv-list li.dragging{opacity:.45}
+    .itv-thumb{width:100%;height:68px;object-fit:cover;border-radius:5px;background:#020817}
+    .itv-file-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:#fff}
+    .itv-clip-meta{font-size:11px;color:#fff0b5}
+    .itv-remove{position:absolute;top:4px;right:4px;width:23px;height:23px;border:0;border-radius:50%;background:#9c2525;color:#fff;font-weight:800}
+    .itv-clip-edit{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:#fff0b5;font-size:13px}
+    .itv-clip-edit input{width:90px;accent-color:#e8bd55}
+    .itv-actions{display:flex;gap:10px;flex-wrap:wrap}
+    .itv-actions>*{flex:1}
+    .itv-status{min-height:22px;color:#fff0b5;text-align:center}
+    .itv-progress{width:100%;height:9px;accent-color:#e8bd55}
+    .itv-preview{display:block;width:100%;max-height:360px;border:1px solid #e8bd55;border-radius:9px;background:#000}
+    .itv-preview[hidden],.itv-download[hidden]{display:none}
+    .itv-note{margin:0;color:#dce6fa;font-size:12px;line-height:1.6;text-align:center}
+    @media(max-width:620px){.itv-editor{grid-template-columns:1fr}.itv-stage{min-height:170px}.itv-settings{grid-template-columns:1fr 1fr}.itv-settings .itv-section-title{grid-column:1/-1}}
+    @media(max-width:390px){.itv-settings{grid-template-columns:1fr}.itv-actions{display:grid;grid-template-columns:1fr}}
+
     /* APPROVED NAVIGATION BAR DESIGN */
     .navigation {
       background: #F2C230 !important;
@@ -173,19 +214,35 @@
     <h2 class="calculator-heading" data-i18n="title">Image to Video</h2>
     <section class="calculator-card" aria-label="Image to Video">
       <div class="screen-recorder-panel">
-        <p class="screen-recorder-description" data-i18n="description">Create a video from photos selected on your device.</p>
-        <label class="itv-file-button" for="imageInput"><span data-i18n="chooseImages">Select Photos</span></label><input id="imageInput" type="file" accept="image/*" multiple hidden>
-        <ul class="itv-list" id="imageList" aria-live="polite"></ul><div class="itv-summary" id="imageSummary" data-i18n="noImages">No photos selected.</div>
-        <label class="itv-control"><span data-i18n="duration">Time per photo</span><input id="durationInput" type="range" min="1" max="10" step="0.5" value="3"><span id="durationValue">3 seconds</span></label>
-        <div class="itv-summary"><span data-i18n="totalDuration">Total video time</span>: <strong id="totalDuration">0:00</strong></div>
-        <label class="itv-control"><span data-i18n="music">Add music (optional)</span><input id="musicInput" type="file" accept="audio/*"></label><div class="itv-summary" id="musicName" data-i18n="noMusic">No music selected.</div>
-        <label class="itv-control"><span data-i18n="ratio">Video ratio</span><select id="ratioInput"><option value="16:9">16:9 — Landscape</option><option value="9:16">9:16 — Portrait</option><option value="1:1">1:1 — Square</option><option value="4:3">4:3 — Classic</option></select></label>
+        <p class="screen-recorder-description" data-i18n="description">Add photos, arrange clips and edit your video.</p>
+        <div class="itv-editor">
+          <div class="itv-preview-wrap">
+            <h3 class="itv-section-title" data-i18n="previewTitle">Preview</h3>
+            <div class="itv-stage" id="editorStage"><div class="itv-empty" id="emptyStage" data-i18n="emptyPreview">Your photo preview will appear here.</div><img id="editorImage" alt="" hidden></div>
+            <div class="itv-preview-tools"><label class="itv-file-button" for="imageInput" data-i18n="addPhotos">＋ Add Photos</label><input id="imageInput" type="file" accept="image/*" multiple hidden></div>
+            <div class="itv-summary" id="imageSummary" data-i18n="noImages">No photos selected.</div>
+          </div>
+          <div class="itv-settings">
+            <h3 class="itv-section-title" data-i18n="settingsTitle">Video Settings</h3>
+            <label class="itv-control"><span data-i18n="ratio">Aspect Ratio</span><select id="ratioInput"><option value="16:9">16:9 — Landscape</option><option value="9:16">9:16 — Portrait</option><option value="1:1">1:1 — Square</option><option value="4:3">4:3 — Classic</option></select></label>
+            <label class="itv-control"><span data-i18n="music">Add Music</span><input id="musicInput" type="file" accept="audio/*"></label>
+            <div class="itv-summary" id="musicName" data-i18n="noMusic">No music selected.</div>
+            <div class="itv-summary"><span data-i18n="totalDuration">Total video time</span>: <strong id="totalDuration">0:00</strong></div>
+          </div>
+        </div>
+        <section class="itv-timeline-wrap">
+          <div class="itv-timeline-head"><h3 class="itv-section-title" data-i18n="timeline">Timeline</h3><span class="itv-summary" data-i18n="dragHint">Drag clips to reorder</span></div>
+          <ul class="itv-list" id="imageList" aria-live="polite"></ul>
+          <div class="itv-clip-edit"><label for="durationInput" data-i18n="selectedDuration">Selected photo duration</label><input id="durationInput" type="range" min="1" max="10" step="0.5" value="3"><strong id="durationValue">3 seconds</strong></div>
+          <div class="itv-summary" id="selectedClipName" data-i18n="selectClip">Select a clip to edit its duration.</div>
+        </section>
         <div class="itv-actions"><button class="itv-action-button itv-primary" id="createButton" type="button" data-i18n="create">Create Video</button></div>
-        <div class="itv-status" id="statusText" role="status" aria-live="polite" data-i18n="ready">Select photos to begin.</div><progress class="itv-progress" id="progress" value="0" max="100"></progress>
-        <video id="videoPreview" class="itv-preview" controls playsinline hidden></video><a class="itv-action-button itv-primary itv-download" id="downloadLink" hidden download="image-to-video.webm" data-i18n="download">Download Video</a>
-        <p class="itv-note" data-i18n="note">Photos and music are processed only on this device. Nothing is uploaded to RDE. The video is exported as WebM.</p>
-      </div>
-    </section>
+        <div class="itv-status" id="statusText" role="status" aria-live="polite" data-i18n="ready">Add photos to begin editing.</div>
+        <progress class="itv-progress" id="progress" value="0" max="100"></progress>
+        <video id="videoPreview" class="itv-preview" controls playsinline hidden></video>
+        <a class="itv-action-button itv-primary itv-download" id="downloadLink" hidden download="image-to-video.webm" data-i18n="download">Download Video</a>
+        <p class="itv-note" data-i18n="note">Photos and music are processed only on this device. Nothing is uploaded to RDE. Export format: WebM.</p>
+      </div>    </section>
   </main>
   <footer class="footer">
     <div class="brand-footer">
@@ -201,19 +258,19 @@
 <script>
 (()=>{"use strict";
 const $=id=>document.getElementById(id),imageInput=$("imageInput"),musicInput=$("musicInput"),durationInput=$("durationInput"),ratioInput=$("ratioInput"),imageList=$("imageList"),imageSummary=$("imageSummary"),durationValue=$("durationValue"),totalDuration=$("totalDuration"),musicName=$("musicName"),createButton=$("createButton"),status=$("statusText"),progress=$("progress"),preview=$("videoPreview"),download=$("downloadLink");
-let language="en",images=[],musicFile=null,outputUrl="",busy=false;
+let language="en",images=[],musicFile=null,outputUrl="",busy=false,selectedIndex=-1;
 const words={
-en:{back:"Back",title:"Image to Video",home:"Home",games:"Games",apps:"Apps",wallpapers:"Images",tools:"Tools",islamic:"Islamic",about:"About Us",privacy:"Privacy Policy",share:"Share Website",contact:"Contact Us",language:"Language: English",description:"Create a video from photos selected on your device.",chooseImages:"Select Photos",noImages:"No photos selected.",duration:"Time per photo",second:"seconds",totalDuration:"Total video time",music:"Add music (optional)",noMusic:"No music selected.",ratio:"Video ratio",create:"Create Video",download:"Download Video",ready:"Select photos to begin.",needImages:"Please select at least one photo.",loading:"Loading photos…",creating:"Creating your video…",done:"Your video is ready to download.",unsupported:"Video creation is not supported in this browser. Please update Chrome or use a supported desktop browser.",musicError:"The selected music could not be read. Try another audio file.",failed:"Video could not be created. Please try again.",note:"Photos and music are processed only on this device. Nothing is uploaded to RDE. The video is exported as WebM.",remove:"Remove",photoCount:"photos selected",copied:"Page link copied.",shareFailed:"Sharing failed."},
-ur:{back:"واپس",title:"امیج ٹو ویڈیو",home:"ہوم",games:"گیمز",apps:"ایپس",wallpapers:"تصاویر",tools:"ٹولز",islamic:"اسلامی",about:"ہمارے بارے میں",privacy:"رازداری کی پالیسی",share:"ویب سائٹ شیئر کریں",contact:"رابطہ کریں",language:"زبان: اردو",description:"اپنی ڈیوائس کی تصاویر سے ویڈیو بنائیں۔",chooseImages:"تصاویر منتخب کریں",noImages:"ابھی کوئی تصویر منتخب نہیں۔",duration:"ہر تصویر کا وقت",second:"سیکنڈ",totalDuration:"ویڈیو کا کل دورانیہ",music:"میوزک شامل کریں (اختیاری)",noMusic:"کوئی میوزک منتخب نہیں۔",ratio:"ویڈیو کا ریشو",create:"ویڈیو بنائیں",download:"ویڈیو ڈاؤن لوڈ کریں",ready:"شروع کرنے کے لیے تصاویر منتخب کریں۔",needImages:"براہ کرم کم از کم ایک تصویر منتخب کریں۔",loading:"تصاویر لوڈ ہو رہی ہیں…",creating:"ویڈیو بن رہی ہے…",done:"آپ کی ویڈیو ڈاؤن لوڈ کے لیے تیار ہے۔",unsupported:"اس براؤزر میں ویڈیو بنانا دستیاب نہیں۔ کروم اپ ڈیٹ کریں یا معاون ڈیسک ٹاپ براؤزر استعمال کریں۔",musicError:"منتخب میوزک فائل نہیں کھل سکی۔ دوسری آڈیو فائل آزمائیں۔",failed:"ویڈیو نہیں بن سکی۔ دوبارہ کوشش کریں۔",note:"تصاویر اور میوزک صرف اسی ڈیوائس پر پراسیس ہوتے ہیں۔ RDE پر کچھ اپ لوڈ نہیں ہوتا۔ ویڈیو WebM فارمیٹ میں بنے گی۔",remove:"حذف کریں",photoCount:"تصاویر منتخب ہیں",copied:"صفحے کا لنک کاپی ہوگیا۔",shareFailed:"شیئر نہیں ہو سکا۔"}};
+en:{back:"Back",title:"Image to Video",home:"Home",games:"Games",apps:"Apps",wallpapers:"Images",tools:"Tools",islamic:"Islamic",about:"About Us",privacy:"Privacy Policy",share:"Share Website",contact:"Contact Us",language:"Language: English",description:"Add photos, arrange clips and edit your video.",previewTitle:"Preview",emptyPreview:"Your photo preview will appear here.",addPhotos:"＋ Add Photos",settingsTitle:"Video Settings",timeline:"Timeline",dragHint:"Drag clips to reorder",selectedDuration:"Selected photo duration",selectClip:"Select a clip to edit its duration.",chooseImages:"Select Photos",noImages:"No photos selected.",duration:"Time per photo",second:"seconds",totalDuration:"Total video time",music:"Add music (optional)",noMusic:"No music selected.",ratio:"Video ratio",create:"Create Video",download:"Download Video",ready:"Select photos to begin.",needImages:"Please select at least one photo.",loading:"Loading photos…",creating:"Creating your video…",done:"Your video is ready to download.",unsupported:"Video creation is not supported in this browser. Please update Chrome or use a supported desktop browser.",musicError:"The selected music could not be read. Try another audio file.",failed:"Video could not be created. Please try again.",note:"Photos and music are processed only on this device. Nothing is uploaded to RDE. The video is exported as WebM.",remove:"Remove",photoCount:"photos selected",copied:"Page link copied.",shareFailed:"Sharing failed."},
+ur:{back:"واپس",title:"امیج ٹو ویڈیو",home:"ہوم",games:"گیمز",apps:"ایپس",wallpapers:"تصاویر",tools:"ٹولز",islamic:"اسلامی",about:"ہمارے بارے میں",privacy:"رازداری کی پالیسی",share:"ویب سائٹ شیئر کریں",contact:"رابطہ کریں",language:"زبان: اردو",description:"تصاویر شامل کریں، ترتیب بدلیں اور ویڈیو ایڈٹ کریں۔",previewTitle:"پری ویو",emptyPreview:"منتخب تصویر یہاں نظر آئے گی۔",addPhotos:"＋ تصاویر شامل کریں",settingsTitle:"ویڈیو سیٹنگز",timeline:"ٹائم لائن",dragHint:"تصاویر کو گھسیٹ کر ترتیب بدلیں",selectedDuration:"منتخب تصویر کا دورانیہ",selectClip:"دورانیہ بدلنے کے لیے تصویر منتخب کریں۔",chooseImages:"تصاویر منتخب کریں",noImages:"ابھی کوئی تصویر منتخب نہیں۔",duration:"ہر تصویر کا وقت",second:"سیکنڈ",totalDuration:"ویڈیو کا کل دورانیہ",music:"میوزک شامل کریں (اختیاری)",noMusic:"کوئی میوزک منتخب نہیں۔",ratio:"ویڈیو کا ریشو",create:"ویڈیو بنائیں",download:"ویڈیو ڈاؤن لوڈ کریں",ready:"شروع کرنے کے لیے تصاویر منتخب کریں۔",needImages:"براہ کرم کم از کم ایک تصویر منتخب کریں۔",loading:"تصاویر لوڈ ہو رہی ہیں…",creating:"ویڈیو بن رہی ہے…",done:"آپ کی ویڈیو ڈاؤن لوڈ کے لیے تیار ہے۔",unsupported:"اس براؤزر میں ویڈیو بنانا دستیاب نہیں۔ کروم اپ ڈیٹ کریں یا معاون ڈیسک ٹاپ براؤزر استعمال کریں۔",musicError:"منتخب میوزک فائل نہیں کھل سکی۔ دوسری آڈیو فائل آزمائیں۔",failed:"ویڈیو نہیں بن سکی۔ دوبارہ کوشش کریں۔",note:"تصاویر اور میوزک صرف اسی ڈیوائس پر پراسیس ہوتے ہیں۔ RDE پر کچھ اپ لوڈ نہیں ہوتا۔ ویڈیو WebM فارمیٹ میں بنے گی۔",remove:"حذف کریں",photoCount:"تصاویر منتخب ہیں",copied:"صفحے کا لنک کاپی ہوگیا۔",shareFailed:"شیئر نہیں ہو سکا۔"}};
 const t=k=>words[language][k]||k,say=k=>status.textContent=t(k);
 function applyLanguage(){document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(words[language][k])el.textContent=t(k);});document.querySelectorAll("[data-nav],[data-menu]").forEach(el=>{const k=el.dataset.nav||el.dataset.menu;if(words[language][k])el.textContent=t(k);});$("languageButton").textContent=t("language");document.documentElement.lang=language;document.documentElement.dir=language==="ur"?"rtl":"ltr";document.querySelector(".calculator-heading").textContent=t("title");updateDuration();}
 function fmt(n){return Math.floor(n/60)+":"+String(Math.floor(n%60)).padStart(2,"0");}
-function updateDuration(){const d=Number(durationInput.value);durationValue.textContent=d+" "+t("second");totalDuration.textContent=fmt(images.length*d);imageSummary.textContent=images.length?images.length+" "+t("photoCount"):t("noImages");}
+function updateDuration(){const d=Number(durationInput.value);durationValue.textContent=d+" "+t("second");totalDuration.textContent=fmt(images.reduce((n,x)=>n+(x.duration||3),0));imageSummary.textContent=images.length?images.length+" "+t("photoCount"):t("noImages");const item=images[selectedIndex];$("selectedClipName").textContent=item?item.file.name:t("selectClip");if(item)item.duration=d;}
 function clearOutput(){if(outputUrl)URL.revokeObjectURL(outputUrl);outputUrl="";preview.pause();preview.removeAttribute("src");preview.load();preview.hidden=true;download.hidden=true;download.removeAttribute("href");}
-function renderImages(){imageList.replaceChildren();images.forEach((item,i)=>{const li=document.createElement("li"),img=document.createElement("img"),name=document.createElement("span"),remove=document.createElement("button");img.className="itv-thumb";img.src=item.url;img.alt="";name.className="itv-file-name";name.textContent=item.file.name;remove.className="itv-remove";remove.type="button";remove.textContent=t("remove");remove.dataset.removeIndex=String(i);li.append(img,name,remove);imageList.appendChild(li);});updateDuration();}
-imageInput.addEventListener("change",()=>{for(const file of Array.from(imageInput.files||[])){if(file.type.startsWith("image/"))images.push({file,url:URL.createObjectURL(file)});}imageInput.value="";clearOutput();renderImages();say(images.length?"ready":"needImages");});
-imageList.addEventListener("click",e=>{const btn=e.target.closest("[data-remove-index]");if(!btn)return;const i=Number(btn.dataset.removeIndex),item=images[i];if(item)URL.revokeObjectURL(item.url);images.splice(i,1);clearOutput();renderImages();});
-durationInput.addEventListener("input",updateDuration);musicInput.addEventListener("change",()=>{musicFile=musicInput.files&&musicInput.files[0]||null;musicName.textContent=musicFile?musicFile.name:t("noMusic");clearOutput();});ratioInput.addEventListener("change",clearOutput);
+function renderImages(){imageList.replaceChildren();images.forEach((item,i)=>{const li=document.createElement("li"),img=document.createElement("img"),name=document.createElement("span"),meta=document.createElement("span"),remove=document.createElement("button");li.draggable=true;li.dataset.index=String(i);if(i===selectedIndex)li.classList.add("selected");img.className="itv-thumb";img.src=item.url;img.alt="";name.className="itv-file-name";name.textContent=(i+1)+". "+item.file.name;meta.className="itv-clip-meta";meta.textContent=(item.duration||3)+"s";remove.className="itv-remove";remove.type="button";remove.textContent="×";remove.setAttribute("aria-label",t("remove"));remove.dataset.removeIndex=String(i);li.append(img,name,meta,remove);imageList.appendChild(li);});const active=images[selectedIndex];if(active){$("editorImage").src=active.url;$("editorImage").hidden=false;$("emptyStage").hidden=true;durationInput.value=active.duration||3;}else{$("editorImage").hidden=true;$("emptyStage").hidden=false;selectedIndex=-1;}updateDuration();}
+imageInput.addEventListener("change",()=>{for(const file of Array.from(imageInput.files||[])){if(file.type.startsWith("image/"))images.push({file,url:URL.createObjectURL(file),duration:Number(durationInput.value)||3});}imageInput.value="";clearOutput();renderImages();say(images.length?"ready":"needImages");});
+imageList.addEventListener("click",e=>{const btn=e.target.closest("[data-remove-index]");if(btn){const i=Number(btn.dataset.removeIndex),item=images[i];if(item)URL.revokeObjectURL(item.url);images.splice(i,1);if(selectedIndex===i)selectedIndex=-1;else if(selectedIndex>i)selectedIndex--;clearOutput();renderImages();return;}const clip=e.target.closest("li[data-index]");if(clip){selectedIndex=Number(clip.dataset.index);durationInput.value=images[selectedIndex].duration||3;clearOutput();renderImages();}});\nimageList.addEventListener("dragstart",e=>{const li=e.target.closest("li[data-index]");if(li){e.dataTransfer.setData("text/plain",li.dataset.index);li.classList.add("dragging");}});imageList.addEventListener("dragend",e=>{e.target.closest("li")?.classList.remove("dragging");});imageList.addEventListener("dragover",e=>e.preventDefault());imageList.addEventListener("drop",e=>{e.preventDefault();const target=e.target.closest("li[data-index]");if(!target)return;const from=Number(e.dataTransfer.getData("text/plain")),to=Number(target.dataset.index);if(!Number.isInteger(from)||from===to||!images[from])return;const moved=images.splice(from,1)[0];images.splice(to,0,moved);if(selectedIndex===from)selectedIndex=to;else if(from<selectedIndex&&to>=selectedIndex)selectedIndex--;else if(from>selectedIndex&&to<=selectedIndex)selectedIndex++;clearOutput();renderImages();});
+durationInput.addEventListener("input",()=>{if(selectedIndex>=0&&images[selectedIndex]){images[selectedIndex].duration=Number(durationInput.value);renderImages();}else updateDuration();});musicInput.addEventListener("change",()=>{musicFile=musicInput.files&&musicInput.files[0]||null;musicName.textContent=musicFile?musicFile.name:t("noMusic");clearOutput();});ratioInput.addEventListener("change",clearOutput);
 function loadImage(item){return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=item.url;if(img.complete&&img.naturalWidth)resolve(img);});}
 function drawPhoto(ctx,img,w,h){ctx.fillStyle="#000";ctx.fillRect(0,0,w,h);const scale=Math.min(w/img.naturalWidth,h/img.naturalHeight),dw=img.naturalWidth*scale,dh=img.naturalHeight*scale;ctx.drawImage(img,(w-dw)/2,(h-dh)/2,dw,dh);}
 async function createVideo(){
