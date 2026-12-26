@@ -449,13 +449,13 @@
       });
       $("languageButton").textContent=t("language");
       const pageTitle=language==="ur"?"ایکولائزر | RAZA DIGITAL EMPIRE":"Equalizer | RAZA DIGITAL EMPIRE";
-      $("#pageTitle").textContent=pageTitle;
+      document.getElementById("pageTitle").textContent=pageTitle;
       document.title=pageTitle;
       document.documentElement.lang=language;
       $("languageButton").setAttribute("lang",language);
       $("eqStatus").textContent="";
       $("backHome").setAttribute("aria-label",t("back"));
-      $(".eq-heading").textContent=t("heading");
+      document.querySelector(".eq-heading").textContent=t("heading");
       if(selectedFile) showStatus("ready");
     }
     renderBands();
