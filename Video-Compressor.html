@@ -318,19 +318,30 @@
       progressWrap.hidden = false;
       progressBar.style.width = "0%";
       progressText.textContent = "0%";
+
       const maxHeight = Number(qualitySelect.value);
       const video = document.createElement("video");
       video.muted = true;
       video.playsInline = true;
       video.preload = "auto";
-      video.src = sourceUrl;
-      let canvasStream = null, combinedStream = null;
+      video.setAttribute("playsinline", "");
+      let canvasStream = null, combinedStream = null, audioStream = null;
+      let recordingDone = null;
+
       try {
-        await new Promise((resolve,reject) => {
-          video.onloadedmetadata = resolve;
-          video.onerror = () => reject(new Error("Video could not be loaded"));
+        // Register metadata handlers before assigning the local file URL.
+        const metadataReady = new Promise((resolve, reject) => {
+          video.addEventListener("loadedmetadata", resolve, {once:true});
+          video.addEventListener("error", () => reject(new Error("Video decoding failed")), {once:true});
         });
-        if (!video.videoWidth || !video.videoHeight || !Number.isFinite(video.duration)) throw new Error("Invalid video");
+        video.src = sourceUrl;
+        video.load();
+        await metadataReady;
+
+        if (!video.videoWidth || !video.videoHeight || !Number.isFinite(video.duration) || video.duration <= 0) {
+          throw new Error("Invalid video metadata");
+        }
+
         const scale = Math.min(1, maxHeight / video.videoHeight);
         const width = Math.max(2, Math.round(video.videoWidth * scale / 2) * 2);
         const height = Math.max(2, Math.round(video.videoHeight * scale / 2) * 2);
@@ -339,43 +350,76 @@
         canvas.height = height;
         const ctx = canvas.getContext("2d", {alpha:false});
         if (!ctx) throw new Error("Canvas unavailable");
-        const fps = 24;
-        canvasStream = canvas.captureStream(fps);
-        const audioStream = typeof video.captureStream === "function" ? video.captureStream() :
-          typeof video.mozCaptureStream === "function" ? video.mozCaptureStream() : null;
+
+        canvasStream = canvas.captureStream(24);
+        if (typeof video.captureStream === "function") audioStream = video.captureStream();
+        else if (typeof video.mozCaptureStream === "function") audioStream = video.mozCaptureStream();
+
         const tracks = [...canvasStream.getVideoTracks()];
         if (audioStream) tracks.push(...audioStream.getAudioTracks());
         combinedStream = new MediaStream(tracks);
-        const mimeTypes = ["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
-        const mimeType = mimeTypes.find(type => MediaRecorder.isTypeSupported(type));
-        if (!mimeType) throw new Error("WebM recording unavailable");
-        const videoBitrate = maxHeight >= 1080 ? 3500000 : maxHeight >= 720 ? 1800000 : 900000;
-        recorder = new MediaRecorder(combinedStream, {mimeType, videoBitsPerSecond:videoBitrate});
+
+        const mimeTypes = [
+          "video/webm;codecs=vp8,opus",
+          "video/webm;codecs=vp9,opus",
+          "video/webm;codecs=vp8",
+          "video/webm"
+        ];
+        let mimeType = "";
+        for (const type of mimeTypes) {
+          try {
+            if (MediaRecorder.isTypeSupported(type)) { mimeType = type; break; }
+          } catch {}
+        }
+        if (!mimeType) throw new Error("No supported WebM encoder");
+
+        const videoBitrate = maxHeight >= 1080 ? 1500000 : maxHeight >= 720 ? 850000 : 450000;
+        const recorderOptions = {mimeType, videoBitsPerSecond:videoBitrate, audioBitsPerSecond:96000};
+        try { recorder = new MediaRecorder(combinedStream, recorderOptions); }
+        catch {
+          recorder = new MediaRecorder(combinedStream, {mimeType, videoBitsPerSecond:videoBitrate});
+        }
+
         const chunks = [];
-        const recordingDone = new Promise((resolve,reject) => {
-          recorder.ondataavailable = event => { if (event.data && event.data.size) chunks.push(event.data); };
-          recorder.onerror = () => reject(new Error("Recording failed"));
-          recorder.onstop = () => resolve(new Blob(chunks, {type:mimeType}));
+        recordingDone = new Promise((resolve, reject) => {
+          recorder.ondataavailable = event => {
+            if (event.data && event.data.size) chunks.push(event.data);
+          };
+          recorder.onerror = event => reject(event.error || new Error("Recording failed"));
+          recorder.onstop = () => resolve(new Blob(chunks, {type:recorder.mimeType || mimeType}));
         });
+
+        let lastProgress = -1;
         const drawFrame = () => {
           if (!busy) return;
-          if (video.readyState >= 2) ctx.drawImage(video,0,0,width,height);
+          if (video.readyState >= 2) {
+            try { ctx.drawImage(video, 0, 0, width, height); }
+            catch (error) { console.error("Video frame error:", error); }
+          }
           const percent = video.duration ? Math.min(99, Math.floor(video.currentTime / video.duration * 100)) : 0;
-          progressBar.style.width = percent + "%";
-          progressText.textContent = percent + "%";
+          if (percent !== lastProgress) {
+            lastProgress = percent;
+            progressBar.style.width = percent + "%";
+            progressText.textContent = percent + "%";
+          }
           if (!video.ended && !video.paused) animationFrame = requestAnimationFrame(drawFrame);
         };
-        video.currentTime = 0;
+
+        // Start playback and recording only after the file has fully loaded.
         await video.play();
-        recorder.start(500);
+        recorder.start(1000);
         drawFrame();
-        await new Promise((resolve,reject) => {
-          video.onended = resolve;
-          video.onerror = () => reject(new Error("Playback failed"));
+
+        await new Promise((resolve, reject) => {
+          video.addEventListener("ended", resolve, {once:true});
+          video.addEventListener("error", () => reject(new Error("Playback failed")), {once:true});
+          if (video.ended) resolve();
         });
+
         if (recorder.state !== "inactive") recorder.stop();
         const blob = await recordingDone;
-        if (!blob.size) throw new Error("Empty output");
+        if (!blob || !blob.size) throw new Error("Empty recording");
+
         outputUrl = URL.createObjectURL(blob);
         downloadLink.href = outputUrl;
         downloadLink.download = "compressed-video.webm";
@@ -384,12 +428,16 @@
         progressText.textContent = "100%";
         statusText.textContent = t("done") + " " + t("output") + " " + formatSize(blob.size);
       } catch (error) {
-        if (recorder && recorder.state !== "inactive") recorder.stop();
+        console.error("Video compression failed:", error);
+        if (recorder && recorder.state !== "inactive") {
+          try { recorder.stop(); } catch {}
+        }
         statusText.textContent = t("failed");
       } finally {
         busy = false;
         cancelAnimationFrame(animationFrame);
         if (canvasStream) canvasStream.getTracks().forEach(track => track.stop());
+        if (audioStream) audioStream.getTracks().forEach(track => track.stop());
         if (combinedStream) combinedStream.getTracks().forEach(track => track.stop());
         video.pause();
         video.removeAttribute("src");
