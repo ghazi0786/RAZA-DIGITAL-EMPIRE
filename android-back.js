@@ -39,7 +39,7 @@
     // Re-arm the Home guard after script.js restores the Home view.
     window.addEventListener("popstate", function (event) {
       if (event.state && event.state.rdePage === "home") {
-        window.setTimeout(ensureHomeGuard, 0);
+        ensureHomeGuard();
       }
     });
 
