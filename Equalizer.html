@@ -418,14 +418,20 @@
 
     const menuButton = $("menuButton");
     const menuPanel = $("menuPanel");
+    function closeMenu() {
+      menuPanel.hidden = true;
+      menuPanel.style.display = "none";
+      menuButton.setAttribute("aria-expanded","false");
+    }
     menuButton.addEventListener("click", () => {
-      menuPanel.hidden = !menuPanel.hidden;
-      menuButton.setAttribute("aria-expanded",String(!menuPanel.hidden));
+      const open = menuPanel.hidden;
+      menuPanel.hidden = !open;
+      menuPanel.style.display = open ? "flex" : "none";
+      menuButton.setAttribute("aria-expanded",String(open));
     });
     document.addEventListener("click",event => {
       if (!menuPanel.hidden && !menuPanel.contains(event.target) && !menuButton.contains(event.target)) {
-        menuPanel.hidden = true;
-        menuButton.setAttribute("aria-expanded","false");
+        closeMenu();
       }
     });
     function applyLanguage() {
@@ -452,14 +458,14 @@
     renderBands();
     try { language=localStorage.getItem("rde-language")==="ur"?"ur":"en"; } catch {}
     $("languageButton").addEventListener("click",() => {
+      closeMenu();
       language=language==="en"?"ur":"en";
       try { localStorage.setItem("rde-language",language); } catch {}
       applyLanguage();
-      menuPanel.hidden=true;
-      menuButton.setAttribute("aria-expanded","false");
+      closeMenu();
     });
     $("shareButton").addEventListener("click",async () => {
-      menuPanel.hidden=true;
+      closeMenu();
       try {
         if(navigator.share) await navigator.share({title:"RDE Equalizer",text:"RDE Equalizer by RAZA DIGITAL EMPIRE",url:window.location.href});
         else if(navigator.clipboard?.writeText) await navigator.clipboard.writeText(window.location.href);
