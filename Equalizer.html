@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#092f78">
+  <meta name="description" content="RDE Equalizer - Adjust bass, mid and treble of your audio locally.">
+  <title>Equalizer | RAZA DIGITAL EMPIRE</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="android-back.js" defer></script>
+  <style>
+    .eq-main { width:min(760px,calc(100% - 24px)); margin:26px auto 38px; }
+    .eq-back { display:inline-block; margin-bottom:14px; padding:10px 18px; border:1px solid #e8bd55; border-radius:8px; background:#061e50; color:#e8bd55; font:inherit; }
+    .eq-heading { margin:0 0 18px; color:#fff0b5; text-align:center; font-size:clamp(24px,5vw,32px); }
+    .eq-card { padding:clamp(14px,3vw,24px); border:2px solid #e8bd55; border-radius:16px; background:linear-gradient(145deg,#0b347e,#061e50); box-shadow:0 8px 24px rgba(0,0,0,.22); }
+    .eq-file-wrap { display:grid; gap:9px; margin-bottom:18px; }
+    .eq-label { color:#fff0b5; font-weight:700; }
+    .eq-file { width:100%; padding:12px; border:1.5px solid #e8bd55; border-radius:9px; background:#08265f; color:#fff; }
+    .eq-audio { display:block; width:100%; margin:12px 0 18px; }
+    .eq-audio[hidden] { display:none; }
+    .eq-controls { display:grid; gap:18px; margin:16px 0; }
+    .eq-control { display:grid; grid-template-columns:90px minmax(0,1fr) 48px; align-items:center; gap:12px; }
+    .eq-control label { color:#fff0b5; font-weight:700; }
+    .eq-control input { width:100%; accent-color:#e8bd55; }
+    .eq-value { color:#fff; text-align:center; font-variant-numeric:tabular-nums; }
+    .eq-buttons { display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }
+    .eq-button { flex:1 1 150px; min-height:46px; padding:10px 14px; border:1.5px solid #e8bd55; border-radius:9px; background:#08265f; color:#fff0b5; font-weight:700; }
+    .eq-button.primary { background:linear-gradient(145deg,#e8bd55,#f5d987); color:#061e50; }
+    .eq-button:disabled { opacity:.55; cursor:not-allowed; }
+    .eq-status { min-height:22px; margin:14px 2px 0; color:#fff0b5; text-align:center; font-size:14px; }
+    .eq-note { margin:12px 0 0; color:#e0e8f7; font-size:13px; line-height:1.6; text-align:center; }
+    @media(max-width:480px) {
+      .eq-main { width:calc(100% - 18px); margin-top:18px; }
+      .eq-card { padding:12px; }
+      .eq-control { grid-template-columns:72px minmax(0,1fr) 42px; gap:8px; }
+      .eq-control label { font-size:14px; }
+      .eq-buttons { gap:8px; }
+    }
+/* APPROVED NAVIGATION BAR DESIGN */
+    .navigation {
+      background: #F2C230 !important;
+      border: 0 !important;
+      min-height: 58px !important;
+      padding: 5px 6px !important;
+      gap: 0 !important;
+      align-items: center !important;
+    }
+    .navigation a {
+      display: flex !important;
+      flex: 1 1 0 !important;
+      min-width: 0 !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 3px !important;
+      padding: 2px 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      color: #111111 !important;
+      font-size: 13px !important;
+      font-weight: 600 !important;
+      line-height: 1.1 !important;
+      white-space: nowrap !important;
+      text-decoration: none !important;
+    }
+    .navigation a::before {
+      display: block;
+      width: 27px;
+      height: 27px;
+      content: "";
+      background-color: currentColor;
+      -webkit-mask: var(--nav-icon) center / contain no-repeat;
+      mask: var(--nav-icon) center / contain no-repeat;
+      flex: 0 0 27px;
+    }
+    .navigation a[data-nav="home"] { --nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 10.5 12 3l9 7.5M5.5 9.5V21h13V9.5M9.5 21v-7h5v7' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+    .navigation a[data-nav="games"] { --nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 8h10a4 4 0 0 1 3.8 5l-1 4a2 2 0 0 1-3.3 1l-2.2-2H9.7l-2.2 2a2 2 0 0 1-3.3-1l-1-4A4 4 0 0 1 7 8Z' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M8 11v4m-2-2h4m6-1h.01M18 14h.01' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
+    .navigation a[data-nav="apps"] { --nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='4' y='4' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='14' y='4' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='4' y='14' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='14' y='14' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E"); }
+    .navigation a[data-nav="wallpapers"] { --nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='4' width='18' height='16' rx='2' fill='none' stroke='%23000' stroke-width='2'/%3E%3Ccircle cx='16' cy='9' r='2' fill='%23000'/%3E%3Cpath d='m4 17 5-5 4 4 2-2 5 5' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+    .navigation a[data-nav="tools"] { --nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 6h4M13 6h8M3 12h10M19 12h2M3 18h2M11 18h10' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'/%3E%3Ccircle cx='10' cy='6' r='3' fill='%23000'/%3E%3Ccircle cx='16' cy='12' r='3' fill='%23000'/%3E%3Ccircle cx='8' cy='18' r='3' fill='%23000'/%3E%3C/svg%3E"); }
+    .navigation a[data-nav="islamic"] { --nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15.5 3.5a9 9 0 1 0 5 15.5A9 9 0 0 1 15.5 3.5Z' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='m18.5 4 .8 2 2 .2-1.6 1.2.5 2-1.7-1.1-1.7 1.1.5-2-1.6-1.2 2-.2Z' fill='%23000'/%3E%3C/svg%3E"); }
+    .navigation a.is-selected,
+    .navigation a[aria-current="page"] {
+      color: #003399 !important;
+      font-weight: 600 !important;
+    }
+    .navigation a.is-selected::before,
+    .navigation a[aria-current="page"]::before {
+      background-color: #003399 !important;
+    }
+    .navigation a:hover,
+    .navigation a:focus-visible {
+      background: transparent !important;
+      color: #111111 !important;
+      outline: none !important;
+    }
+    .navigation a.is-selected:hover,
+    .navigation a.is-selected:focus-visible,
+    .navigation a[aria-current="page"]:hover,
+    .navigation a[aria-current="page"]:focus-visible {
+      color: #003399 !important;
+    }
+    @media (max-width: 600px) {
+      .navigation a { font-size: 12px !important; }
+      .navigation a::before { width: 26px; height: 26px; flex-basis: 26px; }
+    }
+    @media (max-width: 380px) {
+      .navigation { padding-left: 2px !important; padding-right: 2px !important; }
+      .navigation a { font-size: 13px !important; }
+      .navigation a::before { width: 28px; height: 28px; flex-basis: 28px; }
+    }
+  </style>
+</head>
+<body>
+<header class="header" id="home">
+    <a class="brand" href="index.html" aria-label="RAZA DIGITAL EMPIRE Home">
+      <div class="brand-logo">
+        <img src="rde-logo.png" alt="RDE Logo" style="display:block;width:70px;height:70px;object-fit:contain;">
+      </div>
+      <div class="brand-text">
+        <h1>RAZA DIGITAL EMPIRE</h1>
+        <p>Building a Smarter Digital World</p>
+      </div>
+    </a>
+    <div class="header-actions">
+      <button id="menuButton" class="menu-button" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
+      <div id="menuPanel" class="menu-panel" hidden>
+        <button id="languageButton" type="button">Language: English</button>
+        <a href="about.html" data-menu="about">About Us</a>
+        <a href="privacy.html" data-menu="privacy">Privacy Policy</a>
+        <button id="shareButton" data-menu="share" type="button">Share Website</button>
+        <a href="about.html#contact" data-menu="contact">Contact Us</a>
+      </div>
+    </div>
+  </header>
+<nav class="navigation" aria-label="Main Navigation">
+    <a href="index.html" data-nav="home">Home</a>
+    <a href="index.html#category-online-games" data-nav="games">Games</a>
+    <a href="index.html#category-online-apps" data-nav="apps">Apps</a>
+    <a href="index.html#category-wallpapers" data-nav="wallpapers">Images</a>
+    <a href="index.html#category-digital-tools" data-nav="tools" >Tools</a>
+    <a href="islamic.html" data-nav="islamic">Islamic</a>
+  </nav>
+  <main class="eq-main">
+    <a class="eq-back" href="index.html#category-digital-tools" id="backHome">← <span data-i18n="back">Back</span></a>
+    <h2 class="eq-heading">Equalizer</h2>
+    <section class="eq-card" aria-label="Audio Equalizer">
+      <div class="eq-file-wrap">
+        <label class="eq-label" for="audioFile" data-i18n="chooseAudio">Select Audio</label>
+        <input class="eq-file" id="audioFile" type="file" accept="audio/*">
+      </div>
+      <audio class="eq-audio" id="audioPlayer" controls hidden></audio>
+      <div class="eq-controls" aria-label="Equalizer controls">
+        <div class="eq-control">
+          <label for="bass" data-i18n="bass">Bass</label>
+          <input id="bass" type="range" min="-12" max="12" step="1" value="0">
+          <output class="eq-value" id="bassValue">0 dB</output>
+        </div>
+        <div class="eq-control">
+          <label for="mid" data-i18n="mid">Mid</label>
+          <input id="mid" type="range" min="-12" max="12" step="1" value="0">
+          <output class="eq-value" id="midValue">0 dB</output>
+        </div>
+        <div class="eq-control">
+          <label for="treble" data-i18n="treble">Treble</label>
+          <input id="treble" type="range" min="-12" max="12" step="1" value="0">
+          <output class="eq-value" id="trebleValue">0 dB</output>
+        </div>
+      </div>
+      <div class="eq-buttons">
+        <button class="eq-button" id="resetButton" type="button" data-i18n="reset">Reset</button>
+        <button class="eq-button primary" id="downloadButton" type="button" disabled data-i18n="download">Download Adjusted Audio</button>
+      </div>
+      <p class="eq-status" id="eqStatus" role="status" aria-live="polite"></p>
+      <p class="eq-note" data-i18n="localNote">Audio is processed on this device. It is not uploaded to a server. Download format: WAV.</p>
+    </section>
+  </main>
+<footer class="footer">
+    <div class="brand-footer">
+      <div class="footer-logo">
+        <img src="rde-logo.png" alt="RDE Logo" style="display:block;width:70px;height:70px;object-fit:contain;">
+      </div>
+      <h2>RAZA DIGITAL EMPIRE</h2>
+      <p>Building a Smarter Digital World</p>
+    </div>
+    <p class="copyright">© 2026 RAZA DIGITAL EMPIRE. All Rights Reserved.</p>
+  </footer>
+  <script>
+  (() => {
+    "use strict";
+    const $ = id => document.getElementById(id);
+    const fileInput = $("audioFile");
+    const player = $("audioPlayer");
+    const downloadButton = $("downloadButton");
+    const status = $("eqStatus");
+    const controls = {
+      bass: $("bass"),
+      mid: $("mid"),
+      treble: $("treble")
+    };
+    const values = {
+      bass: $("bassValue"),
+      mid: $("midValue"),
+      treble: $("trebleValue")
+    };
+    const words = {
+      en: {
+        back:"Back", home:"Home", games:"Games", apps:"Apps", wallpapers:"Images", tools:"Tools", islamic:"Islamic",
+        about:"About Us", privacy:"Privacy Policy", share:"Share Website", contact:"Contact Us",
+        language:"Language: English", heading:"Equalizer", chooseAudio:"Select Audio",
+        bass:"Bass", mid:"Mid", treble:"Treble", reset:"Reset",
+        download:"Download Adjusted Audio", localNote:"Audio is processed on this device. It is not uploaded to a server. Download format: WAV.",
+        chooseFile:"Please select an audio file first.", loading:"Loading audio…",
+        ready:"Audio ready. Adjust the sound and press Download.",
+        processing:"Processing audio… Please wait.", done:"Your adjusted audio is ready to download.",
+        failed:"Could not process this audio file. Try another supported audio format.",
+        unsupported:"Audio processing is not supported by this browser."
+      },
+      ur: {
+        back:"واپس", home:"ہوم", games:"گیمز", apps:"ایپس", wallpapers:"تصاویر", tools:"ٹولز", islamic:"اسلامی",
+        about:"ہمارے بارے میں", privacy:"رازداری کی پالیسی", share:"ویب سائٹ شیئر کریں", contact:"رابطہ کریں",
+        language:"زبان: اردو", heading:"ایکولائزر", chooseAudio:"آڈیو منتخب کریں",
+        bass:"بیس", mid:"مڈ", treble:"ٹریبل", reset:"ری سیٹ",
+        download:"بہتر آڈیو ڈاؤن لوڈ کریں", localNote:"آڈیو اسی ڈیوائس پر پروسیس ہوگی۔ سرور پر اپ لوڈ نہیں ہوگی۔ ڈاؤن لوڈ فارمیٹ: WAV۔",
+        chooseFile:"پہلے آڈیو فائل منتخب کریں۔", loading:"آڈیو لوڈ ہو رہی ہے…",
+        ready:"آڈیو تیار ہے۔ آواز تبدیل کریں اور ڈاؤن لوڈ دبائیں۔",
+        processing:"آڈیو پروسیس ہو رہی ہے، انتظار کریں…", done:"آپ کی تبدیل شدہ آڈیو ڈاؤن لوڈ کے لیے تیار ہے۔",
+        failed:"یہ آڈیو پروسیس نہیں ہو سکی۔ کوئی دوسرا سپورٹڈ فارمیٹ آزمائیں۔",
+        unsupported:"اس براؤزر میں آڈیو پروسیسنگ دستیاب نہیں۔"
+      }
+    };
+    let language = "en";
+    let selectedFile = null;
+    let sourceUrl = "";
+    let downloadUrl = "";
+    let audioContext = null;
+    let mediaSource = null;
+    let filterNodes = null;
+    let decodedBuffer = null;
+    const t = key => words[language][key] || key;
+
+    function showStatus(key) { status.textContent = t(key); }
+    function updateValues() {
+      Object.keys(controls).forEach(key => {
+        const value = Number(controls[key].value);
+        values[key].textContent = value > 0 ? "+" + value + " dB" : value + " dB";
+      });
+      if (filterNodes) {
+        filterNodes.bass.gain.value = Number(controls.bass.value);
+        filterNodes.mid.gain.value = Number(controls.mid.value);
+        filterNodes.treble.gain.value = Number(controls.treble.value);
+      }
+    }
+    function removeDownload() {
+      if (downloadUrl) URL.revokeObjectURL(downloadUrl);
+      downloadUrl = "";
+      downloadButton.disabled = !selectedFile;
+    }
+    function setupLiveEqualizer() {
+      if (audioContext || !window.AudioContext) return;
+      audioContext = new AudioContext();
+      mediaSource = audioContext.createMediaElementSource(player);
+      const bass = audioContext.createBiquadFilter();
+      bass.type = "lowshelf";
+      bass.frequency.value = 250;
+      const mid = audioContext.createBiquadFilter();
+      mid.type = "peaking";
+      mid.frequency.value = 1000;
+      mid.Q.value = 1;
+      const treble = audioContext.createBiquadFilter();
+      treble.type = "highshelf";
+      treble.frequency.value = 5000;
+      mediaSource.connect(bass);
+      bass.connect(mid);
+      mid.connect(treble);
+      treble.connect(audioContext.destination);
+      filterNodes = {bass, mid, treble};
+      updateValues();
+    }
+    fileInput.addEventListener("change", async () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      if (!file.type.startsWith("audio/")) {
+        fileInput.value = "";
+        selectedFile = null;
+        downloadButton.disabled = true;
+        showStatus("failed");
+        return;
+      }
+      selectedFile = file;
+      if (sourceUrl) URL.revokeObjectURL(sourceUrl);
+      sourceUrl = URL.createObjectURL(file);
+      player.src = sourceUrl;
+      player.hidden = false;
+      decodedBuffer = null;
+      removeDownload();
+      showStatus("loading");
+      try {
+        if (window.AudioContext) {
+          const context = audioContext || new AudioContext();
+          const bytes = await file.arrayBuffer();
+          decodedBuffer = await context.decodeAudioData(bytes.slice(0));
+          if (!audioContext) context.close();
+        }
+        showStatus("ready");
+      } catch {
+        showStatus("failed");
+      }
+    });
+    player.addEventListener("play", async () => {
+      try {
+        setupLiveEqualizer();
+        if (audioContext && audioContext.state === "suspended") await audioContext.resume();
+      } catch {
+        showStatus("unsupported");
+      }
+    });
+    Object.values(controls).forEach(control => {
+      control.addEventListener("input", () => {
+        updateValues();
+        removeDownload();
+      });
+    });
+    $("resetButton").addEventListener("click", () => {
+      Object.values(controls).forEach(control => control.value = "0");
+      updateValues();
+      removeDownload();
+      if (selectedFile) showStatus("ready");
+    });
+
+    function encodeWav(buffer) {
+      const channels = buffer.numberOfChannels;
+      const frames = buffer.length;
+      const bytesPerSample = 2;
+      const blockAlign = channels * bytesPerSample;
+      const dataSize = frames * blockAlign;
+      const output = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(output);
+      const writeString = (offset, value) => {
+        for (let i = 0; i < value.length; i++) view.setUint8(offset + i, value.charCodeAt(i));
+      };
+      writeString(0, "RIFF");
+      view.setUint32(4, 36 + dataSize, true);
+      writeString(8, "WAVE");
+      writeString(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, channels, true);
+      view.setUint32(24, buffer.sampleRate, true);
+      view.setUint32(28, buffer.sampleRate * blockAlign, true);
+      view.setUint16(32, blockAlign, true);
+      view.setUint16(34, 16, true);
+      writeString(36, "data");
+      view.setUint32(40, dataSize, true);
+      const channelData = [];
+      for (let channel = 0; channel < channels; channel++) channelData.push(buffer.getChannelData(channel));
+      let offset = 44;
+      for (let i = 0; i < frames; i++) {
+        for (let channel = 0; channel < channels; channel++) {
+          const sample = Math.max(-1, Math.min(1, channelData[channel][i]));
+          view.setInt16(offset, sample < 0 ? sample * 32768 : sample * 32767, true);
+          offset += 2;
+        }
+      }
+      return new Blob([output], {type:"audio/wav"});
+    }
+    downloadButton.addEventListener("click", async () => {
+      if (!selectedFile) { showStatus("chooseFile"); return; }
+      downloadButton.disabled = true;
+      showStatus("processing");
+      try {
+        if (!decodedBuffer) {
+          const context = new AudioContext();
+          decodedBuffer = await context.decodeAudioData((await selectedFile.arrayBuffer()).slice(0));
+          await context.close();
+        }
+        const offline = new OfflineAudioContext(
+          decodedBuffer.numberOfChannels,
+          decodedBuffer.length,
+          decodedBuffer.sampleRate
+        );
+        const source = offline.createBufferSource();
+        source.buffer = decodedBuffer;
+        const bass = offline.createBiquadFilter();
+        bass.type = "lowshelf";
+        bass.frequency.value = 250;
+        bass.gain.value = Number(controls.bass.value);
+        const mid = offline.createBiquadFilter();
+        mid.type = "peaking";
+        mid.frequency.value = 1000;
+        mid.Q.value = 1;
+        mid.gain.value = Number(controls.mid.value);
+        const treble = offline.createBiquadFilter();
+        treble.type = "highshelf";
+        treble.frequency.value = 5000;
+        treble.gain.value = Number(controls.treble.value);
+        source.connect(bass);
+        bass.connect(mid);
+        mid.connect(treble);
+        treble.connect(offline.destination);
+        source.start(0);
+        const rendered = await offline.startRendering();
+        const wav = encodeWav(rendered);
+        removeDownload();
+        downloadUrl = URL.createObjectURL(wav);
+        const link = document.createElement("a");
+        link.href = downloadUrl;
+        const baseName = selectedFile.name.replace(/.[^.]+$/, "") || "audio";
+        link.download = baseName + "-equalized.wav";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        showStatus("done");
+      } catch (error) {
+        showStatus("failed");
+      } finally {
+        downloadButton.disabled = !selectedFile;
+      }
+    });
+
+    const menuButton = $("menuButton");
+    const menuPanel = $("menuPanel");
+    menuButton.addEventListener("click", () => {
+      menuPanel.hidden = !menuPanel.hidden;
+      menuButton.setAttribute("aria-expanded", String(!menuPanel.hidden));
+    });
+    document.addEventListener("click", event => {
+      if (!menuPanel.hidden && !menuPanel.contains(event.target) && !menuButton.contains(event.target)) {
+        menuPanel.hidden = true;
+        menuButton.setAttribute("aria-expanded", "false");
+      }
+    });
+    function applyLanguage() {
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.dataset.i18n;
+        if (words[language][key]) el.textContent = t(key);
+      });
+      document.querySelectorAll("[data-nav]").forEach(el => {
+        const key = el.dataset.nav;
+        if (words[language][key]) el.textContent = t(key);
+      });
+      document.querySelectorAll("[data-menu]").forEach(el => {
+        const key = el.dataset.menu;
+        if (words[language][key]) el.textContent = t(key);
+      });
+      $("languageButton").textContent = t("language");
+      document.documentElement.lang = language;
+      $("languageButton").setAttribute("lang", language);
+      $("eqStatus").textContent = "";
+      $("backHome").setAttribute("aria-label", t("back"));
+      document.querySelector(".eq-heading").textContent = t("heading");
+      if (selectedFile) showStatus("ready");
+    }
+    try { language = localStorage.getItem("rde-language") === "ur" ? "ur" : "en"; } catch {}
+    $("languageButton").addEventListener("click", () => {
+      language = language === "en" ? "ur" : "en";
+      try { localStorage.setItem("rde-language", language); } catch {}
+      applyLanguage();
+      menuPanel.hidden = true;
+      menuButton.setAttribute("aria-expanded", "false");
+    });
+    $("shareButton").addEventListener("click", async () => {
+      menuPanel.hidden = true;
+      try {
+        if (navigator.share) await navigator.share({title:"RDE Equalizer",text:"RDE Equalizer by RAZA DIGITAL EMPIRE",url:window.location.href});
+        else if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(window.location.href);
+      } catch (error) {
+        if (error.name !== "AbortError") showStatus("failed");
+      }
+    });
+
+    applyLanguage();
+    updateValues();
+  })();
+  </script>
+</body>
+</html>
