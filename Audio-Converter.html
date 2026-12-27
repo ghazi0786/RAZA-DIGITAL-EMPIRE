@@ -136,7 +136,7 @@
     <section class="calculator-card" aria-label="Audio Converter">
       <div class="audio-panel">
         <label class="audio-label" for="audioFile" data-i18n="chooseAudio">Choose Audio File</label>
-        <input class="audio-file" id="audioFile" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac">
+        <input class="audio-file" id="audioFile" type="file" accept="audio/*,.mp3,.wav,.ogg">
         <p class="audio-info" id="fileInfo" data-i18n="noFile">No audio file selected.</p>
         <audio class="audio-player" id="audioPreview" controls preload="metadata" hidden></audio>
         <div class="audio-format-row">
@@ -145,9 +145,6 @@
             <select class="audio-select" id="formatSelect">
               <option value="mp3">MP3</option>
               <option value="wav">WAV</option>
-              <option value="m4a">M4A</option>
-              <option value="aac">AAC</option>
-              <option value="flac">FLAC</option>
             </select>
           </div>
           <div class="audio-panel" id="bitrateWrap" hidden>
@@ -432,8 +429,7 @@
           }
           extension = targetFormat;
         } else {
-          blob = await convertWithFfmpeg(selectedFile,targetFormat);
-          extension = targetFormat;
+          throw new Error("Unsupported output format");
         }
         if (!blob || !blob.size) throw new Error("empty");
         outputUrl = URL.createObjectURL(blob);
@@ -469,7 +465,7 @@
       convertButton.disabled = false;
     });
     formatSelect.addEventListener("change",() => {
-      bitrateWrap.hidden = !["mp3","m4a","aac"].includes(formatSelect.value);
+      bitrateWrap.hidden = formatSelect.value !== "mp3";
       clearOutput();
     });
     convertButton.addEventListener("click",convertAudio);
@@ -506,7 +502,7 @@
       if (outputUrl) URL.revokeObjectURL(outputUrl);
       if (audioContext && audioContext.state !== "closed") audioContext.close();
     });
-    bitrateWrap.hidden = !["mp3","m4a","aac"].includes(formatSelect.value);
+    bitrateWrap.hidden = formatSelect.value !== "mp3";
     applyLanguage();
   })();
   </script>
