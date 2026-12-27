@@ -341,36 +341,29 @@
     }
     async function convertWithFfmpeg(file, format) {
       const ffmpeg = await loadFfmpeg();
-      const inputName = "input." + ((file.name.split(".").pop() || "audio").replace(/[^a-z0-9]/gi,"") || "audio");
-      const outputName = "output." + format;
-      const mountPoint = "/rde-input";
-      let mounted = false;
+      const extension = ((file.name.split(".").pop() || "audio").replace(/[^a-z0-9]/gi,"") || "audio").toLowerCase();
+      const inputName = "rde-input." + extension;
+      const outputName = "rde-output." + format;
       try {
-        ffmpeg.FS("mkdir",mountPoint);
-        ffmpeg.FS("mount",ffmpeg.FS.filesystems.WORKERFS,{files:[file]},mountPoint);
-        mounted = true;
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        ffmpeg.FS("writeFile",inputName,bytes);
         let args;
         if (format === "m4a") {
-          args = ["-threads","1","-i",mountPoint+"/"+file.name,"-vn","-c:a","aac","-b:a",Number(bitrateSelect.value)+"k","-f","ipod",outputName];
+          args = ["-threads","1","-i",inputName,"-vn","-c:a","aac","-b:a",Number(bitrateSelect.value)+"k","-f","ipod",outputName];
         } else if (format === "aac") {
-          args = ["-threads","1","-i",mountPoint+"/"+file.name,"-vn","-c:a","aac","-b:a",Number(bitrateSelect.value)+"k","-f","adts",outputName];
+          args = ["-threads","1","-i",inputName,"-vn","-c:a","aac","-b:a",Number(bitrateSelect.value)+"k","-f","adts",outputName];
         } else {
-          args = ["-threads","1","-i",mountPoint+"/"+file.name,"-vn","-c:a","flac","-compression_level","5",outputName];
+          args = ["-threads","1","-i",inputName,"-vn","-c:a","flac","-compression_level","5",outputName];
         }
         await ffmpeg.run(...args);
         const data = ffmpeg.FS("readFile",outputName);
         if (!data || !data.length) throw new Error("empty");
-        const output = new Uint8Array(data.length);
-        output.set(data);
-        return new Blob([output],{
+        return new Blob([data],{
           type:format === "m4a" ? "audio/mp4" : format === "aac" ? "audio/aac" : "audio/flac"
         });
       } finally {
+        try { ffmpeg.FS("unlink",inputName); } catch {}
         try { ffmpeg.FS("unlink",outputName); } catch {}
-        if (mounted) {
-          try { ffmpeg.FS("unmount",mountPoint); } catch {}
-        }
-        try { ffmpeg.FS("rmdir",mountPoint); } catch {}
       }
     }
     async function writeMp3(buffer) {
