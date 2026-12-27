@@ -27,6 +27,8 @@
     .audio-action:disabled, .audio-small:disabled { opacity:.5; cursor:not-allowed; }
     .audio-status { min-height:20px; margin:0; color:#e0e8f7; font-size:14px; line-height:1.5; overflow-wrap:anywhere; }
     @media(max-width:420px) { .calculator-main { width:calc(100% - 18px); margin-top:18px; } .calculator-card { padding:11px; } .audio-format-row { grid-template-columns:1fr; } }
+
+    .audio-item{grid-template-columns:minmax(0,1fr);gap:10px;padding:12px}.audio-track-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.audio-track-name{min-width:0;overflow-wrap:anywhere;color:#fff0b5;font-weight:700}.audio-track-controls{display:flex;flex-wrap:wrap;gap:6px}.audio-track-player{width:100%;height:38px}.audio-edit-row{display:grid;grid-template-columns:1fr 1fr auto;align-items:end;gap:8px}.audio-edit-field{display:grid;gap:4px;color:#fff0b5;font-size:13px}.audio-edit-field input{width:100%;min-width:0;box-sizing:border-box;min-height:38px;padding:7px;border:1px solid #e8bd55;border-radius:7px;background:#08265f;color:#fff;font:inherit}.audio-cut-list{color:#e0e8f7;font-size:12px;overflow-wrap:anywhere}@media(max-width:420px){.audio-edit-row{grid-template-columns:1fr 1fr}.audio-cut-button{grid-column:1/-1}}
     /* APPROVED NAVIGATION BAR DESIGN */
     .navigation { background:#F2C230 !important; border:0 !important; min-height:58px !important; padding:5px 6px !important; gap:0 !important; align-items:center !important; }
     .navigation a { display:flex !important; flex:1 1 0 !important; min-width:0 !important; flex-direction:column !important; align-items:center !important; justify-content:center !important; gap:3px !important; padding:2px 0 !important; border:0 !important; border-radius:0 !important; background:transparent !important; color:#111 !important; font-size:13px !important; font-weight:600 !important; line-height:1.1 !important; white-space:nowrap !important; text-decoration:none !important; }
@@ -95,113 +97,56 @@
     <p class="copyright">© 2026 RAZA DIGITAL EMPIRE. All Rights Reserved.</p>
   </footer>
   <script>
-  (() => {
-    "use strict";
-    const $ = id => document.getElementById(id);
-    const fileInput = $("audioFiles"), list = $("audioList"), formatSelect = $("formatSelect");
-    const bitrateSelect = $("bitrateSelect"), mergeButton = $("mergeButton"), preview = $("preview");
-    const downloadLink = $("downloadLink"), statusText = $("statusText");
-    let language = "en", files = [], outputUrl = "", busy = false;
-    const words = {
-      en:{back:"Back",title:"Audio Merger",home:"Home",games:"Games",apps:"Apps",wallpapers:"Images",tools:"Tools",islamic:"Islamic",about:"About Us",privacy:"Privacy Policy",share:"Share Website",contact:"Contact Us",language:"Language: English",choose:"Choose Audio Files",format:"Output Format",quality:"MP3 Quality",merge:"Merge Audio",merging:"Merging audio…",download:"Download Merged Audio",empty:"Choose at least two audio files.",ready:"Ready to merge.",done:"Audio merged successfully.",decode:"One or more audio files could not be opened.",failed:"Audio merging failed. Try different files.",remove:"Remove",up:"Move up",down:"Move down"},
-      ur:{back:"واپس",title:"آڈیو مرجر",home:"ہوم",games:"گیمز",apps:"ایپس",wallpapers:"تصاویر",tools:"ٹولز",islamic:"اسلامی",about:"ہمارے بارے میں",privacy:"رازداری کی پالیسی",share:"ویب سائٹ شیئر کریں",contact:"رابطہ کریں",language:"زبان: اردو",choose:"آڈیو فائلیں منتخب کریں",format:"آؤٹ پٹ فارمیٹ",quality:"ایم پی تھری کوالٹی",merge:"آڈیو جوڑیں",merging:"آڈیو جوڑی جا رہی ہے…",download:"جوڑی گئی آڈیو ڈاؤن لوڈ کریں",empty:"کم از کم دو آڈیو فائلیں منتخب کریں۔",ready:"جوڑنے کے لیے تیار۔",done:"آڈیو کامیابی سے جوڑ دی گئی۔",decode:"ایک یا زیادہ آڈیو فائلیں نہیں کھل سکیں۔",failed:"آڈیو نہیں جڑ سکی۔ دوسری فائلیں آزمائیں۔",remove:"ہٹائیں",up:"اوپر کریں",down:"نیچے کریں"}
-    };
-    const t = key => words[language][key] || key;
-    function clearOutput() {
-      if (outputUrl) URL.revokeObjectURL(outputUrl);
-      outputUrl = ""; downloadLink.hidden = true; downloadLink.removeAttribute("href");
-      preview.pause(); preview.removeAttribute("src"); preview.hidden = true; preview.load();
-    }
-    function renderList() {
-      list.replaceChildren();
-      files.forEach((file,index) => {
-        const item = document.createElement("li"); item.className = "audio-item";
-        const name = document.createElement("span"); name.className = "audio-item-name"; name.textContent = file.name;
-        const actions = document.createElement("div"); actions.className = "audio-item-actions";
-        const makeButton = (label,action,disabled) => {
-          const button = document.createElement("button"); button.type = "button"; button.className = "audio-small";
-          button.textContent = label; button.setAttribute("aria-label",action === "remove" ? t("remove") : action === "up" ? t("up") : t("down"));
-          button.disabled = disabled; button.addEventListener("click",() => {
-            if (action === "remove") files.splice(index,1);
-            else { const next = index + (action === "up" ? -1 : 1); [files[index],files[next]] = [files[next],files[index]]; }
-            clearOutput(); renderList();
-          }); return button;
-        };
-        actions.append(makeButton("↑","up",index===0),makeButton("↓","down",index===files.length-1),makeButton("×","remove",false));
-        item.append(name,actions); list.appendChild(item);
-      });
-      mergeButton.disabled = files.length < 2 || busy;
-    }
-    function applyLanguage() {
-      document.querySelectorAll("[data-i18n]").forEach(el => { const key=el.dataset.i18n; if(words[language][key]) el.textContent=t(key); });
-      document.querySelectorAll("[data-nav]").forEach(el => { const key=el.dataset.nav; if(words[language][key]) el.textContent=t(key); });
-      document.querySelectorAll("[data-menu]").forEach(el => { const key=el.dataset.menu; if(words[language][key]) el.textContent=t(key); });
-      $("languageButton").textContent=t("language");
-      document.documentElement.lang=language; document.documentElement.dir=language==="ur"?"rtl":"ltr";
-      renderList();
-    }
-    function writeWav(channels,sampleRate) {
-      const count=channels.length, frames=channels[0].length, bytes=2, length=frames*count*bytes;
-      const buffer=new ArrayBuffer(44+length), view=new DataView(buffer);
-      const put=(offset,value)=>{for(let i=0;i<value.length;i++)view.setUint8(offset+i,value.charCodeAt(i));};
-      put(0,"RIFF"); view.setUint32(4,36+length,true); put(8,"WAVE"); put(12,"fmt "); view.setUint32(16,16,true);
-      view.setUint16(20,1,true); view.setUint16(22,count,true); view.setUint32(24,sampleRate,true);
-      view.setUint32(28,sampleRate*count*bytes,true); view.setUint16(32,count*bytes,true); view.setUint16(34,16,true);
-      put(36,"data"); view.setUint32(40,length,true); let offset=44;
-      for(let i=0;i<frames;i++)for(let ch=0;ch<count;ch++){const s=Math.max(-1,Math.min(1,channels[ch][i]));view.setInt16(offset,s<0?s*32768:s*32767,true);offset+=2;}
-      return new Blob([buffer],{type:"audio/wav"});
-    }
-    async function loadMp3() {
-      if(window.lamejs?.Mp3Encoder)return;
-      await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js";script.onload=resolve;script.onerror=reject;document.head.appendChild(script);});
-      if(!window.lamejs?.Mp3Encoder)throw new Error("encoder");
-    }
-    async function encodeMp3(channels,sampleRate) {
-      await loadMp3(); const encoder=new window.lamejs.Mp3Encoder(channels.length,sampleRate,Number(bitrateSelect.value));
-      const pcm=channels.map(channel=>{const out=new Int16Array(channel.length);for(let i=0;i<channel.length;i++){const s=Math.max(-1,Math.min(1,channel[i]));out[i]=s<0?s*32768:s*32767;}return out;});
-      const chunks=[],block=1152;
-      for(let i=0;i<pcm[0].length;i+=block){const left=pcm[0].subarray(i,i+block),right=pcm[1]?.subarray(i,i+block);const data=channels.length===2?encoder.encodeBuffer(left,right):encoder.encodeBuffer(left);if(data?.length)chunks.push(new Uint8Array(data));}
-      const end=encoder.flush();if(end?.length)chunks.push(new Uint8Array(end));return new Blob(chunks,{type:"audio/mpeg"});
-    }
-    async function mergeAudio() {
-      if(files.length<2){statusText.textContent=t("empty");return;} if(busy)return;
-      busy=true; mergeButton.disabled=true; fileInput.disabled=true; formatSelect.disabled=true; bitrateSelect.disabled=true; clearOutput(); statusText.textContent=t("merging");
-      let context;
-      try {
-        const Context=window.AudioContext||window.webkitAudioContext;if(!Context)throw new Error("unsupported");
-        context=new Context(); if(context.state==="suspended")await context.resume();
-        const decoded=[];
-        for(const file of files){const data=await file.arrayBuffer();try{decoded.push(await context.decodeAudioData(data.slice(0)));}catch{throw new Error("decode");}}
-        const sampleRate=decoded[0].sampleRate, channels=Math.min(2,Math.max(...decoded.map(a=>a.numberOfChannels)));
-        const totalFrames=decoded.reduce((sum,a)=>sum+Math.ceil(a.length*sampleRate/a.sampleRate),0);
-        const merged=Array.from({length:channels},()=>new Float32Array(totalFrames)); let cursor=0;
-        for(const audio of decoded){
-          const frameCount=Math.ceil(audio.length*sampleRate/audio.sampleRate);
-          for(let ch=0;ch<channels;ch++){
-            const source=audio.getChannelData(Math.min(ch,audio.numberOfChannels-1));
-            for(let i=0;i<frameCount;i++){const position=i*audio.sampleRate/sampleRate,lo=Math.floor(position),hi=Math.min(lo+1,source.length-1),fraction=position-lo;merged[ch][cursor+i]=(source[lo]||0)*(1-fraction)+(source[hi]||0)*fraction;}
-          }
-          cursor+=frameCount;
-        }
-        const blob=formatSelect.value==="wav"?writeWav(merged,sampleRate):await encodeMp3(merged,sampleRate);
-        if(!blob.size)throw new Error("empty");
-        outputUrl=URL.createObjectURL(blob);preview.src=outputUrl;preview.hidden=false;preview.load();
-        downloadLink.href=outputUrl;downloadLink.download="merged-audio."+formatSelect.value;downloadLink.hidden=false;statusText.textContent=t("done");
-      } catch(error) { statusText.textContent=error.message==="decode"?t("decode"):t("failed"); }
-      finally { if(context&&context.state!=="closed")await context.close();busy=false;fileInput.disabled=false;formatSelect.disabled=false;bitrateSelect.disabled=false;renderList(); }
-    }
-    fileInput.addEventListener("change",()=>{const incoming=Array.from(fileInput.files||[]);if(!incoming.length)return;files.push(...incoming);fileInput.value="";clearOutput();renderList();statusText.textContent=t("ready");});
-    formatSelect.addEventListener("change",()=>{bitrateSelect.parentElement.hidden=formatSelect.value!=="mp3";clearOutput();});
-    mergeButton.addEventListener("click",mergeAudio);
-    const menuButton=$("menuButton"),menuPanel=$("menuPanel");
-    menuButton.addEventListener("click",()=>{menuPanel.hidden=!menuPanel.hidden;menuButton.setAttribute("aria-expanded",String(!menuPanel.hidden));});
-    document.addEventListener("click",event=>{if(!menuPanel.hidden&&!menuPanel.contains(event.target)&&!menuButton.contains(event.target)){menuPanel.hidden=true;menuButton.setAttribute("aria-expanded","false");}});
-    try{language=localStorage.getItem("rde-language")==="ur"?"ur":"en";}catch{}
-    $("languageButton").addEventListener("click",()=>{language=language==="en"?"ur":"en";try{localStorage.setItem("rde-language",language);}catch{}applyLanguage();menuPanel.hidden=true;menuButton.setAttribute("aria-expanded","false");});
-    async function shareWebsite(){const url=window.location.href;try{if(navigator.share)await navigator.share({title:"Audio Merger",text:"Audio Merger by RAZA DIGITAL EMPIRE",url});else if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(url);else window.prompt("Copy page link:",url);}catch(error){if(error.name!=="AbortError")statusText.textContent=t("failed");}}
-    $("shareButton").addEventListener("click",()=>{menuPanel.hidden=true;shareWebsite();});
-    window.addEventListener("beforeunload",()=>{if(outputUrl)URL.revokeObjectURL(outputUrl);});
-    bitrateSelect.parentElement.hidden=formatSelect.value!=="mp3";applyLanguage();
+  (()=>{"use strict";
+  const $=id=>document.getElementById(id),fileInput=$("audioFiles"),list=$("audioList"),formatSelect=$("formatSelect"),bitrateSelect=$("bitrateSelect"),mergeButton=$("mergeButton"),preview=$("preview"),downloadLink=$("downloadLink"),statusText=$("statusText");
+  let language="en",files=[],outputUrl="",busy=false;
+  const words={
+  en:{back:"Back",title:"Audio Merger",home:"Home",games:"Games",apps:"Apps",wallpapers:"Images",tools:"Tools",islamic:"Islamic",about:"About Us",privacy:"Privacy Policy",share:"Share Website",contact:"Contact Us",language:"Language: English",choose:"Choose Audio Files",format:"Output Format",quality:"MP3 Quality",merge:"Merge Audio",merging:"Merging audio…",download:"Download Merged Audio",empty:"Choose at least two audio files.",ready:"Ready to merge.",done:"Audio merged successfully.",decode:"One or more audio files could not be opened.",failed:"Audio merging failed. Try different files.",remove:"Remove",up:"Move up",down:"Move down",replace:"Replace",start:"Start (seconds)",end:"End (seconds)",cut:"Cut Selected Part",cuts:"Removed parts",none:"None",invalid:"Enter a valid start and end time.",cutDone:"Selected part cut."},
+  ur:{back:"واپس",title:"آڈیو مرجر",home:"ہوم",games:"گیمز",apps:"ایپس",wallpapers:"تصاویر",tools:"ٹولز",islamic:"اسلامی",about:"ہمارے بارے میں",privacy:"رازداری کی پالیسی",share:"ویب سائٹ شیئر کریں",language:"زبان: اردو",choose:"آڈیو فائلیں منتخب کریں",format:"آؤٹ پٹ فارمیٹ",quality:"ایم پی تھری کوالٹی",merge:"آڈیو جوڑیں",merging:"آڈیو جوڑی جا رہی ہے…",download:"جوڑی گئی آڈیو ڈاؤن لوڈ کریں",empty:"کم از کم دو آڈیو فائلیں منتخب کریں۔",ready:"جوڑنے کے لیے تیار۔",done:"آڈیو کامیابی سے جوڑ دی گئی۔",decode:"ایک یا زیادہ آڈیو فائلیں نہیں کھل سکیں۔",failed:"آڈیو نہیں جڑ سکی۔ دوسری فائلیں آزمائیں۔",remove:"ہٹائیں",up:"اوپر کریں",down:"نیچے کریں",replace:"بدلیں",start:"آغاز (سیکنڈ)",end:"اختتام (سیکنڈ)",cut:"منتخب حصہ کاٹیں",cuts:"کاٹے گئے حصے",none:"کوئی نہیں",invalid:"درست آغاز اور اختتام درج کریں۔",cutDone:"منتخب حصہ کاٹ دیا گیا۔"}};
+  const t=k=>words[language][k]||k,fmt=n=>Number.isFinite(n)?n.toFixed(2):"0.00";
+  function clearOutput(){if(outputUrl)URL.revokeObjectURL(outputUrl);outputUrl="";downloadLink.hidden=true;downloadLink.removeAttribute("href");preview.pause();preview.removeAttribute("src");preview.hidden=true;preview.load();}
+  function makeTrack(file){const url=URL.createObjectURL(file),track={file,url,duration:0,cuts:[]},probe=new Audio();probe.preload="metadata";probe.src=url;probe.addEventListener("loadedmetadata",()=>{track.duration=probe.duration;renderList();},{once:true});return track;}
+  function renderList(){list.replaceChildren();files.forEach((track,i)=>{
+    const li=document.createElement("li");li.className="audio-item";const top=document.createElement("div");top.className="audio-track-top";
+    const name=document.createElement("span");name.className="audio-track-name";name.textContent=(i+1)+". "+track.file.name;
+    const actions=document.createElement("div");actions.className="audio-track-controls";
+    const btn=(label,action,disabled=false)=>{const b=document.createElement("button");b.type="button";b.className="audio-small";b.textContent=label;b.disabled=disabled;b.setAttribute("aria-label",action==="remove"?t("remove"):action==="up"?t("up"):action==="down"?t("down"):t("replace"));b.onclick=()=>{
+      if(action==="remove"){URL.revokeObjectURL(track.url);files.splice(i,1);}
+      else if(action==="up"||action==="down"){const j=i+(action==="up"?-1:1);[files[i],files[j]]=[files[j],files[i]];}
+      else{const p=document.createElement("input");p.type="file";p.accept="audio/*";p.onchange=()=>{if(!p.files[0])return;URL.revokeObjectURL(track.url);files[i]=makeTrack(p.files[0]);clearOutput();renderList();};p.click();return;}
+      clearOutput();renderList();};return b;};
+    actions.append(btn("↑","up",i===0),btn("↓","down",i===files.length-1),btn(t("replace"),"replace"),btn("×","remove"));top.append(name,actions);
+    const player=document.createElement("audio");player.className="audio-track-player";player.controls=true;player.preload="metadata";player.src=track.url;
+    const edit=document.createElement("div");edit.className="audio-edit-row";
+    const field=(label,value)=>{const l=document.createElement("label");l.className="audio-edit-field";l.textContent=label;const input=document.createElement("input");input.type="number";input.min="0";input.step="0.01";input.value=value;l.append(input);return {l,input};};
+    const a=field(t("start"),"0"),b=field(t("end"),fmt(track.duration)),cut=btn(t("cut"),"cut",!track.duration);cut.classList.add("audio-cut-button");
+    cut.onclick=()=>{const x=Number(a.input.value),y=Number(b.input.value);if(!track.duration||!Number.isFinite(x)||!Number.isFinite(y)||x<0||y<=x||y>track.duration){statusText.textContent=t("invalid");return;}track.cuts.push({start:x,end:y});track.cuts.sort((u,v)=>u.start-v.start);const merged=[];for(const r of track.cuts){const last=merged[merged.length-1];if(last&&r.start<=last.end)last.end=Math.max(last.end,r.end);else merged.push({...r});}track.cuts=merged;clearOutput();renderList();statusText.textContent=t("cutDone");};
+    edit.append(a.l,b.l,cut);const info=document.createElement("div");info.className="audio-cut-list";info.textContent=t("cuts")+": "+(track.cuts.length?track.cuts.map(r=>fmt(r.start)+"–"+fmt(r.end)).join(", "):t("none"));li.append(top,player,edit,info);list.append(li);
+  });mergeButton.disabled=files.length<2||busy;}
+  function applyLanguage(){document.querySelectorAll("[data-i18n]").forEach(e=>{if(words[language][e.dataset.i18n])e.textContent=t(e.dataset.i18n);});document.querySelectorAll("[data-nav],[data-menu]").forEach(e=>{const k=e.dataset.nav||e.dataset.menu;if(words[language][k])e.textContent=t(k);});$("languageButton").textContent=t("language");document.documentElement.lang=language;document.documentElement.dir=language==="ur"?"rtl":"ltr";renderList();}
+  const workerCode=`
+  self.onmessage=e=>{try{const {tracks,format,bitrate,sampleRate}=e.data;let total=0;
+    const prepared=tracks.map(track=>{const len=track.channels[0].length,ranges=track.cuts.slice().sort((a,b)=>a.start-b.start),segments=[];let cur=0;for(const r of ranges){const a=Math.max(cur,Math.min(len,Math.floor(r.start*track.sampleRate))),b=Math.max(a,Math.min(len,Math.floor(r.end*track.sampleRate)));if(a>cur)segments.push([cur,a]);cur=Math.max(cur,b);}if(cur<len)segments.push([cur,len]);let n=0;for(const s of segments)n+=Math.ceil((s[1]-s[0])*sampleRate/track.sampleRate);total+=n;return {track,segments};});
+    const cc=Math.min(2,Math.max(...tracks.map(x=>x.channels.length))),out=Array.from({length:cc},()=>new Float32Array(total));let pos=0;
+    prepared.forEach((entry,k)=>{const tr=entry.track;for(const seg of entry.segments){const n=Math.ceil((seg[1]-seg[0])*sampleRate/tr.sampleRate);for(let ch=0;ch<cc;ch++){const src=tr.channels[Math.min(ch,tr.channels.length-1)];for(let i=0;i<n;i++){const p=seg[0]+i*tr.sampleRate/sampleRate,l=Math.min(src.length-1,Math.floor(p)),h=Math.min(src.length-1,l+1),f=p-l;out[ch][pos+i]=(src[l]||0)*(1-f)+(src[h]||0)*f;}}pos+=n;}self.postMessage({type:"progress",value:k+1,max:tracks.length});});
+    let blob;if(format==="wav"){const len=total*cc*2,buf=new ArrayBuffer(44+len),v=new DataView(buf),put=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};put(0,"RIFF");v.setUint32(4,36+len,true);put(8,"WAVE");put(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,cc,true);v.setUint32(24,sampleRate,true);v.setUint32(28,sampleRate*cc*2,true);v.setUint16(32,cc*2,true);v.setUint16(34,16,true);put(36,"data");v.setUint32(40,len,true);let o=44;for(let i=0;i<total;i++)for(let c=0;c<cc;c++){const x=Math.max(-1,Math.min(1,out[c][i]));v.setInt16(o,x<0?x*32768:x*32767,true);o+=2;}blob=new Blob([buf],{type:"audio/wav"});}
+    else{importScripts("https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js");const enc=new lamejs.Mp3Encoder(cc,sampleRate,bitrate),pcm=out.map(ch=>{const a=new Int16Array(ch.length);for(let i=0;i<ch.length;i++){const x=Math.max(-1,Math.min(1,ch[i]));a[i]=x<0?x*32768:x*32767;}return a;}),chunks=[];for(let i=0;i<total;i+=1152){const d=cc===2?enc.encodeBuffer(pcm[0].subarray(i,i+1152),pcm[1].subarray(i,i+1152)):enc.encodeBuffer(pcm[0].subarray(i,i+1152));if(d&&d.length)chunks.push(new Uint8Array(d));}const last=enc.flush();if(last.length)chunks.push(new Uint8Array(last));blob=new Blob(chunks,{type:"audio/mpeg"});}
+    self.postMessage({type:"done",blob});
+  }catch(err){self.postMessage({type:"error",message:String(err&&err.message||err)});}};`;
+  async function mergeAudio(){if(files.length<2){statusText.textContent=t("empty");return;}if(busy)return;busy=true;mergeButton.disabled=true;fileInput.disabled=true;formatSelect.disabled=true;bitrateSelect.disabled=true;clearOutput();statusText.textContent=t("merging");let ctx,worker,url;
+    try{const C=window.AudioContext||window.webkitAudioContext;if(!C)throw Error("unsupported");ctx=new C();if(ctx.state==="suspended")await ctx.resume();const tracks=[];
+      for(const track of files){const buf=await ctx.decodeAudioData((await track.file.arrayBuffer()).slice(0)),channels=[];for(let c=0;c<Math.min(2,buf.numberOfChannels);c++)channels.push(buf.getChannelData(c).slice());tracks.push({channels,sampleRate:buf.sampleRate,cuts:track.cuts});}
+      url=URL.createObjectURL(new Blob([workerCode],{type:"text/javascript"}));worker=new Worker(url);const transfer=[];tracks.forEach(tr=>tr.channels.forEach(ch=>transfer.push(ch.buffer)));
+      const result=await new Promise((resolve,reject)=>{worker.onmessage=e=>{const d=e.data;if(d.type==="progress")statusText.textContent=t("merging")+" "+d.value+"/"+d.max;else if(d.type==="done")resolve(d.blob);else reject(Error(d.message));};worker.onerror=()=>reject(Error("worker"));worker.postMessage({tracks,format:formatSelect.value,bitrate:Number(bitrateSelect.value),sampleRate:44100},transfer);});
+      if(!result||!result.size)throw Error("empty");outputUrl=URL.createObjectURL(result);preview.src=outputUrl;preview.hidden=false;preview.load();downloadLink.href=outputUrl;downloadLink.download="merged-audio."+formatSelect.value;downloadLink.hidden=false;statusText.textContent=t("done");
+    }catch(err){statusText.textContent=err.message==="EncodingError"?t("decode"):t("failed");}
+    finally{if(worker)worker.terminate();if(url)URL.revokeObjectURL(url);if(ctx&&ctx.state!=="closed")await ctx.close();busy=false;fileInput.disabled=false;formatSelect.disabled=false;bitrateSelect.disabled=false;renderList();}}
+  fileInput.addEventListener("change",()=>{const incoming=Array.from(fileInput.files||[]);if(!incoming.length)return;files.push(...incoming.map(makeTrack));fileInput.value="";clearOutput();renderList();statusText.textContent=t("ready");});
+  formatSelect.addEventListener("change",()=>{bitrateSelect.parentElement.hidden=formatSelect.value!=="mp3";clearOutput();});mergeButton.addEventListener("click",mergeAudio);
+  const menuButton=$("menuButton"),menuPanel=$("menuPanel");menuButton.addEventListener("click",()=>{menuPanel.hidden=!menuPanel.hidden;menuButton.setAttribute("aria-expanded",String(!menuPanel.hidden));});document.addEventListener("click",e=>{if(!menuPanel.hidden&&!menuPanel.contains(e.target)&&!menuButton.contains(e.target)){menuPanel.hidden=true;menuButton.setAttribute("aria-expanded","false");}});
+  try{language=localStorage.getItem("rde-language")==="ur"?"ur":"en";}catch{}$("languageButton").addEventListener("click",()=>{language=language==="en"?"ur":"en";try{localStorage.setItem("rde-language",language);}catch{}applyLanguage();menuPanel.hidden=true;menuButton.setAttribute("aria-expanded","false");});
+  async function shareWebsite(){const url=location.href;try{if(navigator.share)await navigator.share({title:"Audio Merger",text:"Audio Merger by RAZA DIGITAL EMPIRE",url});else if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(url);else prompt("Copy page link:",url);}catch(e){if(e.name!=="AbortError")statusText.textContent=t("failed");}}
+  $("shareButton").addEventListener("click",()=>{menuPanel.hidden=true;shareWebsite();});window.addEventListener("beforeunload",()=>{if(outputUrl)URL.revokeObjectURL(outputUrl);files.forEach(f=>URL.revokeObjectURL(f.url));});bitrateSelect.parentElement.hidden=formatSelect.value!=="mp3";applyLanguage();
   })();
   </script>
 </body>
