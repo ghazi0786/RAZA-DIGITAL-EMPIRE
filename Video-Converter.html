@@ -193,8 +193,9 @@
         <section id="mp4Panel" class="video-mode-panel" hidden>
           <label class="video-label" for="resolution" data-i18n="resolution">Resolution</label>
           <select id="resolution" class="video-select">
-            <option value="240">240p</option>
-            <option value="360" selected>360p</option>
+            <option value="144">144p</option>
+            <option value="240" selected>240p</option>
+            <option value="360">360p</option>
             <option value="480">480p</option>
           </select>
           <button class="video-action-button" id="convertMp4" type="button" disabled data-i18n="convertMp4">Convert to MP4</button>
@@ -320,6 +321,7 @@
       revokeOutput();
       updateFileInfo();
       statusText.textContent=t("ready");
+      loadFFmpeg().catch(error=>console.error("FFmpeg preload failed:",error));
       convertAudioButton.disabled=false;
       convertMp4Button.disabled=false;
       progressWrap.hidden=true;
@@ -330,73 +332,112 @@
       ffmpegLoading=(async()=>{
         if(!window.FFmpegWASM){
           await new Promise((resolve,reject)=>{
-            const s=document.createElement("script");
-            s.src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js";
-            s.onload=resolve;s.onerror=reject;document.head.appendChild(s);
+            const script=document.createElement("script");
+            script.src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js";
+            script.onload=resolve;
+            script.onerror=()=>reject(new Error("FFmpeg library could not be loaded"));
+            document.head.appendChild(script);
           });
         }
         if(!window.FFmpegUtil){
           await new Promise((resolve,reject)=>{
-            const s=document.createElement("script");
-            s.src="https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/umd/index.js";
-            s.onload=resolve;s.onerror=reject;document.head.appendChild(s);
+            const script=document.createElement("script");
+            script.src="https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/umd/index.js";
+            script.onload=resolve;
+            script.onerror=()=>reject(new Error("FFmpeg utility could not be loaded"));
+            document.head.appendChild(script);
           });
+        }
+        if(!window.FFmpegWASM?.FFmpeg||!window.FFmpegUtil?.toBlobURL){
+          throw new Error("FFmpeg library is unavailable");
         }
         ffmpeg=new window.FFmpegWASM.FFmpeg();
         ffmpeg.on("progress",({progress})=>{
           const p=Math.max(0,Math.min(99,Math.round(progress*100)));
-          progressBar.style.width=p+"%";progressText.textContent=p+"%";
+          progressBar.style.width=p+"%";
+          progressText.textContent=p+"%";
         });
-        const core="https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd";
-        const util=window.FFmpegUtil.toBlobURL;
+        const core="https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd";
+        const toBlobURL=window.FFmpegUtil.toBlobURL;
         await ffmpeg.load({
-          coreURL:await util(core+"/ffmpeg-core.js","text/javascript"),
-          wasmURL:await util(core+"/ffmpeg-core.wasm","application/wasm")
+          coreURL:await toBlobURL(core+"/ffmpeg-core.js","text/javascript"),
+          wasmURL:await toBlobURL(core+"/ffmpeg-core.wasm","application/wasm")
         });
         return ffmpeg;
       })();
-      try{return await ffmpegLoading;}catch(error){ffmpegLoading=null;throw error;}
+      try{return await ffmpegLoading;}
+      catch(error){ffmpegLoading=null;ffmpeg=null;throw error;}
     }
+
     async function convert(kind) {
       if(!selectedFile){statusText.textContent=t("chooseFirst");return;}
       if(busy)return;
       busy=true;
-      convertAudioButton.disabled=true;convertMp4Button.disabled=true;fileInput.disabled=true;
-      revokeOutput();progressWrap.hidden=false;progressBar.style.width="0%";progressText.textContent="0%";
+      convertAudioButton.disabled=true;
+      convertMp4Button.disabled=true;
+      fileInput.disabled=true;
+      revokeOutput();
+      progressWrap.hidden=false;
+      progressBar.style.width="0%";
+      progressText.textContent="0%";
       statusText.textContent=t("loading");
-      let engine=null,inputName="input-video",outputName="";
+      let engine=null,inputName="",outputName="";
       try{
         engine=await loadFFmpeg();
         const ext=(selectedFile.name.split(".").pop()||"mp4").replace(/[^a-z0-9]/gi,"").toLowerCase()||"mp4";
-        inputName="input."+ext;
-        outputName=kind==="audio" ? ( $("audioFormat").value==="wav" ? "output.wav":"output.mp3") : "output.mp4";
-        await engine.writeFile(inputName,new Uint8Array(await selectedFile.arrayBuffer()));
+        inputName="rde-input."+ext;
+        outputName=kind==="audio" ? ($("audioFormat").value==="wav"?"rde-output.wav":"rde-output.mp3") : "rde-output.mp4";
+
+        const inputData=new Uint8Array(await selectedFile.arrayBuffer());
+        await engine.writeFile(inputName,inputData);
         statusText.textContent=t("converting");
+
+        let exitCode;
         if(kind==="audio"){
-          if(outputName.endsWith(".mp3")) await engine.exec(["-i",inputName,"-vn","-codec:a","libmp3lame","-b:a","128k",outputName]);
-          else await engine.exec(["-i",inputName,"-vn","-c:a","pcm_s16le",outputName]);
+          const audioArgs=outputName.endsWith(".mp3")
+            ? ["-y","-i",inputName,"-map","0:a:0","-vn","-c:a","libmp3lame","-b:a","128k","-ar","44100",outputName]
+            : ["-y","-i",inputName,"-map","0:a:0","-vn","-c:a","pcm_s16le","-ar","44100",outputName];
+          exitCode=await engine.exec(audioArgs);
         }else{
           const height=Number($("resolution").value);
-          await engine.exec(["-i",inputName,"-vf","scale=-2:"+height,"-c:v","libx264","-profile:v","baseline","-level","3.0","-pix_fmt","yuv420p","-preset","ultrafast","-crf","28","-c:a","aac","-b:a","96k","-ac","2","-movflags","+faststart",outputName]);
+          const scaleFilter=height===144
+            ? "fps=15,scale=176:144:force_original_aspect_ratio=decrease:flags=fast_bilinear,pad=176:144:(ow-iw)/2:(oh-ih)/2,setsar=1"
+            : "fps=20,scale=-2:"+height+":flags=fast_bilinear";
+          exitCode=await engine.exec([
+            "-y","-i",inputName,
+            "-map","0:v:0","-map","0:a:0?",
+            "-vf",scaleFilter,
+            "-c:v","mpeg4","-vtag","mp4v","-profile:v","0","-q:v","8",
+            "-pix_fmt","yuv420p","-c:a","aac","-profile:a","aac_low",
+            "-b:a","64k","-ac","1","-ar","22050",
+            "-movflags","+faststart","-f","mp4",outputName
+          ]);
         }
+        if(exitCode!==0)throw new Error("FFmpeg conversion returned exit code "+exitCode);
+
         const data=await engine.readFile(outputName);
         const mime=outputName.endsWith(".mp3")?"audio/mpeg":outputName.endsWith(".wav")?"audio/wav":"video/mp4";
-        const blob=new Blob([data.buffer],{type:mime});
+        const blob=new Blob([data],{type:mime});
         if(!blob.size)throw new Error("Empty output");
         outputUrl=URL.createObjectURL(blob);
         downloadLink.href=outputUrl;
-        downloadLink.download=kind==="audio" ? "converted-audio."+outputName.split(".").pop() : "converted-video.mp4";
+        downloadLink.download=kind==="audio"?"converted-audio."+outputName.split(".").pop():"converted-video.mp4";
         downloadLink.hidden=false;
-        progressBar.style.width="100%";progressText.textContent="100%";
+        progressBar.style.width="100%";
+        progressText.textContent="100%";
         statusText.textContent=t("done")+" "+formatSize(blob.size);
-        await engine.deleteFile(inputName);
-        await engine.deleteFile(outputName);
       }catch(error){
         console.error("Video conversion failed:",error);
-        statusText.textContent=error&&error.message&&/fetch|load|network/i.test(error.message)?t("loadFailed"):t("failed");
+        statusText.textContent=error&&error.message&&/fetch|load|network|library/i.test(error.message)?t("loadFailed"):t("failed");
       }finally{
-        busy=false;fileInput.disabled=false;
-        convertAudioButton.disabled=!selectedFile;convertMp4Button.disabled=!selectedFile;
+        if(engine){
+          if(inputName){try{await engine.deleteFile(inputName);}catch{}}
+          if(outputName){try{await engine.deleteFile(outputName);}catch{}}
+        }
+        busy=false;
+        fileInput.disabled=false;
+        convertAudioButton.disabled=!selectedFile;
+        convertMp4Button.disabled=!selectedFile;
       }
     }
     audioMode.addEventListener("click",()=>setMode("audio"));
