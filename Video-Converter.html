@@ -357,7 +357,7 @@
           progressBar.style.width=p+"%";
           progressText.textContent=p+"%";
         });
-        const core="https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd";
+        const core="https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd";
         const toBlobURL=window.FFmpegUtil.toBlobURL;
         await ffmpeg.load({
           coreURL:await toBlobURL(core+"/ffmpeg-core.js","text/javascript"),
@@ -366,7 +366,12 @@
         return ffmpeg;
       })();
       try{return await ffmpegLoading;}
-      catch(error){ffmpegLoading=null;ffmpeg=null;throw error;}
+      catch(error){
+        console.error("FFmpeg initialization error:",error);
+        ffmpegLoading=null;
+        ffmpeg=null;
+        throw error;
+      }
     }
 
     async function convert(kind) {
