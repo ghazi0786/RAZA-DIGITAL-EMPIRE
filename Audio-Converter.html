@@ -395,21 +395,22 @@
       clearOutput();
       statusText.textContent = t("converting");
       try {
-        const context = getAudioContext();
-        if (context.state === "suspended") await context.resume();
-        const bytes = await selectedFile.arrayBuffer();
-        let decoded;
-        try { decoded = await context.decodeAudioData(bytes.slice(0)); }
-        catch { throw new Error("decode"); }
         let blob, extension;
         const targetFormat = formatSelect.value;
-        if (targetFormat === "mp3") {
-          try { blob = await writeMp3(decoded); }
-          catch (error) { if (String(error.message).includes("MP3 encoder")) throw error; throw new Error("mp3"); }
-          extension = "mp3";
-        } else if (targetFormat === "wav") {
-          blob = writeWav(decoded);
-          extension = "wav";
+        if (["mp3","wav"].includes(targetFormat)) {
+          const context = getAudioContext();
+          if (context.state === "suspended") await context.resume();
+          const bytes = await selectedFile.arrayBuffer();
+          let decoded;
+          try { decoded = await context.decodeAudioData(bytes.slice(0)); }
+          catch { throw new Error("decode"); }
+          if (targetFormat === "mp3") {
+            try { blob = await writeMp3(decoded); }
+            catch (error) { if (String(error.message).includes("MP3 encoder")) throw error; throw new Error("mp3"); }
+          } else {
+            blob = writeWav(decoded);
+          }
+          extension = targetFormat;
         } else {
           blob = await convertWithFfmpeg(selectedFile,targetFormat);
           extension = targetFormat;
