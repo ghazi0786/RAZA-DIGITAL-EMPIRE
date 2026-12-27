@@ -332,11 +332,24 @@
       if(ffmpegLoading)return ffmpegLoading;
       ffmpegLoading=(async()=>{
         if(!window.FFmpegWASM){
+          const wrapperBase="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.6/dist/umd";
+          const [wrapperResponse,workerResponse]=await Promise.all([
+            fetch(wrapperBase+"/ffmpeg.js"),
+            fetch(wrapperBase+"/814.ffmpeg.js")
+          ]);
+          if(!wrapperResponse.ok||!workerResponse.ok)throw new Error("FFmpeg worker files could not be downloaded");
+          let wrapperSource=await wrapperResponse.text();
+          const workerReference="new Worker(new URL(e.p+e.u(814),e.b),{type:void 0})";
+          if(!wrapperSource.includes(workerReference))throw new Error("FFmpeg worker loader format was not recognized");
+          wrapperSource=wrapperSource.replace(workerReference,"new Worker(r.worker814URL,{type:void 0})");
+          const workerSource=await workerResponse.text();
+          window.__rdeFFmpegWorker814URL=URL.createObjectURL(new Blob([workerSource],{type:"text/javascript"}));
+          const wrapperURL=URL.createObjectURL(new Blob([wrapperSource],{type:"text/javascript"}));
           await new Promise((resolve,reject)=>{
             const script=document.createElement("script");
-            script.src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.6/dist/umd/ffmpeg.js";
+            script.src=wrapperURL;
             script.onload=resolve;
-            script.onerror=()=>reject(new Error("FFmpeg library could not be loaded"));
+            script.onerror=()=>reject(new Error("Patched FFmpeg library could not be loaded"));
             document.head.appendChild(script);
           });
         }
@@ -367,6 +380,7 @@
         const core="https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd";
         const toBlobURL=window.FFmpegUtil.toBlobURL;
         await ffmpeg.load({
+          worker814URL:window.__rdeFFmpegWorker814URL,
           coreURL:await toBlobURL(core+"/ffmpeg-core.js","text/javascript"),
           wasmURL:await toBlobURL(core+"/ffmpeg-core.wasm","application/wasm")
         });
