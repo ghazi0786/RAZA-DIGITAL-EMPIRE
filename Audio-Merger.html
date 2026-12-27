@@ -29,6 +29,7 @@
     @media(max-width:420px) { .calculator-main { width:calc(100% - 18px); margin-top:18px; } .calculator-card { padding:11px; } .audio-format-row { grid-template-columns:1fr; } }
 
     .audio-item{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;padding:9px 10px}.audio-track-top{display:flex;align-items:center;justify-content:space-between;gap:7px;min-width:0}.audio-track-name{flex:1;min-width:0;overflow-wrap:anywhere;color:#fff0b5;font-weight:700;font-size:15px;line-height:1.25}.audio-track-controls{display:flex;flex:0 0 auto;flex-wrap:nowrap;gap:4px}.audio-track-controls .audio-small{min-width:30px;min-height:32px;padding:3px 6px;font-size:13px}.audio-track-player{display:block;width:100%;height:34px}.audio-edit-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:end;gap:6px}.audio-edit-field{display:grid;gap:3px;color:#fff0b5;font-size:12px;line-height:1.2}.audio-edit-field input{width:100%;min-width:0;box-sizing:border-box;min-height:34px;padding:5px 7px;border:1px solid #e8bd55;border-radius:7px;background:#08265f;color:#fff;font:inherit;font-size:14px}.audio-cut-button{min-height:34px;padding:5px 9px;font-size:12px;white-space:nowrap}.audio-cut-list{color:#e0e8f7;font-size:11px;overflow-wrap:anywhere;line-height:1.3}.audio-cut-list:empty{display:none}@media(max-width:480px){.audio-item{gap:6px;padding:8px}.audio-track-name{font-size:14px}.audio-track-controls .audio-small{min-width:28px;min-height:30px;padding:2px 5px}.audio-edit-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.audio-cut-button{grid-column:1/-1;width:100%;min-height:32px}.audio-edit-field input{min-height:32px}}
+.audio-timeline{position:relative;height:34px;margin:2px 0 5px;border-radius:7px;background:linear-gradient(90deg,#183f82,#0a285f);border:1px solid rgba(232,189,85,.7);touch-action:pan-y}.audio-timeline input{position:absolute;inset:0;width:100%;height:32px;margin:0;background:transparent;pointer-events:none;appearance:none;-webkit-appearance:none}.audio-timeline input::-webkit-slider-runnable-track{height:6px;background:rgba(255,255,255,.3);border-radius:5px}.audio-timeline input::-moz-range-track{height:6px;background:rgba(255,255,255,.3);border-radius:5px}.audio-timeline input::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:18px;height:18px;margin-top:-6px;border:2px solid #061e50;border-radius:50%;background:#f2c230;pointer-events:auto}.audio-timeline input::-moz-range-thumb{width:14px;height:14px;border:2px solid #061e50;border-radius:50%;background:#f2c230;pointer-events:auto}.audio-selection-label{display:flex;justify-content:space-between;color:#fff0b5;font-size:12px}.audio-history{display:flex;gap:5px}.audio-history .audio-small{min-width:34px}
     /* APPROVED NAVIGATION BAR DESIGN */
     .navigation { background:#F2C230 !important; border:0 !important; min-height:58px !important; padding:5px 6px !important; gap:0 !important; align-items:center !important; }
     .navigation a { display:flex !important; flex:1 1 0 !important; min-width:0 !important; flex-direction:column !important; align-items:center !important; justify-content:center !important; gap:3px !important; padding:2px 0 !important; border:0 !important; border-radius:0 !important; background:transparent !important; color:#111 !important; font-size:13px !important; font-weight:600 !important; line-height:1.1 !important; white-space:nowrap !important; text-decoration:none !important; }
@@ -105,7 +106,7 @@
   ur:{back:"واپس",title:"آڈیو مرجر",home:"ہوم",games:"گیمز",apps:"ایپس",wallpapers:"تصاویر",tools:"ٹولز",islamic:"اسلامی",about:"ہمارے بارے میں",privacy:"رازداری کی پالیسی",share:"ویب سائٹ شیئر کریں",language:"زبان: اردو",choose:"آڈیو فائلیں منتخب کریں",format:"آؤٹ پٹ فارمیٹ",quality:"ایم پی تھری کوالٹی",merge:"آڈیو جوڑیں",merging:"آڈیو جوڑی جا رہی ہے…",download:"جوڑی گئی آڈیو ڈاؤن لوڈ کریں",empty:"کم از کم دو آڈیو فائلیں منتخب کریں۔",ready:"جوڑنے کے لیے تیار۔",done:"آڈیو کامیابی سے جوڑ دی گئی۔",decode:"ایک یا زیادہ آڈیو فائلیں نہیں کھل سکیں۔",failed:"آڈیو نہیں جڑ سکی۔ دوسری فائلیں آزمائیں۔",remove:"ہٹائیں",up:"اوپر کریں",down:"نیچے کریں",replace:"بدلیں",start:"آغاز (سیکنڈ)",end:"اختتام (سیکنڈ)",cut:"منتخب حصہ کاٹیں",cuts:"کاٹے گئے حصے",none:"کوئی نہیں",invalid:"درست آغاز اور اختتام درج کریں۔",cutDone:"منتخب حصہ کاٹ دیا گیا۔"}};
   const t=k=>words[language][k]||k,fmt=n=>Number.isFinite(n)?n.toFixed(2):"0.00";
   function clearOutput(){if(outputUrl)URL.revokeObjectURL(outputUrl);outputUrl="";downloadLink.hidden=true;downloadLink.removeAttribute("href");preview.pause();preview.removeAttribute("src");preview.hidden=true;preview.load();}
-  function makeTrack(file){const url=URL.createObjectURL(file),track={file,url,duration:0,cuts:[]},probe=new Audio();probe.preload="metadata";probe.src=url;probe.addEventListener("loadedmetadata",()=>{track.duration=probe.duration;renderList();},{once:true});return track;}
+  function makeTrack(file){const url=URL.createObjectURL(file),track={file,url,duration:0,start:0,end:0,undo:[],redo:[]},probe=new Audio();probe.preload="metadata";probe.src=url;probe.addEventListener("loadedmetadata",()=>{track.duration=probe.duration;track.end=probe.duration;renderList();},{once:true});return track;}
   function renderList(){list.replaceChildren();files.forEach((track,i)=>{
     const li=document.createElement("li");li.className="audio-item";const top=document.createElement("div");top.className="audio-track-top";
     const name=document.createElement("span");name.className="audio-track-name";name.textContent=(i+1)+". "+track.file.name;
@@ -117,11 +118,25 @@
       clearOutput();renderList();};return b;};
     actions.append(btn("↑","up",i===0),btn("↓","down",i===files.length-1),btn(t("replace"),"replace"),btn("×","remove"));top.append(name,actions);
     const player=document.createElement("audio");player.className="audio-track-player";player.controls=true;player.preload="metadata";player.src=track.url;
+    const timeline=document.createElement("div");timeline.className="audio-timeline";
+    const range=(value)=>{const r=document.createElement("input");r.type="range";r.min="0";r.max=String(Math.max(track.duration,.01));r.step=".01";r.value=String(value);return r;};
+    const startRange=range(track.start),endRange=range(track.end);
+    const selectionLabel=document.createElement("div");selectionLabel.className="audio-selection-label";
+    const updateSelection=()=>{selectionLabel.textContent=fmt(track.start)+"s — "+fmt(track.end)+"s";};
+    const syncSelection=()=>{track.start=Math.min(Number(startRange.value),track.end);track.end=Math.max(Number(endRange.value),track.start);startRange.value=String(track.start);endRange.value=String(track.end);updateSelection();};
+    startRange.addEventListener("input",()=>{syncSelection();});endRange.addEventListener("input",()=>{syncSelection();});timeline.append(startRange,endRange);updateSelection();
     const edit=document.createElement("div");edit.className="audio-edit-row";
     const field=(label,value)=>{const l=document.createElement("label");l.className="audio-edit-field";l.textContent=label;const input=document.createElement("input");input.type="number";input.min="0";input.step="0.01";input.value=value;l.append(input);return {l,input};};
-    const a=field(t("start"),"0"),b=field(t("end"),fmt(track.duration)),cut=btn(t("cut"),"cut",!track.duration);cut.classList.add("audio-cut-button");
-    cut.onclick=()=>{const x=Number(a.input.value),y=Number(b.input.value);if(!track.duration||!Number.isFinite(x)||!Number.isFinite(y)||x<0||y<=x||y>track.duration){statusText.textContent=t("invalid");return;}track.cuts.push({start:x,end:y});track.cuts.sort((u,v)=>u.start-v.start);const merged=[];for(const r of track.cuts){const last=merged[merged.length-1];if(last&&r.start<=last.end)last.end=Math.max(last.end,r.end);else merged.push({...r});}track.cuts=merged;clearOutput();renderList();statusText.textContent=t("cutDone");};
-    edit.append(a.l,b.l,cut);const info=document.createElement("div");info.className="audio-cut-list";info.textContent=track.cuts.length?t("cuts")+": "+track.cuts.map(r=>fmt(r.start)+"–"+fmt(r.end)).join(", "):"";li.append(top,player,edit,info);list.append(li);
+    const a=field(t("start"),fmt(track.start)),b=field(t("end"),fmt(track.end)),cut=btn(t("cut"),"cut",!track.duration);cut.classList.add("audio-cut-button");
+    const syncFields=()=>{track.start=Math.max(0,Math.min(Number(a.input.value)||0,track.duration));track.end=Math.max(track.start,Math.min(Number(b.input.value)||track.duration,track.duration));startRange.value=String(track.start);endRange.value=String(track.end);a.input.value=fmt(track.start);b.input.value=fmt(track.end);updateSelection();};
+    a.input.addEventListener("change",syncFields);b.input.addEventListener("change",syncFields);
+    const history=document.createElement("div");history.className="audio-history";
+    const undo=btn("↶","undo",!track.undo.length),redo=btn("↷","redo",!track.redo.length),snapshot=()=>({start:track.start,end:track.end});
+    const restore=state=>{track.start=state.start;track.end=state.end;};
+    undo.onclick=()=>{if(!track.undo.length)return;track.redo.push(snapshot());restore(track.undo.pop());clearOutput();renderList();};
+    redo.onclick=()=>{if(!track.redo.length)return;track.undo.push(snapshot());restore(track.redo.pop());clearOutput();renderList();};history.append(undo,redo);
+    cut.onclick=()=>{syncFields();if(!track.duration||track.end<=track.start){statusText.textContent=t("invalid");return;}track.undo.push(snapshot());if(track.undo.length>50)track.undo.shift();track.redo=[];clearOutput();renderList();statusText.textContent=t("cutDone");};
+    edit.append(a.l,b.l,cut);li.append(top,player,timeline,selectionLabel,edit,history);list.append(li);
   });mergeButton.disabled=files.length<2||busy;}
   function applyLanguage(){document.querySelectorAll("[data-i18n]").forEach(e=>{if(words[language][e.dataset.i18n])e.textContent=t(e.dataset.i18n);});document.querySelectorAll("[data-nav],[data-menu]").forEach(e=>{const k=e.dataset.nav||e.dataset.menu;if(words[language][k])e.textContent=t(k);});$("languageButton").textContent=t("language");document.documentElement.lang=language;document.documentElement.dir=language==="ur"?"rtl":"ltr";renderList();}
   const workerCode=`
@@ -157,10 +172,8 @@
       const sampleRate=44100,channelCount=Math.min(2,Math.max(...decoded.map(x=>x.numberOfChannels)));
       const plan=[];let totalSeconds=0;
       decoded.forEach((buffer,index)=>{
-        const cuts=files[index].cuts.slice().sort((x,y)=>x.start-y.start),segments=[];let cursor=0;
-        for(const cut of cuts){const start=Math.max(cursor,Math.min(buffer.duration,cut.start)),end=Math.max(start,Math.min(buffer.duration,cut.end));if(start>cursor)segments.push([cursor,start]);cursor=Math.max(cursor,end);}
-        if(cursor<buffer.duration)segments.push([cursor,buffer.duration]);
-        for(const segment of segments){plan.push({buffer,start:segment[0],duration:segment[1]-segment[0],at:totalSeconds});totalSeconds+=segment[1]-segment[0];}
+        const track=files[index],start=Math.max(0,Math.min(track.start,buffer.duration)),end=Math.max(start,Math.min(track.end||buffer.duration,buffer.duration));
+        if(end>start){plan.push({buffer,start,duration:end-start,at:totalSeconds});totalSeconds+=end-start;}
       });
       const frames=Math.ceil(totalSeconds*sampleRate);
       if(!frames)throw Error("empty");
