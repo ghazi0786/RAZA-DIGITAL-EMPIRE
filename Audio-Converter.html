@@ -351,11 +351,11 @@
         mounted = true;
         let args;
         if (format === "m4a") {
-          args = ["-threads","1","-i",mountPoint+"/"+inputName,"-vn","-c:a","aac","-b:a",Number(bitrateSelect.value)+"k","-f","ipod",outputName];
+          args = ["-threads","1","-i",mountPoint+"/"+file.name,"-vn","-c:a","aac","-b:a",Number(bitrateSelect.value)+"k","-f","ipod",outputName];
         } else if (format === "aac") {
-          args = ["-threads","1","-i",mountPoint+"/"+inputName,"-vn","-c:a","aac","-b:a",Number(bitrateSelect.value)+"k","-f","adts",outputName];
+          args = ["-threads","1","-i",mountPoint+"/"+file.name,"-vn","-c:a","aac","-b:a",Number(bitrateSelect.value)+"k","-f","adts",outputName];
         } else {
-          args = ["-threads","1","-i",mountPoint+"/"+inputName,"-vn","-c:a","flac","-compression_level","5",outputName];
+          args = ["-threads","1","-i",mountPoint+"/"+file.name,"-vn","-c:a","flac","-compression_level","5",outputName];
         }
         await ffmpeg.run(...args);
         const data = ffmpeg.FS("readFile",outputName);
