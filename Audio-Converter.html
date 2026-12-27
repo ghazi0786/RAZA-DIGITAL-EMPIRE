@@ -21,7 +21,6 @@
     .audio-info, .audio-status, .audio-note { margin:0; color:#e0e8f7; font-size:14px; line-height:1.5; overflow-wrap:anywhere; }
     .audio-action { display:block; width:100%; min-height:50px; padding:12px; border:1.5px solid #e8bd55; border-radius:9px; background:linear-gradient(145deg,#e8bd55,#f5d987); color:#061e50; font:inherit; font-weight:800; text-align:center; text-decoration:none; }
     .audio-action:disabled { opacity:.5; cursor:not-allowed; }
-    .audio-note { padding-top:9px; border-top:1px solid rgba(232,189,85,.4); }
     .audio-format-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
     @media(max-width:420px) { .calculator-main { width:calc(100% - 18px); margin-top:18px; } .calculator-card { padding:11px; } .audio-format-row { grid-template-columns:1fr; } }
     /* APPROVED NAVIGATION BAR DESIGN */
@@ -143,8 +142,11 @@
           <div class="audio-panel">
             <label class="audio-label" for="formatSelect" data-i18n="outputFormat">Output Format</label>
             <select class="audio-select" id="formatSelect">
-              <option value="wav">WAV</option>
               <option value="mp3">MP3</option>
+              <option value="wav">WAV</option>
+              <option value="m4a">M4A</option>
+              <option value="aac">AAC</option>
+              <option value="flac">FLAC</option>
             </select>
           </div>
           <div class="audio-panel" id="bitrateWrap" hidden>
@@ -160,7 +162,6 @@
         <button class="audio-action" id="convertButton" type="button" disabled data-i18n="convert">Convert Audio</button>
         <p class="audio-status" id="statusText" role="status" aria-live="polite"></p>
         <a class="audio-action" id="downloadLink" hidden download="converted-audio.wav" data-i18n="download">Download Converted Audio</a>
-        <p class="audio-note" data-i18n="note">Your audio is processed on this device. No audio file is uploaded to a server. WAV output is built in; MP3 export uses an encoder library loaded when needed. Supported input formats depend on your browser.</p>
       </div>
     </section>
   </main>
@@ -198,9 +199,8 @@
       en: {
         back:"Back", title:"Audio Converter", home:"Home", games:"Games", apps:"Apps", wallpapers:"Images", tools:"Tools", islamic:"Islamic",
         about:"About Us", privacy:"Privacy Policy", share:"Share Website", contact:"Contact Us", language:"Language: English",
-        chooseAudio:"Choose Audio File", noFile:"No audio file selected.", outputFormat:"Output Format", quality:"MP3 Quality",
+        chooseAudio:"Choose Audio File", noFile:"No audio file selected.", outputFormat:"Output Format", quality:"Audio Bitrate",
         convert:"Convert Audio", converting:"Converting audio…", download:"Download Converted Audio",
-        note:"Your audio is processed on this device. No audio file is uploaded to a server. WAV output is built in; MP3 export uses an encoder library loaded when needed. Supported input formats depend on your browser.",
         ready:"Ready to convert.", chooseFirst:"Please choose an audio file first.",
         file:"Selected:", size:"File size:", done:"Conversion complete. Download your file below.",
         decodeError:"This audio format could not be decoded by your browser.",
@@ -211,9 +211,8 @@
       ur: {
         back:"واپس", title:"آڈیو کنورٹر", home:"ہوم", games:"گیمز", apps:"ایپس", wallpapers:"تصاویر", tools:"ٹولز", islamic:"اسلامی",
         about:"ہمارے بارے میں", privacy:"رازداری کی پالیسی", share:"ویب سائٹ شیئر کریں", contact:"رابطہ کریں", language:"زبان: اردو",
-        chooseAudio:"آڈیو فائل منتخب کریں", noFile:"ابھی کوئی آڈیو فائل منتخب نہیں۔", outputFormat:"آؤٹ پٹ فارمیٹ", quality:"ایم پی تھری کوالٹی",
+        chooseAudio:"آڈیو فائل منتخب کریں", noFile:"ابھی کوئی آڈیو فائل منتخب نہیں۔", outputFormat:"آؤٹ پٹ فارمیٹ", quality:"آڈیو بٹ ریٹ",
         convert:"آڈیو تبدیل کریں", converting:"آڈیو تبدیل ہو رہی ہے…", download:"تبدیل شدہ آڈیو ڈاؤن لوڈ کریں",
-        note:"آپ کی آڈیو اسی ڈیوائس پر پروسیس ہوتی ہے۔ کوئی فائل سرور پر اپ لوڈ نہیں ہوتی۔ WAV آؤٹ پٹ بلٹ اِن ہے؛ MP3 کے لیے ضرورت کے وقت انکوڈر لائبریری لوڈ ہوتی ہے۔ ان پٹ فارمیٹس کی سپورٹ براؤزر پر منحصر ہے۔",
         ready:"تبدیلی کے لیے تیار۔", chooseFirst:"پہلے آڈیو فائل منتخب کریں۔",
         file:"منتخب فائل:", size:"فائل کا سائز:", done:"تبدیلی مکمل ہوگئی۔ نیچے سے فائل ڈاؤن لوڈ کریں۔",
         decodeError:"آپ کا براؤزر اس آڈیو فارمیٹ کو نہیں کھول سکا۔",
@@ -311,6 +310,60 @@
         document.head.appendChild(script);
       });
     }
+    let ffmpegInstance = null;
+    let ffmpegLoading = null;
+    async function loadFfmpeg() {
+      if (ffmpegInstance) return ffmpegInstance;
+      if (ffmpegLoading) return ffmpegLoading;
+      ffmpegLoading = (async () => {
+        if (!window.FFmpegWASM && !window.FFmpeg) {
+          await new Promise((resolve,reject) => {
+            const script = document.createElement("script");
+            script.src = "https://unpkg.com/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js";
+            script.onload = resolve;
+            script.onerror = () => reject(new Error("FFmpeg library could not be loaded"));
+            document.head.appendChild(script);
+          });
+        }
+        const api = window.FFmpegWASM || window.FFmpeg;
+        if (!api || typeof api.createFFmpeg !== "function") throw new Error("FFmpeg library unavailable");
+        const instance = api.createFFmpeg({
+          log:false,
+          corePath:"https://unpkg.com/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js"
+        });
+        await instance.load();
+        ffmpegInstance = instance;
+        return instance;
+      })();
+      try { return await ffmpegLoading; }
+      catch (error) { ffmpegLoading = null; throw error; }
+    }
+    async function convertWithFfmpeg(file, format) {
+      const ffmpeg = await loadFfmpeg();
+      const inputName = "rde-input-" + Date.now() + "." + ((file.name.split(".").pop() || "audio").replace(/[^a-z0-9]/gi,"") || "audio");
+      const outputName = "rde-output-" + Date.now() + "." + format;
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      ffmpeg.FS("writeFile",inputName,bytes);
+      let args;
+      if (format === "m4a") {
+        args = ["-i",inputName,"-vn","-c:a","aac","-b:a",Number(bitrateSelect.value)+"k","-f","ipod",outputName];
+      } else if (format === "aac") {
+        args = ["-i",inputName,"-vn","-c:a","aac","-b:a",Number(bitrateSelect.value)+"k","-f","adts",outputName];
+      } else {
+        args = ["-i",inputName,"-vn","-c:a","flac","-compression_level","5",outputName];
+      }
+      try {
+        await ffmpeg.run(...args);
+        const data = ffmpeg.FS("readFile",outputName);
+        if (!data || !data.length) throw new Error("empty");
+        return new Blob([data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength)],{
+          type:format === "m4a" ? "audio/mp4" : format === "aac" ? "audio/aac" : "audio/flac"
+        });
+      } finally {
+        try { ffmpeg.FS("unlink",inputName); } catch {}
+        try { ffmpeg.FS("unlink",outputName); } catch {}
+      }
+    }
     async function writeMp3(buffer) {
       await loadMp3Encoder();
       const channels = Math.min(2,buffer.numberOfChannels);
@@ -325,6 +378,7 @@
         const r = right ? right.subarray(i,Math.min(i+blockSize,right.length)) : undefined;
         const encoded = channels === 2 ? encoder.encodeBuffer(l,r) : encoder.encodeBuffer(l);
         if (encoded && encoded.length) chunks.push(new Uint8Array(encoded));
+        if (i && i % (blockSize * 64) === 0) await new Promise(resolve => setTimeout(resolve,0));
       }
       const end = encoder.flush();
       if (end && end.length) chunks.push(new Uint8Array(end));
@@ -348,13 +402,17 @@
         try { decoded = await context.decodeAudioData(bytes.slice(0)); }
         catch { throw new Error("decode"); }
         let blob, extension;
-        if (formatSelect.value === "mp3") {
+        const targetFormat = formatSelect.value;
+        if (targetFormat === "mp3") {
           try { blob = await writeMp3(decoded); }
           catch (error) { if (String(error.message).includes("MP3 encoder")) throw error; throw new Error("mp3"); }
           extension = "mp3";
-        } else {
+        } else if (targetFormat === "wav") {
           blob = writeWav(decoded);
           extension = "wav";
+        } else {
+          blob = await convertWithFfmpeg(selectedFile,targetFormat);
+          extension = targetFormat;
         }
         if (!blob || !blob.size) throw new Error("empty");
         outputUrl = URL.createObjectURL(blob);
@@ -390,7 +448,7 @@
       convertButton.disabled = false;
     });
     formatSelect.addEventListener("change",() => {
-      bitrateWrap.hidden = formatSelect.value !== "mp3";
+      bitrateWrap.hidden = !["mp3","m4a","aac"].includes(formatSelect.value);
       clearOutput();
     });
     convertButton.addEventListener("click",convertAudio);
@@ -427,7 +485,7 @@
       if (outputUrl) URL.revokeObjectURL(outputUrl);
       if (audioContext && audioContext.state !== "closed") audioContext.close();
     });
-    bitrateWrap.hidden = formatSelect.value !== "mp3";
+    bitrateWrap.hidden = !["mp3","m4a","aac"].includes(formatSelect.value);
     applyLanguage();
   })();
   </script>
