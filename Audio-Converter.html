@@ -138,7 +138,7 @@
         <label class="audio-label" for="audioFile" data-i18n="chooseAudio">Choose Audio File</label>
         <input class="audio-file" id="audioFile" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac">
         <p class="audio-info" id="fileInfo" data-i18n="noFile">No audio file selected.</p>
-        <audio class="audio-player" id="audioPreview" controls hidden></audio>
+        <audio class="audio-player" id="audioPreview" controls preload="metadata" hidden></audio>
         <div class="audio-format-row">
           <div class="audio-panel">
             <label class="audio-label" for="formatSelect" data-i18n="outputFormat">Output Format</label>
@@ -341,28 +341,36 @@
     }
     async function convertWithFfmpeg(file, format) {
       const ffmpeg = await loadFfmpeg();
-      const inputName = "rde-input-" + Date.now() + "." + ((file.name.split(".").pop() || "audio").replace(/[^a-z0-9]/gi,"") || "audio");
-      const outputName = "rde-output-" + Date.now() + "." + format;
-      const bytes = new Uint8Array(await file.arrayBuffer());
-      ffmpeg.FS("writeFile",inputName,bytes);
-      let args;
-      if (format === "m4a") {
-        args = ["-i",inputName,"-vn","-c:a","aac","-b:a",Number(bitrateSelect.value)+"k","-f","ipod",outputName];
-      } else if (format === "aac") {
-        args = ["-i",inputName,"-vn","-c:a","aac","-b:a",Number(bitrateSelect.value)+"k","-f","adts",outputName];
-      } else {
-        args = ["-i",inputName,"-vn","-c:a","flac","-compression_level","5",outputName];
-      }
+      const inputName = "input." + ((file.name.split(".").pop() || "audio").replace(/[^a-z0-9]/gi,"") || "audio");
+      const outputName = "output." + format;
+      const mountPoint = "/rde-input";
+      let mounted = false;
       try {
+        ffmpeg.FS("mkdir",mountPoint);
+        ffmpeg.FS("mount",ffmpeg.FS.filesystems.WORKERFS,{files:[file]},mountPoint);
+        mounted = true;
+        let args;
+        if (format === "m4a") {
+          args = ["-threads","1","-i",mountPoint+"/"+inputName,"-vn","-c:a","aac","-b:a",Number(bitrateSelect.value)+"k","-f","ipod",outputName];
+        } else if (format === "aac") {
+          args = ["-threads","1","-i",mountPoint+"/"+inputName,"-vn","-c:a","aac","-b:a",Number(bitrateSelect.value)+"k","-f","adts",outputName];
+        } else {
+          args = ["-threads","1","-i",mountPoint+"/"+inputName,"-vn","-c:a","flac","-compression_level","5",outputName];
+        }
         await ffmpeg.run(...args);
         const data = ffmpeg.FS("readFile",outputName);
         if (!data || !data.length) throw new Error("empty");
-        return new Blob([data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength)],{
+        const output = new Uint8Array(data.length);
+        output.set(data);
+        return new Blob([output],{
           type:format === "m4a" ? "audio/mp4" : format === "aac" ? "audio/aac" : "audio/flac"
         });
       } finally {
-        try { ffmpeg.FS("unlink",inputName); } catch {}
         try { ffmpeg.FS("unlink",outputName); } catch {}
+        if (mounted) {
+          try { ffmpeg.FS("unmount",mountPoint); } catch {}
+        }
+        try { ffmpeg.FS("rmdir",mountPoint); } catch {}
       }
     }
     async function writeMp3(buffer) {
