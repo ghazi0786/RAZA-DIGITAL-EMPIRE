@@ -18,7 +18,7 @@
     .color-tab.active,.color-button.primary{background:linear-gradient(145deg,#e8bd55,#f5d987);color:#061e50}
     .color-panel[hidden]{display:none}
     .color-search{width:100%;min-height:46px;padding:11px 13px;border:1.5px solid #e8bd55;border-radius:9px;background:#fff;color:#14213d;font:inherit}
-    .color-search + .color-search{margin-top:9px}.color-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 2px;color:#fff0b5;font-size:14px}
+    .color-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 2px;color:#fff0b5;font-size:14px}
     .color-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:9px;max-height:520px;overflow:auto;padding:2px}
     .color-item{display:flex;flex-direction:column;gap:7px;min-width:0;padding:8px;border:1px solid rgba(232,189,85,.65);border-radius:9px;background:#08265f;color:#fff;text-align:left;cursor:pointer}
     .color-item.selected{outline:2px solid #fff0b5;background:#164b9c}
@@ -140,7 +140,6 @@
       </div>
       <section class="color-panel" id="libraryPanel">
         <input class="color-search" id="colorSearch" type="search" placeholder="Search color name or HEX code" autocomplete="off">
-        <select class="color-search" id="categoryFilter" aria-label="Filter by color category"><option value="all">All Categories</option></select>
         <div class="color-meta"><span id="colorCount">1,200 Colors</span><span id="selectionCount">0 selected</span></div>
         <div class="color-grid" id="colorGrid"></div>
       </section>
@@ -173,54 +172,23 @@
       ctx.fillStyle = "#000000";
       ctx.fillStyle = name;
       const hex = ctx.fillStyle.toUpperCase();
-      return {name,hex,rgb:[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)),category:"Featured CSS Colors"};
+      return {name,hex,rgb:[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16))};
     });
     const normalizeColor = ([a,b]) => {
       let name,hex;
-      if (/^[0-9a-f]{6}$/i.test(a) && /^#[a-z][a-z '\/-]*$/i.test(b)) { name=b.slice(1).trim(); hex="#"+a; }
+      if (/^[0-9a-f]{6}$/i.test(a) && /^#[a-z][a-z '\/-]*$/i.test(b)) { name=b.slice(1).trim(); hex="#"+a.toUpperCase(); }
       else { name=String(a).replace(/^#/,"").trim(); hex=String(b).toUpperCase(); }
       if (!/^#[0-9A-F]{6}$/.test(hex) || !name) return null;
-      const rgb=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
-      return {name,hex,rgb};
+      return {name,hex,rgb:[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16))};
     };
     const sourceColors = colorData.map(normalizeColor).filter(Boolean);
-    const cssKeys = new Set(cssColors.map(c=>c.name.toLowerCase()));
-    const seen = new Set(cssColors.map(c=>c.name.toLowerCase()+"|"+c.hex));
-    const categoryNames = ["Red & Pink","Orange & Coral","Yellow & Gold","Green","Blue","Purple & Violet","Brown","Black & Gray","White & Cream","Beige & Neutral","Metallic","Pastel","Neon & Fluorescent","Dark & Deep Colors"];
-    function getCategory(c) {
-      const [r,g,b]=c.rgb.map(v=>v/255), max=Math.max(r,g,b), min=Math.min(r,g,b), delta=max-min, l=(max+min)/2;
-      let h=0, sat=0;
-      if(delta){sat=delta/(1-Math.abs(2*l-1));if(max===r)h=60*(((g-b)/delta)%6);else if(max===g)h=60*((b-r)/delta+2);else h=60*((r-g)/delta+4);if(h<0)h+=360;}
-      const n=c.name.toLowerCase();
-      if(/\b(gold|silver|bronze|copper|brass|platinum|metallic)\b/.test(n)) return "Metallic";
-      if(l<0.19) return "Dark & Deep Colors";
-      if(sat<0.09) return l>0.91?"White & Cream":"Black & Gray";
-      if(l>0.88 && sat<0.42) return "White & Cream";
-      if(l>0.78 && sat>0.2) return "Pastel";
-      if(sat>0.86 && l>0.43 && l<0.78) return "Neon & Fluorescent";
-      if(h<15||h>=345) return "Red & Pink";
-      if(h<45) return "Orange & Coral";
-      if(h<70) return "Yellow & Gold";
-      if(h<165) return "Green";
-      if(h<255) return "Blue";
-      if(h<315) return "Purple & Violet";
-      return "Red & Pink";
-    }
-    const extraColors=[];
-    for(const c of sourceColors){
-      const key=c.name.toLowerCase()+"|"+c.hex;
-      if(seen.has(key) || cssKeys.has(c.name.toLowerCase())) continue;
-      seen.add(key);
-      c.category=getCategory(c);
-      extraColors.push(c);
-    }
-    const colors=[...cssColors,...extraColors];
+    const colors = [...cssColors,...sourceColors];
     const selected = new Set();
     let activeTab = "library";
     const hexOf = rgb => "#" + rgb.map(v => Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,"0")).join("").toUpperCase();
     function renderColors() {
       const q = $("colorSearch").value.trim().toLowerCase();
-      const category = $("categoryFilter").value;\n      const filtered = colors.filter(c => (category === "all" || c.category === category) && (c.name.toLowerCase().includes(q) || c.hex.toLowerCase().includes(q)));
+      const filtered = colors.filter(c => c.name.toLowerCase().includes(q) || c.hex.toLowerCase().includes(q));
       $("colorCount").textContent = filtered.length.toLocaleString() + (language === "ur" ? " / " + colors.length.toLocaleString() + " رنگ" : " / " + colors.length.toLocaleString() + " Colors");
       $("selectionCount").textContent = selected.size + (language === "ur" ? " منتخب" : " selected");
       const grid = $("colorGrid");
@@ -263,7 +231,7 @@
     }
     $("libraryTab").addEventListener("click",()=>switchTab("library"));
     $("mixerTab").addEventListener("click",()=>switchTab("mixer"));
-    $("colorSearch").addEventListener("input",renderColors);\n    $("categoryFilter").addEventListener("change",renderColors);
+    $("colorSearch").addEventListener("input",renderColors);
     $("mixButton").addEventListener("click",()=>{
       if (selected.size < 2) { $("colorStatus").textContent = language === "ur" ? "کم از کم 2 رنگ منتخب کریں۔" : "Select at least 2 colors."; return; }
       const chosen = colors.filter(c=>selected.has(c.name));
@@ -298,10 +266,6 @@
       $("languageButton").textContent=t.language;
       document.documentElement.lang=language;
       $("colorSearch").placeholder=language==="ur"?"رنگ کا نام یا HEX کوڈ تلاش کریں":"Search color name or HEX code";
-      const categoryLabels = language==="ur" ? ["تمام کیٹیگریز","مشہور CSS رنگ","سرخ اور گلابی","نارنجی اور مرجانی","پیلا اور سنہری","سبز","نیلا","جامنی اور بنفشی","بھورا","سیاہ اور سرمئی","سفید اور کریم","بیج اور نیوٹرل","دھاتی رنگ","پیسٹل","نیون اور فلوروسینٹ","گہرے رنگ"] : ["All Categories","Featured CSS Colors",...categoryNames];
-      const categoryValues = ["all","Featured CSS Colors",...categoryNames];
-      $("categoryFilter").replaceChildren();
-      categoryValues.forEach((value,i)=>{const option=document.createElement("option");option.value=value;option.textContent=categoryLabels[i];$("categoryFilter").appendChild(option);});
       $("colorHeading").textContent=language==="ur"?"کلر لائبریری":"Color Library";
       $("mixerHint").textContent=language==="ur"?"2 یا زیادہ رنگ منتخب کریں":"Select 2 or more colors";
       $("mixPreview").setAttribute("aria-label",language==="ur"?"مکس کیا گیا رنگ":"Mixed color");
@@ -323,7 +287,8 @@
         else {await navigator.clipboard.writeText(location.href);$("colorStatus").textContent="Page link copied.";}
       } catch {}
     });
-    applyLanguage();\n    renderColors(); renderSelected();
+    applyLanguage();
+    renderColors(); renderSelected();
   })();
   </script>
 </body>
