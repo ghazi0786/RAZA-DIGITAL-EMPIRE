@@ -679,6 +679,34 @@ const glyphs={
 A:["01110","10001","10001","11111","10001","10001","10001"],B:["11110","10001","10001","11110","10001","10001","11110"],C:["01111","10000","10000","10000","10000","10000","01111"],D:["11110","10001","10001","10001","10001","10001","11110"],E:["11111","10000","10000","11110","10000","10000","11111"],F:["11111","10000","10000","11110","10000","10000","10000"],G:["01111","10000","10000","10111","10001","10001","01111"],H:["10001","10001","10001","11111","10001","10001","10001"],I:["11111","00100","00100","00100","00100","00100","11111"],J:["00111","00010","00010","00010","10010","10010","01100"],K:["10001","10010","10100","11000","10100","10010","10001"],L:["10000","10000","10000","10000","10000","10000","11111"],M:["10001","11011","10101","10101","10001","10001","10001"],N:["10001","11001","10101","10011","10001","10001","10001"],O:["01110","10001","10001","10001","10001","10001","01110"],P:["11110","10001","10001","11110","10000","10000","10000"],Q:["01110","10001","10001","10001","10101","10010","01101"],R:["11110","10001","10001","11110","10100","10010","10001"],S:["01111","10000","10000","01110","00001","00001","11110"],T:["11111","00100","00100","00100","00100","00100","00100"],U:["10001","10001","10001","10001","10001","10001","01110"],V:["10001","10001","10001","10001","10001","01010","00100"],W:["10001","10001","10001","10101","10101","10101","01010"],X:["10001","10001","01010","00100","01010","10001","10001"],Y:["10001","10001","01010","00100","00100","00100","00100"],Z:["11111","00001","00010","00100","01000","10000","11111"]," ":["00000","00000","00000","00000","00000","00000","00000"]
 };
 const artEmojis=["❤️","🖤","🤍","💛","🌹","🌷","🌻","🌺","🌸","💐","💎","⭐","🔥","🦋","✨","🍀","💜","💙","🧡","🌈"];
+async function copyArtImage(value,emoji){
+ const cell=30,pad=18,cols=value.length*6-1,rows=7;
+ const imageCanvas=document.createElement("canvas");
+ imageCanvas.width=cols*cell+pad*2;imageCanvas.height=rows*cell+pad*2;
+ const ctx=imageCanvas.getContext("2d");
+ ctx.fillStyle="#08265f";ctx.fillRect(0,0,imageCanvas.width,imageCanvas.height);
+ ctx.strokeStyle="#e8bd55";ctx.lineWidth=3;
+ ctx.beginPath();ctx.roundRect(1.5,1.5,imageCanvas.width-3,imageCanvas.height-3,14);ctx.stroke();
+ ctx.textAlign="center";ctx.textBaseline="middle";ctx.font='24px "Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif';
+ for(let r=0;r<rows;r++){
+  [...value].forEach((ch,index)=>{
+   const pattern=glyphs[ch]||glyphs[" "];
+   for(let c=0;c<5;c++)if(pattern[r][c]==="1"){
+    const x=pad+(index*6+c)*cell+cell/2,y=pad+r*cell+cell/2;
+    ctx.fillText(emoji,x,y);
+   }
+  });
+ }
+ const blob=await new Promise(resolve=>imageCanvas.toBlob(resolve,"image/png"));
+ if(!blob)throw new Error("PNG creation failed");
+ if(navigator.clipboard?.write&&window.ClipboardItem){
+  try{await navigator.clipboard.write([new ClipboardItem({"image/png":blob})]);$("status").textContent=words[language].copied;return}catch(e){}
+ }
+ const url=URL.createObjectURL(blob),link=document.createElement("a");
+ link.href=url;link.download="emoji-letters.png";link.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1500);
+ $("status").textContent=words[language].copied;
+}
 function makeArt(){
  const value=$("artInput").value.toUpperCase().replace(/[^A-Z ]/g,"").slice(0,8);
  if(!value.trim()){$("status").textContent=words[language].artEmpty;return}
@@ -712,7 +740,7 @@ function makeArt(){
    });
   }
   const copy=document.createElement("button");copy.type="button";copy.textContent=words[language].copy;
-  copy.addEventListener("click",()=>copyText(plainRows.join("\n")));
+  copy.addEventListener("click",()=>copyArtImage(value,emoji).catch(()=>{$("status").textContent=words[language].copyFailed}));
   item.append(canvas,copy);results.append(item);
  });
  $("emojiArt").hidden=false;$("status").textContent="";
