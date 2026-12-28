@@ -86,7 +86,7 @@
       audioMerger: "Audio Merger",
       stylishFonts: "Stylish Fonts",
       textToEmoji: "Text to Emoji",
-      onlineTextCase: "Online Text Case",
+      onlineTextCase: "Text Case",
       colorLibrary: "Color Library",
       videoEditor: "Video Editor",
       categoryMessage: "Content in this section will be added soon.",
@@ -609,7 +609,7 @@
       { name: "Image to Video", urdu: "امیج ٹو ویڈیو", words: ["image to video", "photos to video", "pictures to video", "slideshow video", "تصاویر سے ویڈیو", "تصویر سے ویڈیو"], type: "page", url: "Image-to-Video.html" },
       { name: "Audio Merger", urdu: "آڈیو مرجر", words: ["audio merger", "merge audio", "join audio files", "آڈیو مرجر", "آڈیو جوڑیں"], type: "page", url: "Audio-Merger.html" },
       { name: "Text to Emoji", urdu: "ٹیکسٹ ٹو ایموجی", words: ["text to emoji", "emoji text", "emoji letters", "ایموجی", "ٹیکسٹ ٹو ایموجی"], type: "page", url: "Text-to-Emoji.html" },
-      { name: "Online Text Case", urdu: "آن لائن ٹیکسٹ کیس", words: ["online text case", "text case", "uppercase", "lowercase", "title case", "sentence case", "alternating case", "ٹیکسٹ کیس", "بڑے حروف", "چھوٹے حروف"], type: "page", url: "text%20case.html" },
+      { name: "Text Case", urdu: "ٹیکسٹ کیس", words: ["online text case", "text case", "uppercase", "lowercase", "title case", "sentence case", "alternating case", "ٹیکسٹ کیس", "بڑے حروف", "چھوٹے حروف"], type: "page", url: "text%20case.html" },
       { name: "Color Library", urdu: "کلر لائبریری", words: ["color library", "color names", "color codes", "color mixer", "paint colors", "رنگوں کی لائبریری", "رنگوں کے نام", "رنگوں کے کوڈ"], type: "page", url: "Color-Library.html" },
     ];
 
