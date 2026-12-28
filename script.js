@@ -154,7 +154,7 @@
       audioMerger: "آڈیو مرجر",
       stylishFonts: "اسٹائلش فونٹس",
       textToEmoji: "ٹیکسٹ ٹو ایموجی",
-      onlineTextCase: "آن لائن ٹیکسٹ کیس",
+      onlineTextCase: "ٹیکسٹ کیس",
       colorLibrary: "کلر لائبریری",
       videoEditor: "ویڈیو ایڈیٹر",
       categoryMessage: "اس سیکشن کا مواد جلد شامل کیا جائے گا۔",
