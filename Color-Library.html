@@ -27,6 +27,8 @@
     .color-code{font-size:12px;color:#fff0b5}
     .selected-list{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
     .selected-chip{display:flex;align-items:center;gap:7px;padding:6px 9px;border:1px solid #e8bd55;border-radius:7px;background:#08265f;color:#fff;font-size:13px}
+    .chip-remove{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-inline-start:3px;border:1px solid #e8bd55;border-radius:50%;background:transparent;color:#ffd76a;font-size:17px;line-height:1;cursor:pointer;flex:0 0 auto}
+    .chip-remove:hover{background:#e8bd55;color:#08265f}
     .chip-dot{width:19px;height:19px;border:1px solid #fff;border-radius:50%}
     .mix-preview{display:flex;align-items:center;gap:14px;margin-top:16px;padding:13px;border:1.5px solid #e8bd55;border-radius:10px;background:#08265f;color:#fff;flex-wrap:wrap}
     .mix-swatch{width:90px;height:70px;border:1px solid #fff;border-radius:8px;flex:0 0 auto}
@@ -224,7 +226,11 @@
           const chip = document.createElement("span"); chip.className = "selected-chip";
           const dot = document.createElement("span"); dot.className = "chip-dot"; dot.style.backgroundColor = c.hex;
           const label = document.createElement("span"); label.textContent = c.name + " " + c.hex;
-          chip.append(dot,label); list.appendChild(chip);
+          const remove = document.createElement("button"); remove.type = "button"; remove.className = "chip-remove";
+          remove.textContent = "×"; remove.title = language === "ur" ? "انتخاب ختم کریں" : "Remove selection";
+          remove.setAttribute("aria-label",remove.title);
+          remove.addEventListener("click",() => { selected.delete(name); renderColors(); renderSelected(); });
+          chip.append(dot,label,remove); list.appendChild(chip);
         });
       });
       $("selectionCount").textContent = selected.size + (language === "ur" ? " منتخب" : " selected");
