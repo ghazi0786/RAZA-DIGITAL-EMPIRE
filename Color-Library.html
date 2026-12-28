@@ -320,7 +320,7 @@ SOFTWARE.
         mixAmounts.get(color.name) || 1
       ]);
       const mixed = spectral.mix(...weightedColors);
-      const hex = mixed.toString({format:"hex"}).toUpperCase();
+      const hex = mixed.toString().toUpperCase();
       const rgb = [1,3,5].map(i => parseInt(hex.slice(i,i+2),16));
       return {hex,rgb};
     }
