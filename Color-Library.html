@@ -69,7 +69,7 @@
   </nav>
   <main class="color-main">
     <a class="calc-back-link" href="index.html#category-digital-tools" id="backHome">← <span data-i18n="back">Back</span></a>
-    <h2 class="color-heading">Color Library</h2>
+    <h2 class="color-heading" id="colorHeading">Color Library</h2>
     <section class="color-card">
       <div class="color-tabs">
         <button class="color-tab active" id="libraryTab" type="button">Color Library</button>
@@ -81,7 +81,7 @@
         <div class="color-grid" id="colorGrid"></div>
       </section>
       <section class="color-panel" id="mixerPanel" hidden>
-        <div class="color-meta"><span id="mixerCount">0 colors selected</span><span>Select 2 or more colors</span></div>
+        <div class="color-meta"><span id="mixerCount">0 colors selected</span><span id="mixerHint">Select 2 or more colors</span></div>
         <div class="selected-list" id="selectedList"></div>
         <button class="color-button primary" id="mixButton" type="button">Mix Selected Colors</button>
         <div class="mix-preview" id="mixPreview" hidden>
@@ -109,8 +109,8 @@
     function renderColors() {
       const q = $("colorSearch").value.trim().toLowerCase();
       const filtered = colors.filter(c => c.name.toLowerCase().includes(q) || c.hex.toLowerCase().includes(q));
-      $("colorCount").textContent = filtered.length.toLocaleString() + " / " + colors.length.toLocaleString() + " Colors";
-      $("selectionCount").textContent = selected.size + " selected";
+      $("colorCount").textContent = filtered.length.toLocaleString() + (language === "ur" ? " / " + colors.length.toLocaleString() + " رنگ" : " / " + colors.length.toLocaleString() + " Colors");
+      $("selectionCount").textContent = selected.size + (language === "ur" ? " منتخب" : " selected");
       const grid = $("colorGrid");
       grid.replaceChildren();
       filtered.forEach(color => {
@@ -131,7 +131,7 @@
     }
     function renderSelected() {
       const list = $("selectedList"); list.replaceChildren();
-      $("mixerCount").textContent = selected.size + " colors selected";
+      $("mixerCount").textContent = selected.size + (language === "ur" ? " رنگ منتخب" : " colors selected");
       selected.forEach(name => {
         const c = colors.find(x => x.name === name); if (!c) return;
         const chip = document.createElement("span"); chip.className = "selected-chip";
@@ -139,7 +139,7 @@
         const label = document.createElement("span"); label.textContent = c.name + " " + c.hex;
         chip.append(dot,label); list.appendChild(chip);
       });
-      $("selectionCount").textContent = selected.size + " selected";
+      $("selectionCount").textContent = selected.size + (language === "ur" ? " منتخب" : " selected");
     }
     function switchTab(tab) {
       activeTab = tab;
@@ -153,12 +153,12 @@
     $("mixerTab").addEventListener("click",()=>switchTab("mixer"));
     $("colorSearch").addEventListener("input",renderColors);
     $("mixButton").addEventListener("click",()=>{
-      if (selected.size < 2) { $("colorStatus").textContent = "Select at least 2 colors."; return; }
+      if (selected.size < 2) { $("colorStatus").textContent = language === "ur" ? "کم از کم 2 رنگ منتخب کریں۔" : "Select at least 2 colors."; return; }
       const chosen = colors.filter(c=>selected.has(c.name));
       const rgb = [0,1,2].map(i=>Math.round(255 * chosen.reduce((product,c)=>product * (c.rgb[i] / 255),1)));
       const hex = hexOf(rgb);
       $("mixSwatch").style.backgroundColor = hex;
-      $("mixName").textContent = "Mixed Paint Color";
+      $("mixName").textContent = language === "ur" ? "ملا ہوا رنگ" : "Mixed Paint Color";
       $("mixHex").textContent = "HEX: " + hex;
       $("mixRgb").textContent = "RGB: " + rgb.join(", ");
       $("mixPreview").hidden = false;
@@ -166,8 +166,8 @@
     });
     $("copyMix").addEventListener("click",async()=>{
       const value = $("mixHex").textContent.replace("HEX: ","");
-      try { await navigator.clipboard.writeText(value); $("colorStatus").textContent = "HEX copied."; }
-      catch { $("colorStatus").textContent = "Could not copy HEX."; }
+      try { await navigator.clipboard.writeText(value); $("colorStatus").textContent = language === "ur" ? "HEX کوڈ کاپی ہوگیا۔" : "HEX copied."; }
+      catch { $("colorStatus").textContent = language === "ur" ? "HEX کوڈ کاپی نہیں ہوسکا۔" : "Could not copy HEX."; }
     });
     const menuButton = $("menuButton"), menuPanel = $("menuPanel");
     menuButton.addEventListener("click",()=>{menuPanel.hidden=!menuPanel.hidden;menuButton.setAttribute("aria-expanded",String(!menuPanel.hidden));});
@@ -186,9 +186,14 @@
       $("languageButton").textContent=t.language;
       document.documentElement.lang=language;
       $("colorSearch").placeholder=language==="ur"?"رنگ کا نام یا HEX کوڈ تلاش کریں":"Search color name or HEX code";
+      $("colorHeading").textContent=language==="ur"?"کلر لائبریری":"Color Library";
+      $("mixerHint").textContent=language==="ur"?"2 یا زیادہ رنگ منتخب کریں":"Select 2 or more colors";
+      $("mixPreview").setAttribute("aria-label",language==="ur"?"مکس کیا گیا رنگ":"Mixed color");
+      if (!$("mixPreview").hidden) $("mixName").textContent=language==="ur"?"ملا ہوا رنگ":"Mixed Paint Color";
       $("libraryTab").textContent=language==="ur"?"رنگوں کی لائبریری":"Color Library";
       $("mixerTab").textContent=language==="ur"?"رنگ مکس کریں":"Color Mixer";
       $("mixButton").textContent=language==="ur"?"منتخب رنگ مکس کریں":"Mix Selected Colors";
+      $("copyMix").textContent=language==="ur"?"HEX کاپی کریں":"Copy HEX";
     }
     $("languageButton").addEventListener("click",()=>{
       language=language==="en"?"ur":"en";
