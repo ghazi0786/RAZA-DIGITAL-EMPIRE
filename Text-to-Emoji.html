@@ -138,8 +138,8 @@
 const $=id=>document.getElementById(id);
 let language="en";
 const words={
-en:{back:"Back",heading:"Text to Emoji",textTab:"Text to Emoji",artTab:"Emoji Letters",enterText:"Enter Text",enterWord:"Enter Word",generate:"Generate",clear:"Clear",makeArt:"Make Emoji Letters",copy:"Copy",placeholder:"Type a word or sentence",wordPlaceholder:"Type up to 8 English letters",copied:"Copied.",copyFailed:"Could not copy.",empty:"Enter some text first.",artEmpty:"Enter English letters first.",about:"About Us",privacy:"Privacy Policy",share:"Share Website",contact:"Contact Us",home:"Home",games:"Games",apps:"Apps",wallpapers:"Images",tools:"Tools",islamic:"Islamic",language:"Language: English"},
-ur:{back:"واپس",heading:"ٹیکسٹ ٹو ایموجی",textTab:"ٹیکسٹ سے ایموجی",artTab:"ایموجی حروف",enterText:"عبارت لکھیں",enterWord:"لفظ لکھیں",generate:"بنائیں",clear:"صاف کریں",makeArt:"ایموجی حروف بنائیں",copy:"کاپی",placeholder:"لفظ یا جملہ لکھیں",wordPlaceholder:"انگریزی کے 8 حروف تک لکھیں",copied:"کاپی ہوگیا۔",copyFailed:"کاپی نہیں ہو سکا۔",empty:"پہلے عبارت لکھیں۔",artEmpty:"پہلے انگریزی حروف لکھیں۔",about:"ہمارے بارے میں",privacy:"رازداری کی پالیسی",share:"ویب سائٹ شیئر کریں",contact:"رابطہ کریں",home:"ہوم",games:"گیمز",apps:"ایپس",wallpapers:"تصاویر",tools:"ٹولز",islamic:"اسلامی",language:"زبان: اردو"}
+en:{back:"Back",heading:"Text to Emoji",textTab:"Text to Emoji",artTab:"Emoji Letters",enterText:"Enter Text",enterWord:"Enter Word",generate:"Generate",clear:"Clear",makeArt:"Make Emoji Letters",copy:"Copy",placeholder:"Type a word or sentence",wordPlaceholder:"Type up to 8 English letters",copied:"Copied.",copyFailed:"Could not copy.",empty:"Enter some text first.",noCategory:"No matching emoji category found. Try a related word.",artEmpty:"Enter English letters first.",about:"About Us",privacy:"Privacy Policy",share:"Share Website",contact:"Contact Us",home:"Home",games:"Games",apps:"Apps",wallpapers:"Images",tools:"Tools",islamic:"Islamic",language:"Language: English"},
+ur:{back:"واپس",heading:"ٹیکسٹ ٹو ایموجی",textTab:"ٹیکسٹ سے ایموجی",artTab:"ایموجی حروف",enterText:"عبارت لکھیں",enterWord:"لفظ لکھیں",generate:"بنائیں",clear:"صاف کریں",makeArt:"ایموجی حروف بنائیں",copy:"کاپی",placeholder:"لفظ یا جملہ لکھیں",wordPlaceholder:"انگریزی کے 8 حروف تک لکھیں",copied:"کاپی ہوگیا۔",copyFailed:"کاپی نہیں ہو سکا۔",empty:"پہلے عبارت لکھیں۔",noCategory:"اس عبارت سے متعلق ایموجی کیٹیگری نہیں ملی۔ متعلقہ لفظ لکھیں۔",artEmpty:"پہلے انگریزی حروف لکھیں۔",about:"ہمارے بارے میں",privacy:"رازداری کی پالیسی",share:"ویب سائٹ شیئر کریں",contact:"رابطہ کریں",home:"ہوم",games:"گیمز",apps:"ایپس",wallpapers:"تصاویر",tools:"ٹولز",islamic:"اسلامی",language:"زبان: اردو"}
 };
 const themes=[
 {keys:["love","like","heart","romance","محبت","پیار"],icons:["❤️","💖","💕","💘","😍","🥰","💗","💞"]},
@@ -179,9 +179,10 @@ function findTheme(source){const s=source.toLocaleLowerCase();return themes.find
 function buildResults(){
 const source=$("textInput").value.trim();const list=$("emojiResults");list.replaceChildren();
 if(!source){$("status").textContent=words[language].empty;return}
-const theme=findTheme(source);const sets=theme?Array.from({length:20},(_,i)=>Array.from({length:5},(_,j)=>theme.icons[(i+j)%theme.icons.length])):generic;
-for(let i=0;i<20;i++){
-const icons=sets[i]||generic[i%generic.length];const item=document.createElement("article");item.className="text-emoji-result";
+const theme=findTheme(source);if(!theme){$("status").textContent=words[language].noCategory;return}
+const sets=Array.from({length:10},(_,i)=>Array.from({length:5},(_,j)=>theme.icons[(i+j)%theme.icons.length]));
+for(let i=0;i<10;i++){
+const icons=sets[i];const item=document.createElement("article");item.className="text-emoji-result";
 const p=document.createElement("p");p.textContent=icons.join(" ")+"  "+source+"  "+icons.slice().reverse().join(" ");
 const b=document.createElement("button");b.type="button";b.textContent=words[language].copy;b.addEventListener("click",()=>copyText(p.textContent));
 item.append(p,b);list.append(item);
