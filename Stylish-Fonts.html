@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#092f78">
+  <meta name="description" content="Stylish Fonts by RAZA DIGITAL EMPIRE.">
+  <title>Stylish Fonts | RAZA DIGITAL EMPIRE</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="android-back.js" defer></script>
+  <style>
+    .stylish-main { width:min(760px,calc(100% - 24px)); margin:26px auto 38px; }
+    .stylish-heading { display:flex; justify-content:center; align-items:center; gap:12px; margin:0 0 18px; color:#fff0b5; text-align:center; font-size:clamp(24px,5vw,32px); }
+    .stylish-mark { width:42px; height:42px; flex:0 0 42px; }
+    .stylish-card { padding:clamp(14px,3vw,22px); border:2px solid #e8bd55; border-radius:16px; background:linear-gradient(145deg,#0b347e,#061e50); box-shadow:0 8px 24px rgba(0,0,0,.22); }
+    .stylish-input-label { display:block; margin:0 0 8px; color:#fff0b5; font-weight:700; }
+    #fontInput { display:block; width:100%; min-height:54px; padding:13px; border:1.5px solid #e8bd55; border-radius:10px; outline:none; background:#08265f; color:#fff; font:inherit; font-size:17px; }
+    #fontInput:focus { box-shadow:0 0 0 2px rgba(232,189,85,.25); }
+    .stylish-actions { display:flex; justify-content:flex-end; margin-top:10px; }
+    .stylish-button { min-height:40px; padding:9px 15px; border:1px solid #e8bd55; border-radius:8px; background:#08265f; color:#fff0b5; font:inherit; font-weight:700; cursor:pointer; }
+    .stylish-button:active { transform:scale(.98); }
+    .stylish-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:16px; }
+    .font-option { min-width:0; padding:12px; border:1.5px solid rgba(232,189,85,.85); border-radius:10px; background:#08265f; }
+    .font-option-name { margin:0 0 8px; color:#fff0b5; font-size:13px; font-weight:700; }
+    .font-option-output { min-height:42px; margin:0 0 10px; color:#fff; font-size:18px; overflow-wrap:anywhere; word-break:break-word; line-height:1.55; }
+    .font-option .stylish-button { width:100%; min-height:36px; padding:7px 10px; }
+    .stylish-status { min-height:20px; margin:10px 2px 0; color:#fff0b5; font-size:13px; text-align:center; }
+    .stylish-back-link { display:inline-block; margin-bottom:14px; padding:10px 18px; border:1px solid #e8bd55; border-radius:8px; background:#061e50; color:#e8bd55; font:inherit; text-decoration:none; }
+    @media(max-width:520px) { .stylish-list { grid-template-columns:1fr; } }
+    @media(max-width:420px) { .stylish-main { width:calc(100% - 18px); margin-top:18px; } .stylish-card { padding:11px; } }
+    .navigation {
+      background:#F2C230 !important; border:0 !important; min-height:58px !important;
+      padding:5px 6px !important; gap:0 !important; align-items:center !important;
+    }
+    .navigation a {
+      display:flex !important; flex:1 1 0 !important; min-width:0 !important; flex-direction:column !important;
+      align-items:center !important; justify-content:center !important; gap:3px !important; padding:2px 0 !important;
+      border:0 !important; border-radius:0 !important; background:transparent !important; color:#111 !important;
+      font-size:13px !important; font-weight:600 !important; line-height:1.1 !important; white-space:nowrap !important;
+      text-decoration:none !important;
+    }
+    .navigation a::before {
+      display:block; width:27px; height:27px; content:""; background-color:currentColor;
+      -webkit-mask:var(--nav-icon) center / contain no-repeat; mask:var(--nav-icon) center / contain no-repeat; flex:0 0 27px;
+    }
+    .navigation a[data-nav="home"] { --nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 10.5 12 3l9 7.5M5.5 9.5V21h13V9.5M9.5 21v-7h5v7' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+    .navigation a[data-nav="games"] { --nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 8h10a4 4 0 0 1 3.8 5l-1 4a2 2 0 0 1-3.3 1l-2.2-2H9.7l-2.2 2a2 2 0 0 1-3.3-1l-1-4A4 4 0 0 1 7 8Z' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M8 11v4m-2-2h4m6-1h.01M18 14h.01' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
+    .navigation a[data-nav="apps"] { --nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='4' y='4' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='14' y='4' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='4' y='14' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='14' y='14' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E"); }
+    .navigation a[data-nav="wallpapers"] { --nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='4' width='18' height='16' rx='2' fill='none' stroke='%23000' stroke-width='2'/%3E%3Ccircle cx='16' cy='9' r='2' fill='%23000'/%3E%3Cpath d='m4 17 5-5 4 4 2-2 5 5' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+    .navigation a[data-nav="tools"] { --nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 6h4M13 6h8M3 12h10M19 12h2M3 18h2M11 18h10' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'/%3E%3Ccircle cx='10' cy='6' r='3' fill='%23000'/%3E%3Ccircle cx='16' cy='12' r='3' fill='%23000'/%3E%3Ccircle cx='8' cy='18' r='3' fill='%23000'/%3E%3C/svg%3E"); }
+    .navigation a[data-nav="islamic"] { --nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15.5 3.5a9 9 0 1 0 5 15.5A9 9 0 0 1 15.5 3.5Z' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='m18.5 4 .8 2 2 .2-1.6 1.2.5 2-1.7-1.1-1.7 1.1.5-2-1.6-1.2 2-.2Z' fill='%23000'/%3E%3C/svg%3E"); }
+    .navigation a.is-selected,.navigation a[aria-current="page"] { color:#003399 !important; font-weight:600 !important; }
+    .navigation a.is-selected::before,.navigation a[aria-current="page"]::before { background-color:#003399 !important; }
+    .navigation a:hover,.navigation a:focus-visible { background:transparent !important; color:#111 !important; outline:none !important; }
+    .navigation a.is-selected:hover,.navigation a.is-selected:focus-visible,.navigation a[aria-current="page"]:hover,.navigation a[aria-current="page"]:focus-visible { color:#003399 !important; }
+    @media(max-width:600px) { .navigation a { font-size:12px !important; } .navigation a::before { width:26px; height:26px; flex-basis:26px; } }
+    @media(max-width:380px) { .navigation { padding-left:2px !important; padding-right:2px !important; } .navigation a { font-size:13px !important; } .navigation a::before { width:28px; height:28px; flex-basis:28px; } }
+  </style>
+</head>
+<body>
+  <header class="header" id="home">
+    <a class="brand" href="index.html" aria-label="RAZA DIGITAL EMPIRE Home">
+      <div class="brand-logo"><img src="rde-logo.png" alt="RDE Logo" style="display:block;width:70px;height:70px;object-fit:contain;"></div>
+      <div class="brand-text"><h1>RAZA DIGITAL EMPIRE</h1><p>Building a Smarter Digital World</p></div>
+    </a>
+    <div class="header-actions">
+      <button id="menuButton" class="menu-button" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
+      <div id="menuPanel" class="menu-panel" hidden>
+        <button id="languageButton" type="button">Language: English</button>
+        <a href="about.html" data-menu="about">About Us</a>
+        <a href="privacy.html" data-menu="privacy">Privacy Policy</a>
+        <button id="shareButton" data-menu="share" type="button">Share Website</button>
+        <a href="about.html#contact" data-menu="contact">Contact Us</a>
+      </div>
+    </div>
+  </header>
+  <nav class="navigation" aria-label="Main Navigation">
+    <a href="index.html" data-nav="home">Home</a>
+    <a href="index.html#category-online-games" data-nav="games">Games</a>
+    <a href="index.html#category-online-apps" data-nav="apps">Apps</a>
+    <a href="index.html#category-wallpapers" data-nav="wallpapers">Images</a>
+    <a href="index.html#category-digital-tools" data-nav="tools" aria-current="page">Tools</a>
+    <a href="islamic.html" data-nav="islamic">Islamic</a>
+  </nav>
+  <main class="stylish-main">
+    <a class="stylish-back-link" href="index.html#category-digital-tools" id="backHome"><span data-i18n="back">Back</span></a>
+    <h2 class="stylish-heading">
+      <svg class="stylish-mark" viewBox="0 0 100 100" fill="none" stroke="#D4A017" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M26 80V18H52C79 18 78 51 52 51H26M52 51L80 80M80 80Q94 91 93 77Q92 69 83 69"/>
+      </svg>
+      <span data-i18n="heading">Stylish Fonts</span>
+    </h2>
+    <section class="stylish-card">
+      <label class="stylish-input-label" for="fontInput" data-i18n="enterText">Enter Text</label>
+      <input id="fontInput" type="text" autocomplete="off" spellcheck="false" placeholder="Type your text here">
+      <div class="stylish-actions"><button class="stylish-button" id="clearButton" type="button" data-i18n="clear">Clear</button></div>
+      <div class="stylish-list" id="fontList"></div>
+      <p class="stylish-status" id="fontStatus" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+  <footer class="footer">
+    <div class="brand-footer">
+      <div class="footer-logo"><img src="rde-logo.png" alt="RDE Logo" style="display:block;width:70px;height:70px;object-fit:contain;"></div>
+      <h2>RAZA DIGITAL EMPIRE</h2>
+      <p>Building a Smarter Digital World</p>
+    </div>
+    <p class="copyright">© 2026 RAZA DIGITAL EMPIRE. All Rights Reserved.</p>
+  </footer>
+  <script>
+  (() => {
+    "use strict";
+    const $ = id => document.getElementById(id);
+    const input = $("fontInput"), list = $("fontList"), status = $("fontStatus");
+    let language = "en";
+    const words = {
+      en:{back:"Back",heading:"Stylish Fonts",enterText:"Enter Text",placeholder:"Type your text here",clear:"Clear",copy:"Copy",copied:"Copied.",copyFailed:"Could not copy."},
+      ur:{back:"واپس",heading:"اسٹائلش فونٹس",enterText:"عبارت لکھیں",placeholder:"یہاں اپنی عبارت لکھیں",clear:"صاف کریں",copy:"کاپی",copied:"کاپی ہوگیا۔",copyFailed:"کاپی نہیں ہو سکا۔"}
+    };
+    const lower = "abcdefghijklmnopqrstuvwxyz", upper = lower.toUpperCase();
+    const mapAlphabet = (small, caps=small) => value => Array.from(value, ch => {
+      const i = lower.indexOf(ch);
+      if (i >= 0) return Array.from(small)[i] || ch;
+      const j = upper.indexOf(ch);
+      if (j >= 0) return Array.from(caps)[j] || ch;
+      return ch;
+    }).join("");
+    const mapDigits = digits => value => value.replace(/[0-9]/g, ch => digits[Number(ch)] || ch);
+    const wrap = (a,b) => value => a + value + b;
+    const surround = (a,b) => value => Array.from(value).map(ch => ch === " " ? " " : a + ch + b).join("");
+    const combining = mark => value => Array.from(value).map(ch => ch === " " ? ch : ch + mark).join("");
+    const styles = [
+      ["Bold Serif",mapAlphabet("𝐚𝐛𝐜𝐝𝐞𝐟𝐠𝐡𝐢𝐣𝐤𝐥𝐦𝐧𝐨𝐩𝐪𝐫𝐬𝐭𝐮𝐯𝐰𝐱𝐲𝐳","𝐀𝐁𝐂𝐃𝐄𝐅𝐆𝐇𝐈𝐉𝐊𝐋𝐌𝐍𝐎𝐏𝐐𝐑𝐒𝐓𝐔𝐕𝐖𝐗𝐘𝐙")],
+      ["Italic Serif",mapAlphabet("𝑎𝑏𝑐𝑑𝑒𝑓𝑔𝑕𝑖𝑗𝑘𝑙𝑚𝑛𝑜𝑝𝑞𝑟𝑠𝑡𝑢𝑣𝑤𝑥𝑦𝑧","𝐴𝐵𝐶𝐷𝐸𝐹𝐺𝐻𝐼𝐽𝐾𝐿𝑀𝑁𝑂𝑃𝑄𝑅𝑆𝑇𝑈𝑉𝑊𝑋𝑌𝑍")],
+      ["Bold Italic",mapAlphabet("𝒂𝒃𝒄𝒅𝒆𝒇𝒈𝒉𝒊𝒋𝒌𝒍𝒎𝒏𝒐𝒑𝒒𝒓𝒔𝒕𝒖𝒗𝒘𝒙𝒚𝒛","𝑨𝑩𝑪𝑫𝑬𝑭𝑮𝑯𝑰𝑱𝑲𝑳𝑴𝑵𝑶𝑷𝑸𝑹𝑺𝑻𝑼𝑽𝑾𝑿𝒀𝒁")],
+      ["Sans Bold",mapAlphabet("𝗮𝗯𝗰𝗱𝗲𝗳𝗴𝗵𝗶𝗷𝗸𝗹𝗺𝗻𝗼𝗽𝗾𝗿𝘀𝘁𝘂𝘃𝘄𝘅𝘆𝘇","𝗔𝗕𝗖𝗗𝗘𝗙𝗚𝗛𝗜𝗝𝗞𝗟𝗠𝗡𝗢𝗣𝗤𝗥𝗦𝗧𝗨𝗩𝗪𝗫𝗬𝗭")],
+      ["Sans Italic",mapAlphabet("𝘢𝘣𝘤𝘥𝘦𝘧𝘨𝘩𝘪𝘫𝘬𝘭𝘮𝘯𝘰𝘱𝘲𝘳𝘴𝘵𝘶𝘷𝘸𝘹𝘺𝘻","𝘈𝘉𝘊𝘋𝘌𝘍𝘎𝘏𝘐𝘑𝘒𝘓𝘔𝘕𝘖𝘗𝘘𝘙𝘚𝘛𝘜𝘝𝘞𝘟𝘠𝘡")],
+      ["Sans Bold Italic",mapAlphabet("𝙖𝙗𝙘𝙙𝙚𝙛𝙜𝙝𝙞𝙟𝙠𝙡𝙢𝙣𝙤𝙥𝙦𝙧𝙨𝙩𝙪𝙫𝙬𝙭𝙮𝙯","𝘼𝘽𝘾𝘿𝙀𝙁𝙂𝙃𝙄𝙅𝙆𝙇𝙈𝙉𝙊𝙋𝙌𝙍𝙎𝙏𝙐𝙑𝙒𝙓𝙔𝙕")],
+      ["Monospace",mapAlphabet("𝚊𝚋𝚌𝚍𝚎𝚏𝚐𝚑𝚒𝚓𝚔𝚕𝚖𝚗𝚘𝚙𝚚𝚛𝚜𝚝𝚞𝚟𝚠𝚡𝚢𝚣","𝙰𝙱𝙲𝙳𝙴𝙵𝙶𝙷𝙸𝙹𝙺𝙻𝙼𝙽𝙾𝙿𝚀𝚁𝚂𝚃𝚄𝚅𝚆𝚇𝚈𝚉")],
+      ["Double Struck",mapAlphabet("𝕒𝕓𝕔𝕕𝕖𝕗𝕘𝕙𝕚𝕛𝕜𝕝𝕞𝕟𝕠𝕡𝕢𝕣𝕤𝕥𝕦𝕧𝕨𝕩𝕪𝕫","𝔸𝔹ℂ𝔻𝔼𝔽𝔾ℍ𝕀𝕁𝕂𝕃𝕄ℕ𝕆ℙℚℝ𝕊𝕋𝕌𝕍𝕎𝕏𝕐ℤ")],
+      ["Fraktur",mapAlphabet("𝔞𝔟𝔠𝔡𝔢𝔣𝔤𝔥𝔦𝔧𝔨𝔩𝔪𝔫𝔬𝔭𝔮𝔯𝔰𝔱𝔲𝔳𝔴𝔵𝔶𝔷","𝔄𝔅ℭ𝔇𝔈𝔉𝔊ℌℑ𝔍𝔎𝔏𝔐𝔑𝔒𝔓𝔔ℜ𝔖𝔗𝔘𝔙𝔚𝔛𝔜ℨ")],
+      ["Bold Fraktur",mapAlphabet("𝖆𝖇𝖈𝖉𝖊𝖋𝖌𝖍𝖎𝖏𝖐𝖑𝖒𝖓𝖔𝖕𝖖𝖗𝖘𝖙𝖚𝖛𝖜𝖝𝖞𝖟","𝕬𝕭𝕮𝕯𝕰𝕱𝕲𝕳𝕴𝕵𝕶𝕷𝕸𝕹𝕺𝕻𝕼𝕽𝕾𝕿𝖀𝖁𝖂𝖃𝖄𝖅")],
+      ["Script",mapAlphabet("𝒶𝒷𝒸𝒹𝑒𝒻𝑔𝒽𝒾𝒿𝓀𝓁𝓂𝓃𝑜𝓅𝓆𝓇𝓈𝓉𝓊𝓋𝓌𝓍𝓎𝓏","𝒜𝐵𝒞𝒟𝐸𝐹𝒢𝐻𝐼𝒥𝒦𝐿𝑀𝒩𝒪𝒫𝒬𝑅𝒮𝒯𝒰𝒱𝒲𝒳𝒴𝒵")],
+      ["Bold Script",mapAlphabet("𝓪𝓫𝓬𝓭𝓮𝓯𝓰𝓱𝓲𝓳𝓴𝓵𝓶𝓷𝓸𝓹𝓺𝓻𝓼𝓽𝓾𝓿𝔀𝔁𝔂𝔃","𝓐𝓑𝓒𝓓𝓔𝓕𝓖𝓗𝓘𝓙𝓚𝓛𝓜𝓝𝓞𝓟𝓠𝓡𝓢𝓣𝓤𝓥𝓦𝓧𝓨𝓩")],
+      ["Circled",mapAlphabet("ⓐⓑⓒⓓⓔⓕⓖⓗⓘⓙⓚⓛⓜⓝⓞⓟⓠⓡⓢⓣⓤⓥⓦⓧⓨⓩ","ⒶⒷⒸⒹⒺⒻⒼⒽⒾⒿⓀⓁⓂⓃⓄⓅⓆⓇⓈⓉⓊⓋⓌⓍⓎⓏ")],
+      ["Negative Circled",mapAlphabet("🅐🅑🅒🅓🅔🅕🅖🅗🅘🅙🅚🅛🅜🅝🅞🅟🅠🅡🅢🅣🅤🅥🅦🅧🅨🅩","🅐🅑🅒🅓🅔🅕🅖🅗🅘🅙🅚🅛🅜🅝🅞🅟🅠🅡🅢🅣🅤🅥🅦🅧🅨🅩")],
+      ["Squared",mapAlphabet("🄰🄱🄲🄳🄴🄵🄶🄷🄸🄹🄺🄻🄼🄽🄾🄿🅀🅁🅂🅃🅄🅅🅆🅇🅈🅉","🄰🄱🄲🄳🄴🄵🄶🄷🄸🄹🄺🄻🄼🄽🄾🄿🅀🅁🅂🅃🅄🅅🅆🅇🅈🅉")],
+      ["Fullwidth",value=>Array.from(value,ch=>{const c=ch.charCodeAt(0);return c>=33&&c<=126?String.fromCharCode(c+65248):ch;}).join("")],
+      ["Small Caps",mapAlphabet("ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡxʏᴢ","ABCDEFGHIJKLMNOPQRSTUVWXYZ")],
+      ["Superscript",mapAlphabet("ᵃᵇᶜᵈᵉᶠᵍʰⁱʲᵏˡᵐⁿᵒᵖᑫʳˢᵗᵘᵛʷˣʸᶻ","ᴬᴮꟲᴰᴱꟳᴳᴴᴵᴶᴷᴸᴹᴺᴼᴾꟴᴿˢᵀᵁⱽᵂˣʸᶻ")],
+      ["Subscript",mapAlphabet("ₐ♭꜀ᑯₑբɡₕᵢⱼₖₗₘₙₒₚᵩᵣₛₜᵤᵥwₓᵧz","ABCDEFGHIJKLMNOPQRSTUVWXYZ")],
+      ["Upside Down",mapAlphabet("ɐqɔpǝɟƃɥᴉɾʞןɯuodbɹsʇnʌʍxʎz","∀𐐒ƆᗡƎℲפHIſꓘ˥WNOԀΌᴚS⊥∩ΛMX⅄Z")],
+      ["Reverse Text",value=>Array.from(value).reverse().join("")],
+      ["Wide Spacing",value=>Array.from(value).join(" ")],
+      ["Dotted Letters",combining("\u0307")],
+      ["Strikethrough",combining("\u0336")],
+      ["Underline",combining("\u0332")],
+      ["Double Underline",combining("\u0333")],
+      ["Overline",combining("\u0305")],
+      ["Tilde Letters",combining("\u0303")],
+      ["Heart Frame",wrap("♥ "," ♥")],
+      ["Star Frame",wrap("★ "," ★")],
+      ["Diamond Frame",wrap("◆ "," ◆")],
+      ["Flower Frame",wrap("❀ "," ❀")],
+      ["Curly Frame",wrap("꧁ "," ꧂")],
+      ["Royal Frame",wrap("♛ "," ♛")],
+      ["Arrow Frame",wrap("➳ "," ➳")],
+      ["Sparkle Frame",wrap("✧･ﾟ: "," :･ﾟ✧")],
+      ["Bracket Style",wrap("『 "," 』")],
+      ["Angle Style",wrap("《 "," 》")],
+      ["Double Brackets",wrap("〘 "," 〙")],
+      ["Parenthesized",surround("("," )")],
+      ["Dot Separated",value=>Array.from(value).join(" • ")],
+      ["Star Separated",value=>Array.from(value).join(" ★ ")],
+      ["Wave Style",wrap("〜 "," 〜")],
+      ["Bullet Style",wrap("•° "," °•")],
+      ["Crown Style",wrap("♕ "," ♕")],
+      ["Music Style",wrap("♫ "," ♫")],
+      ["Keycap Style",value=>Array.from(value).map(ch=>/[0-9]/.test(ch)?ch+"️⃣":ch).join("")],
+      ["Regional Letters",value=>value.replace(/[A-Za-z]/g,ch=>String.fromCodePoint(0x1F1E6+ch.toUpperCase().charCodeAt(0)-65))],
+      ["Zalgo Light",value=>Array.from(value).map(ch=>ch===" "?ch:ch+"\u0334\u0307").join("")],
+      ["Zalgo Wave",value=>Array.from(value).map(ch=>ch===" "?ch:ch+"\u0330\u0303").join("")],
+      ["Decorative Stars",value=>"✦ "+Array.from(value).join(" ✦ ")+" ✦"],
+      ["Decorative Hearts",value=>"♡ "+Array.from(value).join(" ♥ ")+" ♡"],
+      ["Gothic Frame",wrap("༺ "," ༻")],
+      ["Elegant Frame",wrap("༄ "," ༄")]
+    ];
+    const names = styles.map((style,index)=>style[0]);
+    function render() {
+      const source = input.value;
+      list.replaceChildren();
+      styles.forEach(([name,transform],index)=>{
+        const item = document.createElement("article");
+        item.className = "font-option";
+        const title = document.createElement("h3");
+        title.className = "font-option-name";
+        title.textContent = (index+1)+". "+name;
+        const output = document.createElement("p");
+        output.className = "font-option-output";
+        output.textContent = source ? transform(source) : "";
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "stylish-button";
+        button.textContent = words[language].copy;
+        button.addEventListener("click",async()=>{
+          if (!input.value) return;
+          try {
+            await navigator.clipboard.writeText(transform(input.value));
+            status.textContent = words[language].copied;
+          } catch {
+            status.textContent = words[language].copyFailed;
+          }
+        });
+        item.append(title,output,button);
+        list.appendChild(item);
+      });
+    }
+    function applyLanguage() {
+      document.querySelectorAll("[data-i18n]").forEach(el=>{
+        const key=el.dataset.i18n;
+        if(words[language][key]) el.textContent=words[language][key];
+      });
+      input.placeholder=words[language].placeholder;
+      document.documentElement.lang=language;
+      document.documentElement.dir=language==="ur"?"rtl":"ltr";
+      $("languageButton").textContent=language==="ur"?"زبان: اردو":"Language: English";
+      document.querySelectorAll("[data-nav]").forEach(el=>{
+        const key=el.dataset.nav;
+        const labels={en:{home:"Home",games:"Games",apps:"Apps",wallpapers:"Images",tools:"Tools",islamic:"Islamic"},ur:{home:"ہوم",games:"گیمز",apps:"ایپس",wallpapers:"تصاویر",tools:"ٹولز",islamic:"اسلامی"}};
+        el.textContent=labels[language][key];
+      });
+      document.querySelectorAll("[data-menu]").forEach(el=>{
+        const key=el.dataset.menu;
+        const labels={en:{about:"About Us",privacy:"Privacy Policy",share:"Share Website",contact:"Contact Us"},ur:{about:"ہمارے بارے میں",privacy:"رازداری کی پالیسی",share:"ویب سائٹ شیئر کریں",contact:"رابطہ کریں"}};
+        el.textContent=labels[language][key];
+      });
+      render();
+    }
+    input.addEventListener("input",()=>{status.textContent="";render();});
+    $("clearButton").addEventListener("click",()=>{input.value="";status.textContent="";render();input.focus();});
+    const menuButton=$("menuButton"),menuPanel=$("menuPanel");
+    menuButton.addEventListener("click",()=>{
+      menuPanel.hidden=!menuPanel.hidden;
+      menuButton.setAttribute("aria-expanded",String(!menuPanel.hidden));
+    });
+    document.addEventListener("click",event=>{
+      if(!menuPanel.hidden&&!menuPanel.contains(event.target)&&!menuButton.contains(event.target)){
+        menuPanel.hidden=true;menuButton.setAttribute("aria-expanded","false");
+      }
+    });
+    $("languageButton").addEventListener("click",()=>{
+      language=language==="en"?"ur":"en";
+      try{localStorage.setItem("rde-language",language);}catch{}
+      applyLanguage();menuPanel.hidden=true;menuButton.setAttribute("aria-expanded","false");
+    });
+    $("shareButton").addEventListener("click",async()=>{
+      menuPanel.hidden=true;
+      const url=window.location.href;
+      try{
+        if(navigator.share) await navigator.share({title:"Stylish Fonts",text:"Stylish Fonts by RAZA DIGITAL EMPIRE",url});
+        else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);status.textContent=language==="ur"?"لنک کاپی ہوگیا۔":"Page link copied.";}
+        else window.prompt("Copy page link:",url);
+      }catch(error){if(error.name!=="AbortError")status.textContent=language==="ur"?"شیئر نہیں ہو سکا۔":"Sharing failed.";}
+    });
+    try{language=localStorage.getItem("rde-language")==="ur"?"ur":"en";}catch{}
+    applyLanguage();
+  })();
+  </script>
+</body>
+</html>
