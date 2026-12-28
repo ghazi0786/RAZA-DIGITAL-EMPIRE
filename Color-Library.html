@@ -169,12 +169,15 @@
         const cssNames = "aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen darkslateblue darkslategray darkslategrey darkturquoise darkviolet deeppink deepskyblue dimgray dimgrey dodgerblue firebrick floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray green greenyellow grey honeydew hotpink indianred indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen lightskyblue lightslategray lightslategrey lightsteelblue lightyellow lime limegreen linen magenta maroon mediumaquamarine mediumblue mediumorchid mediumpurple mediumseagreen mediumslateblue mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream mistyrose moccasin navajowhite navy oldlace olive olivedrab orange orangered orchid palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff peru pink plum powderblue purple rebeccapurple red rosybrown royalblue saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue slateblue slategray slategrey snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white whitesmoke yellow yellowgreen".split(" ");
     const canvas = document.createElement("canvas");
     const ctx = canvas.getContext("2d");
-    const cssColors = cssNames.map(name => {
+    const cssColorGroups = new Map();
+    cssNames.forEach(name => {
       ctx.fillStyle = "#000000";
       ctx.fillStyle = name;
       const hex = ctx.fillStyle.toUpperCase();
-      return {name,hex,rgb:[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16))};
+      if (cssColorGroups.has(hex)) cssColorGroups.get(hex).name += " / " + name;
+      else cssColorGroups.set(hex,{name,hex,rgb:[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16))});
     });
+    const cssColors = [...cssColorGroups.values()];
     const normalizeColor = ([a,b]) => {
       let name,hex;
       if (/^[0-9a-f]{6}$/i.test(a) && /^#[a-z][a-z '\/-]*$/i.test(b)) { name=b.slice(1).trim(); hex="#"+a.toUpperCase(); }
@@ -182,7 +185,8 @@
       if (!/^#[0-9A-F]{6}$/.test(hex) || !name) return null;
       return {name,hex,rgb:[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16))};
     };
-    const sourceColors = colorData.map(normalizeColor).filter(Boolean);
+    const cssHexes = new Set(cssColors.map(color => color.hex));
+    const sourceColors = colorData.map(normalizeColor).filter(color => color && !cssHexes.has(color.hex));
     const colors = [...cssColors,...sourceColors];
     const selected = new Set();
     let activeTab = "library";
