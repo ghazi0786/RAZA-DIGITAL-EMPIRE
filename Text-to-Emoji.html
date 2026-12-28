@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#092f78">
+<meta name="description" content="Text to Emoji by RAZA DIGITAL EMPIRE.">
+<title>Text to Emoji | RAZA DIGITAL EMPIRE</title>
+<link rel="stylesheet" href="style.css">
+<script src="android-back.js" defer></script>
+<style>
+.text-emoji-main{width:min(760px,calc(100% - 24px));margin:26px auto 38px}
+.text-emoji-heading{margin:0 0 18px;color:#fff0b5;text-align:center;font-size:clamp(24px,5vw,32px)}
+.text-emoji-card{padding:clamp(14px,3vw,24px);border:2px solid #e8bd55;border-radius:16px;background:linear-gradient(145deg,#0b347e,#061e50);box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.text-emoji-back{display:inline-block;margin-bottom:14px;padding:10px 18px;border:1px solid #e8bd55;border-radius:8px;background:#061e50;color:#e8bd55;font:inherit;text-decoration:none}
+.text-emoji-tabs{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:16px}
+.text-emoji-tab,.text-emoji-button{min-height:42px;padding:9px 13px;border:1px solid #e8bd55;border-radius:8px;background:#08265f;color:#fff0b5;font:inherit;font-weight:700;cursor:pointer}
+.text-emoji-tab[aria-selected="true"]{background:linear-gradient(145deg,#e8bd55,#f5d987);color:#061e50}
+.text-emoji-panel[hidden]{display:none}
+.text-emoji-label{display:block;margin:4px 0 8px;color:#fff0b5;font-weight:700}
+.text-emoji-input{display:block;width:100%;min-height:48px;padding:11px 12px;border:1.5px solid #e8bd55;border-radius:9px;background:#08265f;color:#fff;font:inherit;font-size:16px;box-sizing:border-box}
+.text-emoji-actions{display:flex;gap:9px;margin-top:10px}
+.text-emoji-button{flex:1}
+.text-emoji-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:15px}
+.text-emoji-result{min-width:0;padding:11px;border:1px solid rgba(232,189,85,.8);border-radius:9px;background:#08265f;color:#fff;overflow-wrap:anywhere}
+.text-emoji-result p{margin:0 0 9px;min-height:32px;font-size:19px;line-height:1.5}
+.text-emoji-result button{width:100%;min-height:34px;padding:6px;border:1px solid #e8bd55;border-radius:7px;background:#0b347e;color:#fff0b5;font:inherit;font-weight:700}
+.text-emoji-status{min-height:20px;margin:10px 2px 0;color:#fff0b5;font-size:13px;text-align:center}
+.text-emoji-art{margin-top:14px;padding:12px;border:1px solid rgba(232,189,85,.8);border-radius:9px;background:#08265f;color:#fff;overflow-x:auto;text-align:center}
+.text-emoji-art pre{display:inline-block;margin:0;font-family:monospace;font-size:clamp(9px,2.1vw,15px);line-height:1.05;white-space:pre}
+.text-emoji-art button{display:block;width:100%;margin-top:12px}
+.navigation{background:#F2C230!important;border:0!important;min-height:58px!important;padding:5px 6px!important;gap:0!important;align-items:center!important}
+.navigation a{display:flex!important;flex:1 1 0!important;min-width:0!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;padding:2px 0!important;border:0!important;border-radius:0!important;background:transparent!important;color:#111!important;font-size:13px!important;font-weight:600!important;line-height:1.1!important;white-space:nowrap!important;text-decoration:none!important}
+.navigation a::before{display:block;width:27px;height:27px;content:"";background-color:currentColor;-webkit-mask:var(--nav-icon) center/contain no-repeat;mask:var(--nav-icon) center/contain no-repeat;flex:0 0 27px}
+.navigation a[data-nav="home"]{--nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 10.5 12 3l9 7.5M5.5 9.5V21h13V9.5M9.5 21v-7h5v7' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.navigation a[data-nav="games"]{--nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 8h10a4 4 0 0 1 3.8 5l-1 4a2 2 0 0 1-3.3 1l-2.2-2H9.7l-2.2 2a2 2 0 0 1-3.3-1l-1-4A4 4 0 0 1 7 8Z' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E")}
+.navigation a[data-nav="apps"]{--nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='4' y='4' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='14' y='4' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='4' y='14' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='14' y='14' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E")}
+.navigation a[data-nav="wallpapers"]{--nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='4' width='18' height='16' rx='2' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E")}
+.navigation a[data-nav="tools"]{--nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 6h4M13 6h8M3 12h10M19 12h2M3 18h2M11 18h10' fill='none' stroke='%23000' stroke-width='2.2'/%3E%3C/svg%3E")}
+.navigation a[data-nav="islamic"]{--nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15.5 3.5a9 9 0 1 0 5 15.5A9 9 0 0 1 15.5 3.5Z' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E")}
+.navigation a[aria-current="page"]{color:#003399!important}
+.navigation a[aria-current="page"]::before{background-color:#003399!important}
+@media(max-width:600px){.navigation a{font-size:12px!important}.navigation a::before{width:26px;height:26px;flex-basis:26px}}
+@media(max-width:520px){.text-emoji-results{grid-template-columns:1fr}}
+@media(max-width:420px){.text-emoji-main{width:calc(100% - 18px);margin-top:18px}.text-emoji-card{padding:11px}}
+</style>
+</head>
+<body>
+<header class="header" id="home">
+<a class="brand" href="index.html" aria-label="RAZA DIGITAL EMPIRE Home"><div class="brand-logo"><img src="rde-logo.png" alt="RDE Logo" style="display:block;width:70px;height:70px;object-fit:contain;"></div><div class="brand-text"><h1>RAZA DIGITAL EMPIRE</h1><p>Building a Smarter Digital World</p></div></a>
+<div class="header-actions"><button id="menuButton" class="menu-button" type="button" aria-label="Open menu" aria-expanded="false">☰</button><div id="menuPanel" class="menu-panel" hidden><button id="languageButton" type="button">Language: English</button><a href="about.html" data-menu="about">About Us</a><a href="privacy.html" data-menu="privacy">Privacy Policy</a><button id="shareButton" data-menu="share" type="button">Share Website</button><a href="about.html#contact" data-menu="contact">Contact Us</a></div></div>
+</header>
+<nav class="navigation" aria-label="Main Navigation"><a href="index.html" data-nav="home">Home</a><a href="index.html#category-online-games" data-nav="games">Games</a><a href="index.html#category-online-apps" data-nav="apps">Apps</a><a href="index.html#category-wallpapers" data-nav="wallpapers">Images</a><a href="index.html#category-digital-tools" data-nav="tools" aria-current="page">Tools</a><a href="islamic.html" data-nav="islamic">Islamic</a></nav>
+<main class="text-emoji-main">
+<a class="text-emoji-back" href="index.html#category-digital-tools" id="backHome">← <span data-i18n="back">Back</span></a>
+<h2 class="text-emoji-heading" data-i18n="heading">Text to Emoji</h2>
+<section class="text-emoji-card">
+<div class="text-emoji-tabs" role="tablist"><button class="text-emoji-tab" id="textTab" type="button" role="tab" aria-selected="true" data-i18n="textTab">Text to Emoji</button><button class="text-emoji-tab" id="artTab" type="button" role="tab" aria-selected="false" data-i18n="artTab">Emoji Letters</button></div>
+<div class="text-emoji-panel" id="textPanel">
+<label class="text-emoji-label" for="textInput" data-i18n="enterText">Enter Text</label><input class="text-emoji-input" id="textInput" type="text" autocomplete="off" placeholder="Type a word or sentence">
+<div class="text-emoji-actions"><button class="text-emoji-button" id="generateButton" type="button" data-i18n="generate">Generate</button><button class="text-emoji-button" id="clearTextButton" type="button" data-i18n="clear">Clear</button></div>
+<div class="text-emoji-results" id="emojiResults"></div>
+</div>
+<div class="text-emoji-panel" id="artPanel" hidden>
+<label class="text-emoji-label" for="artInput" data-i18n="enterWord">Enter Word</label><input class="text-emoji-input" id="artInput" type="text" maxlength="8" autocomplete="off" placeholder="Type up to 8 English letters">
+<div class="text-emoji-actions"><button class="text-emoji-button" id="makeArtButton" type="button" data-i18n="makeArt">Make Emoji Letters</button><button class="text-emoji-button" id="clearArtButton" type="button" data-i18n="clear">Clear</button></div>
+<div class="text-emoji-art" id="emojiArt" hidden><pre id="artOutput"></pre><button class="text-emoji-button" id="copyArtButton" type="button" data-i18n="copy">Copy</button></div>
+</div>
+<p class="text-emoji-status" id="status" role="status" aria-live="polite"></p>
+</section>
+</main>
+<footer class="footer"><div class="brand-footer"><div class="footer-logo"><img src="rde-logo.png" alt="RDE Logo" style="display:block;width:70px;height:70px;object-fit:contain;"></div><h2>RAZA DIGITAL EMPIRE</h2><p>Building a Smarter Digital World</p></div><p class="copyright">© 2026 RAZA DIGITAL EMPIRE. All Rights Reserved.</p></footer>
+<script>
+(()=>{
+"use strict";
+const $=id=>document.getElementById(id);
+let language="en";
+const words={
+en:{back:"Back",heading:"Text to Emoji",textTab:"Text to Emoji",artTab:"Emoji Letters",enterText:"Enter Text",enterWord:"Enter Word",generate:"Generate",clear:"Clear",makeArt:"Make Emoji Letters",copy:"Copy",placeholder:"Type a word or sentence",wordPlaceholder:"Type up to 8 English letters",copied:"Copied.",copyFailed:"Could not copy.",empty:"Enter some text first.",artEmpty:"Enter English letters first.",about:"About Us",privacy:"Privacy Policy",share:"Share Website",contact:"Contact Us",home:"Home",games:"Games",apps:"Apps",wallpapers:"Images",tools:"Tools",islamic:"Islamic",language:"Language: English"},
+ur:{back:"واپس",heading:"ٹیکسٹ ٹو ایموجی",textTab:"ٹیکسٹ سے ایموجی",artTab:"ایموجی حروف",enterText:"عبارت لکھیں",enterWord:"لفظ لکھیں",generate:"بنائیں",clear:"صاف کریں",makeArt:"ایموجی حروف بنائیں",copy:"کاپی",placeholder:"لفظ یا جملہ لکھیں",wordPlaceholder:"انگریزی کے 8 حروف تک لکھیں",copied:"کاپی ہوگیا۔",copyFailed:"کاپی نہیں ہو سکا۔",empty:"پہلے عبارت لکھیں۔",artEmpty:"پہلے انگریزی حروف لکھیں۔",about:"ہمارے بارے میں",privacy:"رازداری کی پالیسی",share:"ویب سائٹ شیئر کریں",contact:"رابطہ کریں",home:"ہوم",games:"گیمز",apps:"ایپس",wallpapers:"تصاویر",tools:"ٹولز",islamic:"اسلامی",language:"زبان: اردو"}
+};
+const themes=[
+{keys:["love","like","heart","romance","محبت","پیار"],icons:["❤️","💖","💕","💘","😍","🥰","💗","💞"]},
+{keys:["happy","joy","glad","خوش","خوشی"],icons:["😊","😄","😁","🥳","🌈","✨","💛","😃"]},
+{keys:["birthday","سالگرہ"],icons:["🎂","🎉","🥳","🎈","🎁","🍰","🕯️","🎊"]},
+{keys:["morning","صبح"],icons:["🌞","☀️","☕","🌸","🐦","🌼","✨","🌻"]},
+{keys:["thank","thanks","شکریہ"],icons:["🙏","💐","❤️","🤗","🌹","✨","💝","😊"]},
+{keys:["sad","sorry","غم","اداس"],icons:["😢","💔","🥺","🌧️","😔","🫂","💙","🕊️"]},
+{keys:["goodbye","bye","الوداع"],icons:["👋","🌸","💙","🕊️","✨","🤗","🌷","💫"]},
+{keys:["congrat","مبارک"],icons:["🎉","🥳","🏆","👏","🎊","🌟","🥂","💐"]},
+{keys:["food","eat","hungry","کھانا"],icons:["🍕","🍔","🍟","😋","🍰","🍓","🍉","🍩"]},
+{keys:["travel","trip","سفر"],icons:["✈️","🌍","🧳","🚗","🏝️","🗺️","📸","🌅"]},
+{keys:["work","office","کام"],icons:["💼","💻","📈","📝","⏰","🎯","🤝","⭐"]},
+{keys:["study","exam","تعلیم","پڑھائی"],icons:["📚","✏️","🎓","🧠","📝","💡","🏅","📖"]},
+{keys:["music","song","گانا"],icons:["🎵","🎶","🎧","🎤","🎸","🥁","🎹","💃"]},
+{keys:["party","جشن"],icons:["🎉","🥳","🎊","🪩","🎈","🍾","💃","🕺"]},
+{keys:["beautiful","beauty","خوبصورت"],icons:["🌹","🌷","✨","💎","🦋","🌸","💖","🌺"]},
+{keys:["pray","dua","اللہ","دعا"],icons:["🤲","🕌","📿","🌙","✨","💚","🤍","🕋"]},
+{keys:["football","cricket","game","کھیل"],icons:["⚽","🏏","🏆","🥇","🎮","🔥","👏","💪"]},
+{keys:["rain","بارش"],icons:["🌧️","☔","🌈","💧","⛈️","🌦️","☁️","🌿"]},
+{keys:["night","رات"],icons:["🌙","⭐","🌌","✨","🦉","💤","🌠","🌃"]},
+{keys:["success","win","کامیابی"],icons:["🏆","🥇","🎯","🚀","💪","🌟","👏","🔥"]}
+];
+const generic=[
+["✨","💫","🌟","⭐","💖","🌈","🦋","🌸"],["😊","🥰","😍","🤗","😎","😇","🤩","😉"],
+["💎","🎀","🌹","🌷","🌺","🌻","🍀","🪄"],["🔥","⚡","💥","🚀","🎯","🏅","👑","💯"],
+["💙","💚","💛","🧡","💜","🤍","❤️","🩷"],["🌍","☀️","🌙","☁️","🌈","🌊","🌴","🌅"],
+["🎉","🎊","🎁","🎈","🎵","🎶","📸","💌"],["👏","🙌","🤝","🙏","💪","🫶","🫂","👋"],
+["🐼","🐱","🐶","🦊","🐻","🐨","🦄","🐥"],["🍓","🍒","🍉","🍍","🍭","🍩","🍫","🧁"],
+["☕","🍵","🥤","🍪","🍰","🍯","🥐","🍬"],["📚","💡","📝","✏️","💻","📱","⌚","🔔"],
+["🏖️","🏝️","✈️","🚗","🚲","🗺️","🧳","🌄"],["🎮","🎧","🎤","🎸","⚽","🏀","🏏","🏆"],
+["🌿","🍃","🌼","🌱","🌳","🌵","🍁","🍂"],["💌","💝","💐","💍","🕊️","🪷","🪻","🦢"],
+["😄","😁","😃","😆","🥳","🤩","😋","😺"],["🧡","💛","💚","💙","💜","❤️","🩵","🩷"],
+["🌠","☄️","🌌","🌃","🌆","🌇","🌄","🌅"],["🔆","✨","🪄","💫","🌟","⭐","⚡","🔥"]
+];
+function findTheme(source){const s=source.toLocaleLowerCase();return themes.find(t=>t.keys.some(k=>s.includes(k)))}
+function buildResults(){
+const source=$("textInput").value.trim();const list=$("emojiResults");list.replaceChildren();
+if(!source){$("status").textContent=words[language].empty;return}
+const theme=findTheme(source);const sets=theme?Array.from({length:20},(_,i)=>Array.from({length:5},(_,j)=>theme.icons[(i+j)%theme.icons.length])):generic;
+for(let i=0;i<20;i++){
+const icons=sets[i]||generic[i%generic.length];const item=document.createElement("article");item.className="text-emoji-result";
+const p=document.createElement("p");p.textContent=icons.join(" ")+"  "+source+"  "+icons.slice().reverse().join(" ");
+const b=document.createElement("button");b.type="button";b.textContent=words[language].copy;b.addEventListener("click",()=>copyText(p.textContent));
+item.append(p,b);list.append(item);
+}
+$("status").textContent="";
+}
+function copyText(value){if(navigator.clipboard?.writeText){navigator.clipboard.writeText(value).then(()=>{$("status").textContent=words[language].copied}).catch(()=>{$("status").textContent=words[language].copyFailed})}else{$("status").textContent=words[language].copyFailed}}
+const glyphs={
+A:["01110","10001","10001","11111","10001","10001","10001"],B:["11110","10001","10001","11110","10001","10001","11110"],C:["01111","10000","10000","10000","10000","10000","01111"],D:["11110","10001","10001","10001","10001","10001","11110"],E:["11111","10000","10000","11110","10000","10000","11111"],F:["11111","10000","10000","11110","10000","10000","10000"],G:["01111","10000","10000","10111","10001","10001","01111"],H:["10001","10001","10001","11111","10001","10001","10001"],I:["11111","00100","00100","00100","00100","00100","11111"],J:["00111","00010","00010","00010","10010","10010","01100"],K:["10001","10010","10100","11000","10100","10010","10001"],L:["10000","10000","10000","10000","10000","10000","11111"],M:["10001","11011","10101","10101","10001","10001","10001"],N:["10001","11001","10101","10011","10001","10001","10001"],O:["01110","10001","10001","10001","10001","10001","01110"],P:["11110","10001","10001","11110","10000","10000","10000"],Q:["01110","10001","10001","10001","10101","10010","01101"],R:["11110","10001","10001","11110","10100","10010","10001"],S:["01111","10000","10000","01110","00001","00001","11110"],T:["11111","00100","00100","00100","00100","00100","00100"],U:["10001","10001","10001","10001","10001","10001","01110"],V:["10001","10001","10001","10001","10001","01010","00100"],W:["10001","10001","10001","10101","10101","10101","01010"],X:["10001","10001","01010","00100","01010","10001","10001"],Y:["10001","10001","01010","00100","00100","00100","00100"],Z:["11111","00001","00010","00100","01000","10000","11111"]," ":["00000","00000","00000","00000","00000","00000","00000"]
+};
+function makeArt(){
+const value=$("artInput").value.toUpperCase().replace(/[^A-Z ]/g,"").slice(0,8);if(!value.trim()){$("status").textContent=words[language].artEmpty;return}
+const rows=Array.from({length:7},(_,r)=>Array.from(value,ch=>(glyphs[ch]||glyphs[" "])[r].replace(/1/g,"💛").replace(/0/g,"　")).join("　")).join("\n");
+$("artOutput").textContent=rows;$("emojiArt").hidden=false;$("status").textContent="";
+}
+function switchTab(which){const text=which==="text";$("textPanel").hidden=!text;$("artPanel").hidden=text;$("textTab").setAttribute("aria-selected",String(text));$("artTab").setAttribute("aria-selected",String(!text));$("status").textContent=""}
+function applyLanguage(){
+const w=words[language];document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(w[k])el.textContent=w[k]});
+$("textInput").placeholder=w.placeholder;$("artInput").placeholder=w.wordPlaceholder;$("languageButton").textContent=w.language;
+document.documentElement.lang=language;document.documentElement.dir=language==="ur"?"rtl":"ltr";
+const nav={home:"home",games:"games",apps:"apps",wallpapers:"wallpapers",tools:"tools",islamic:"islamic"};document.querySelectorAll("[data-nav]").forEach(el=>el.textContent=w[nav[el.dataset.nav]]);
+document.querySelectorAll("[data-menu]").forEach(el=>el.textContent=w[el.dataset.menu]);
+}
+$("textTab").addEventListener("click",()=>switchTab("text"));$("artTab").addEventListener("click",()=>switchTab("art"));
+$("generateButton").addEventListener("click",buildResults);$("textInput").addEventListener("keydown",e=>{if(e.key==="Enter")buildResults()});
+$("clearTextButton").addEventListener("click",()=>{$("textInput").value="";$("emojiResults").replaceChildren();$("status").textContent=""});
+$("makeArtButton").addEventListener("click",makeArt);$("artInput").addEventListener("keydown",e=>{if(e.key==="Enter")makeArt()});
+$("clearArtButton").addEventListener("click",()=>{$("artInput").value="";$("emojiArt").hidden=true;$("status").textContent=""});
+$("copyArtButton").addEventListener("click",()=>copyText($("artOutput").textContent));
+const menuButton=$("menuButton"),menuPanel=$("menuPanel");menuButton.addEventListener("click",()=>{menuPanel.hidden=!menuPanel.hidden;menuButton.setAttribute("aria-expanded",String(!menuPanel.hidden))});
+document.addEventListener("click",e=>{if(!menuPanel.hidden&&!menuPanel.contains(e.target)&&!menuButton.contains(e.target)){menuPanel.hidden=true;menuButton.setAttribute("aria-expanded","false")}});
+$("languageButton").addEventListener("click",()=>{language=language==="en"?"ur":"en";try{localStorage.setItem("rde-language",language)}catch{}applyLanguage();menuPanel.hidden=true;menuButton.setAttribute("aria-expanded","false")});
+$("shareButton").addEventListener("click",async()=>{menuPanel.hidden=true;try{if(navigator.share)await navigator.share({title:"Text to Emoji",text:"Text to Emoji by RAZA DIGITAL EMPIRE",url:location.href});else await navigator.clipboard.writeText(location.href)}catch{}});
+try{language=localStorage.getItem("rde-language")==="ur"?"ur":"en"}catch{}applyLanguage();
+})();
+</script>
+</body>
+</html>
