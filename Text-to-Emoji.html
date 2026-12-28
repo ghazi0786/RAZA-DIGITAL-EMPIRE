@@ -660,8 +660,8 @@ function buildResults(){
 const source=$("textInput").value.trim();const list=$("emojiResults");list.replaceChildren();
 if(!source){$("status").textContent=words[language].empty;return}
 const theme=findTheme(source);if(!theme){$("status").textContent=words[language].noCategory;return}
-const sets=Array.from({length:10},(_,i)=>Array.from({length:5},(_,j)=>theme.icons[(i+j)%theme.icons.length]));
-for(let i=0;i<10;i++){
+const sets=Array.from({length:5},(_,i)=>Array.from({length:5},(_,j)=>theme.icons[(i+j)%theme.icons.length]));
+for(let i=0;i<5;i++){
 const icons=sets[i];const item=document.createElement("article");item.className="text-emoji-result";
 const p=document.createElement("p");p.textContent=icons.join(" ")+"  "+source+"  "+icons.slice().reverse().join(" ");
 const b=document.createElement("button");b.type="button";b.textContent=words[language].copy;b.addEventListener("click",()=>copyText(p.textContent));
