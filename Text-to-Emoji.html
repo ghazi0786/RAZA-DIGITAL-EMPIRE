@@ -29,11 +29,11 @@
 .text-emoji-art{margin-top:14px}
 .text-emoji-art-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .text-emoji-art-item{min-width:0;padding:9px;border:1px solid rgba(232,189,85,.8);border-radius:9px;background:#08265f;color:#fff;text-align:center;overflow:hidden}
-.text-emoji-art-canvas{display:grid;width:min(100%,210px);margin:2px auto;grid-template-columns:repeat(var(--art-cols),minmax(0,1fr));gap:0;align-items:center}
-.text-emoji-art-cell{display:flex;aspect-ratio:1;align-items:center;justify-content:center;min-width:0;font-size:clamp(3px,1.175vw,5.5px);line-height:1;overflow:hidden}
+.text-emoji-art-canvas{display:grid;width:50%!important;max-width:150px!important;margin:2px auto;grid-template-columns:repeat(var(--art-cols),minmax(0,1fr));gap:0;align-items:center}
+.text-emoji-art-cell{display:flex;aspect-ratio:1;align-items:center;justify-content:center;min-width:0;font-size:clamp(4px,1.4vw,6px)!important;line-height:1;overflow:hidden}
 .text-emoji-art-cell.empty{visibility:hidden}
 .text-emoji-art-item button{display:block;width:100%;min-height:34px;margin-top:9px;padding:6px;border:1px solid #e8bd55;border-radius:7px;background:#0b347e;color:#fff0b5;font:inherit;font-weight:700}
-@media(max-width:520px){.text-emoji-art-grid{grid-template-columns:1fr}.text-emoji-art-canvas{width:min(100%,195px)}.text-emoji-art-cell{font-size:clamp(3px,1.175vw,5px)}}
+@media(max-width:520px){.text-emoji-art-grid{grid-template-columns:1fr}.text-emoji-art-canvas{width:50%!important;max-width:150px!important}.text-emoji-art-cell{font-size:clamp(4px,1.4vw,6px)!important}}
 /* APPROVED NAVIGATION BAR DESIGN */
 .navigation {
   background: #F2C230 !important;
