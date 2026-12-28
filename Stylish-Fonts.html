@@ -176,13 +176,9 @@
       ["Crown Style",wrap("♕ "," ♕")],
       ["Music Style",wrap("♫ "," ♫")],
       ["Keycap Style",value=>Array.from(value).map(ch=>/[0-9]/.test(ch)?ch+"️⃣":ch).join("")],
-      ["Regional Letters",value=>value.replace(/[A-Za-z]/g,ch=>String.fromCodePoint(0x1F1E6+ch.toUpperCase().charCodeAt(0)-65))],
-      ["Zalgo Light",value=>Array.from(value).map(ch=>ch===" "?ch:ch+"\u0334\u0307").join("")],
-      ["Zalgo Wave",value=>Array.from(value).map(ch=>ch===" "?ch:ch+"\u0330\u0303").join("")],
       ["Decorative Stars",value=>"✦ "+Array.from(value).join(" ✦ ")+" ✦"],
       ["Decorative Hearts",value=>"♡ "+Array.from(value).join(" ♥ ")+" ♡"],
       ["Gothic Frame",wrap("༺ "," ༻")],
-      ["Elegant Frame",wrap("༄ "," ༄")]
     ];
     const names = styles.map((style,index)=>style[0]);
     function render() {
