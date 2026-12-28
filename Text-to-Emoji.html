@@ -26,9 +26,12 @@
 .text-emoji-result p{margin:0 0 9px;min-height:32px;font-size:19px;line-height:1.5}
 .text-emoji-result button{width:100%;min-height:34px;padding:6px;border:1px solid #e8bd55;border-radius:7px;background:#0b347e;color:#fff0b5;font:inherit;font-weight:700}
 .text-emoji-status{min-height:20px;margin:10px 2px 0;color:#fff0b5;font-size:13px;text-align:center}
-.text-emoji-art{margin-top:14px;padding:12px;border:1px solid rgba(232,189,85,.8);border-radius:9px;background:#08265f;color:#fff;overflow-x:auto;text-align:center}
-.text-emoji-art pre{display:inline-block;margin:0;font-family:monospace;font-size:clamp(9px,2.1vw,15px);line-height:1.05;white-space:pre}
-.text-emoji-art button{display:block;width:100%;margin-top:12px}
+.text-emoji-art{margin-top:14px}
+.text-emoji-art-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.text-emoji-art-item{min-width:0;padding:10px;border:1px solid rgba(232,189,85,.8);border-radius:9px;background:#08265f;color:#fff;text-align:center;overflow:hidden}
+.text-emoji-art-item pre{display:block;margin:0 auto;max-width:100%;font-family:monospace;font-size:clamp(7px,2.1vw,13px);line-height:1.05;white-space:pre;overflow:hidden}
+.text-emoji-art-item button{display:block;width:100%;min-height:34px;margin-top:10px;padding:6px;border:1px solid #e8bd55;border-radius:7px;background:#0b347e;color:#fff0b5;font:inherit;font-weight:700}
+@media(max-width:520px){.text-emoji-art-grid{grid-template-columns:1fr}}
 /* APPROVED NAVIGATION BAR DESIGN */
 .navigation {
   background: #F2C230 !important;
@@ -126,7 +129,7 @@
 <div class="text-emoji-panel" id="artPanel" hidden>
 <label class="text-emoji-label" for="artInput" data-i18n="enterWord">Enter Word</label><input class="text-emoji-input" id="artInput" type="text" maxlength="8" autocomplete="off" placeholder="Type up to 8 English letters">
 <div class="text-emoji-actions"><button class="text-emoji-button" id="makeArtButton" type="button" data-i18n="makeArt">Make Emoji Letters</button><button class="text-emoji-button" id="clearArtButton" type="button" data-i18n="clear">Clear</button></div>
-<div class="text-emoji-art" id="emojiArt" hidden><pre id="artOutput"></pre><button class="text-emoji-button" id="copyArtButton" type="button" data-i18n="copy">Copy</button></div>
+<div class="text-emoji-art" id="emojiArt" hidden><div class="text-emoji-art-grid" id="artResults"></div></div>
 </div>
 <p class="text-emoji-status" id="status" role="status" aria-live="polite"></p>
 </section>
@@ -673,10 +676,19 @@ function copyText(value){if(navigator.clipboard?.writeText){navigator.clipboard.
 const glyphs={
 A:["01110","10001","10001","11111","10001","10001","10001"],B:["11110","10001","10001","11110","10001","10001","11110"],C:["01111","10000","10000","10000","10000","10000","01111"],D:["11110","10001","10001","10001","10001","10001","11110"],E:["11111","10000","10000","11110","10000","10000","11111"],F:["11111","10000","10000","11110","10000","10000","10000"],G:["01111","10000","10000","10111","10001","10001","01111"],H:["10001","10001","10001","11111","10001","10001","10001"],I:["11111","00100","00100","00100","00100","00100","11111"],J:["00111","00010","00010","00010","10010","10010","01100"],K:["10001","10010","10100","11000","10100","10010","10001"],L:["10000","10000","10000","10000","10000","10000","11111"],M:["10001","11011","10101","10101","10001","10001","10001"],N:["10001","11001","10101","10011","10001","10001","10001"],O:["01110","10001","10001","10001","10001","10001","01110"],P:["11110","10001","10001","11110","10000","10000","10000"],Q:["01110","10001","10001","10001","10101","10010","01101"],R:["11110","10001","10001","11110","10100","10010","10001"],S:["01111","10000","10000","01110","00001","00001","11110"],T:["11111","00100","00100","00100","00100","00100","00100"],U:["10001","10001","10001","10001","10001","10001","01110"],V:["10001","10001","10001","10001","10001","01010","00100"],W:["10001","10001","10001","10101","10101","10101","01010"],X:["10001","10001","01010","00100","01010","10001","10001"],Y:["10001","10001","01010","00100","00100","00100","00100"],Z:["11111","00001","00010","00100","01000","10000","11111"]," ":["00000","00000","00000","00000","00000","00000","00000"]
 };
+const artEmojis=["❤️","🖤","🤍","💛","🌹","🌷","🌻","🌺","🌸","💐","💎","⭐","🔥","🦋","✨","🍀","💜","💙","🧡","🌈"];
 function makeArt(){
-const value=$("artInput").value.toUpperCase().replace(/[^A-Z ]/g,"").slice(0,8);if(!value.trim()){$("status").textContent=words[language].artEmpty;return}
-const rows=Array.from({length:7},(_,r)=>Array.from(value,ch=>(glyphs[ch]||glyphs[" "])[r].replace(/1/g,"💛").replace(/0/g,"　")).join("　")).join("\n");
-$("artOutput").textContent=rows;$("emojiArt").hidden=false;$("status").textContent="";
+const value=$("artInput").value.toUpperCase().replace(/[^A-Z ]/g,"").slice(0,8);
+if(!value.trim()){$("status").textContent=words[language].artEmpty;return}
+const results=$("artResults");results.replaceChildren();
+artEmojis.forEach((emoji,index)=>{
+const rows=Array.from({length:7},(_,r)=>Array.from(value,ch=>(glyphs[ch]||glyphs[" "])[r].replace(/1/g,emoji).replace(/0/g,"　")).join("　")).join("\n");
+const item=document.createElement("article");item.className="text-emoji-art-item";
+const pre=document.createElement("pre");pre.textContent=rows;
+const copy=document.createElement("button");copy.type="button";copy.textContent=words[language].copy;copy.addEventListener("click",()=>copyText(rows));
+item.append(pre,copy);results.append(item);
+});
+$("emojiArt").hidden=false;$("status").textContent="";
 }
 function switchTab(which){const text=which==="text";$("textPanel").hidden=!text;$("artPanel").hidden=text;$("textTab").setAttribute("aria-selected",String(text));$("artTab").setAttribute("aria-selected",String(!text));$("status").textContent=""}
 function applyLanguage(){
@@ -690,8 +702,8 @@ $("textTab").addEventListener("click",()=>switchTab("text"));$("artTab").addEven
 $("generateButton").addEventListener("click",buildResults);$("textInput").addEventListener("keydown",e=>{if(e.key==="Enter")buildResults()});
 $("clearTextButton").addEventListener("click",()=>{$("textInput").value="";$("emojiResults").replaceChildren();$("status").textContent=""});
 $("makeArtButton").addEventListener("click",makeArt);$("artInput").addEventListener("keydown",e=>{if(e.key==="Enter")makeArt()});
-$("clearArtButton").addEventListener("click",()=>{$("artInput").value="";$("emojiArt").hidden=true;$("status").textContent=""});
-$("copyArtButton").addEventListener("click",()=>copyText($("artOutput").textContent));
+$("clearArtButton").addEventListener("click",()=>{$("artInput").value="";$("artResults").replaceChildren();$("emojiArt").hidden=true;$("status").textContent=""});
+
 const menuButton=$("menuButton"),menuPanel=$("menuPanel");menuButton.addEventListener("click",()=>{menuPanel.hidden=!menuPanel.hidden;menuButton.setAttribute("aria-expanded",String(!menuPanel.hidden))});
 document.addEventListener("click",e=>{if(!menuPanel.hidden&&!menuPanel.contains(e.target)&&!menuButton.contains(e.target)){menuPanel.hidden=true;menuButton.setAttribute("aria-expanded","false")}});
 $("languageButton").addEventListener("click",()=>{language=language==="en"?"ur":"en";try{localStorage.setItem("rde-language",language)}catch{}applyLanguage();menuPanel.hidden=true;menuButton.setAttribute("aria-expanded","false")});
