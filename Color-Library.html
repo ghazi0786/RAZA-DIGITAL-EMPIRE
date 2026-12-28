@@ -141,6 +141,7 @@
       <section class="color-panel" id="libraryPanel">
         <input class="color-search" id="colorSearch" type="search" placeholder="Search color name or HEX code" autocomplete="off">
         <div class="color-meta"><span id="colorCount">1,200 Colors</span><span id="selectionCount">0 selected</span></div>
+        <div class="selected-list" id="selectedLibraryList"></div>
         <div class="color-grid" id="colorGrid"></div>
       </section>
       <section class="color-panel" id="mixerPanel" hidden>
@@ -210,14 +211,17 @@
       });
     }
     function renderSelected() {
-      const list = $("selectedList"); list.replaceChildren();
+      const lists = [$("selectedList"), $("selectedLibraryList")];
+      lists.forEach(list => list.replaceChildren());
       $("mixerCount").textContent = selected.size + (language === "ur" ? " رنگ منتخب" : " colors selected");
       selected.forEach(name => {
         const c = colors.find(x => x.name === name); if (!c) return;
-        const chip = document.createElement("span"); chip.className = "selected-chip";
-        const dot = document.createElement("span"); dot.className = "chip-dot"; dot.style.backgroundColor = c.hex;
-        const label = document.createElement("span"); label.textContent = c.name + " " + c.hex;
-        chip.append(dot,label); list.appendChild(chip);
+        lists.forEach(list => {
+          const chip = document.createElement("span"); chip.className = "selected-chip";
+          const dot = document.createElement("span"); dot.className = "chip-dot"; dot.style.backgroundColor = c.hex;
+          const label = document.createElement("span"); label.textContent = c.name + " " + c.hex;
+          chip.append(dot,label); list.appendChild(chip);
+        });
       });
       $("selectionCount").textContent = selected.size + (language === "ur" ? " منتخب" : " selected");
     }
