@@ -108,20 +108,20 @@
       let result = source;
       if(mode==="upper") result=source.toLocaleUpperCase();
       if(mode==="lower") result=source.toLocaleLowerCase();
-      if(mode==="title") result=source.toLocaleLowerCase().replace(/(^|[\\s\\-’'])\\p{L}/gu,match=>match.toLocaleUpperCase());
+      if(mode==="title") result=source.toLocaleLowerCase().replace(/(^|[\s\-’'])\p{L}/gu,match=>match.toLocaleUpperCase());
       if(mode==="sentence") {
         let start=true;
-        result=source.toLocaleLowerCase().replace(/[.!?]+[\\s]+|^\\s*/g,match=>match).split("").map((ch,index)=>{
+        result=source.toLocaleLowerCase().replace(/[.!?]+[\s]+|^\s*/g,match=>match).split("").map((ch,index)=>{
           if(/[.!?]/.test(ch)) start=true;
-          if(start && /\\p{L}/u.test(ch)){start=false;return ch.toLocaleUpperCase();}
-          if(!/\\s/.test(ch) && !/[.!?]/.test(ch)) start=false;
+          if(start && /\p{L}/u.test(ch)){start=false;return ch.toLocaleUpperCase();}
+          if(!/\s/.test(ch) && !/[.!?]/.test(ch)) start=false;
           return ch;
         }).join("");
       }
       if(mode==="alternating") {
         let upperNext=true;
         result=Array.from(source,ch=>{
-          if(/\\p{L}/u.test(ch)){const out=upperNext?ch.toLocaleUpperCase():ch.toLocaleLowerCase();upperNext=!upperNext;return out;}
+          if(/\p{L}/u.test(ch)){const out=upperNext?ch.toLocaleUpperCase():ch.toLocaleLowerCase();upperNext=!upperNext;return out;}
           return ch;
         }).join("");
       }
