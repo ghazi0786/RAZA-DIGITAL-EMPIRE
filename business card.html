@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#092f78">
+  <meta name="description" content="Create and download a personalized business card with RAZA DIGITAL EMPIRE.">
+  <title>Business Card | RAZA DIGITAL EMPIRE</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="android-back.js" defer></script>
+  <style>
+    /* Calculator page: styles are scoped to avoid changing shared website files. */
+    .calculator-main { width:min(620px,calc(100% - 24px)); margin:26px auto 38px; }
+    .calculator-heading { margin:0 0 18px; color:#fff0b5; text-align:center; font-size:clamp(24px,5vw,32px); }
+    .calculator-card { padding:clamp(14px,3vw,24px); border:2px solid #e8bd55; border-radius:16px; background:linear-gradient(145deg,#0b347e,#061e50); box-shadow:0 8px 24px rgba(0,0,0,.22); }
+    .calculator-display { min-height:112px; margin-bottom:14px; padding:14px; border:2px solid #e8bd55; border-radius:11px; background:#08265f; text-align:right; overflow-wrap:anywhere; }
+    #expression { min-height:25px; color:#e0e8f7; font-size:17px; }
+    #result { display:block; min-height:43px; margin-top:7px; color:#fff0b5; font-size:clamp(29px,7vw,39px); font-weight:800; }
+    .calculator-keys { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; }
+    .calc-key { min-height:58px; padding:10px 5px; border:1.5px solid #e8bd55; border-radius:10px; background:#08265f; color:#fff; font-size:21px; font-weight:700; touch-action:manipulation; }
+    .calc-key:active { transform:scale(.97); background:#164b9c; }
+    .calc-key.utility { background:#164b9c; color:#fff0b5; }
+    .calc-key.operator { background:#0b347e; color:#fff0b5; }
+    .calc-key.equals { background:linear-gradient(145deg,#e8bd55,#f5d987); color:#061e50; }
+    .calc-key.zero { grid-column:span 2; }
+    .calculator-tools { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-top:15px; }
+    .calc-small-button { padding:9px 13px; border:1px solid #e8bd55; border-radius:8px; background:#08265f; color:#fff0b5; font-weight:700; }
+    .calc-status { min-height:20px; margin:10px 2px 0; color:#fff0b5; font-size:13px; text-align:center; }
+    .history-panel { margin-top:16px; padding:14px; border:1.5px solid #e8bd55; border-radius:11px; background:#08265f; }
+    .history-panel[hidden] { display:none; }
+    .history-heading { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; color:#fff0b5; }
+    .history-heading h3 { margin:0; font-size:18px; }
+    #historyList { display:grid; gap:7px; margin:0; padding:0; list-style:none; }
+    #historyList li { padding:9px; border:1px solid rgba(232,189,85,.55); border-radius:7px; color:#fff; overflow-wrap:anywhere; }
+    #historyList button { display:block; width:100%; border:0; background:transparent; color:inherit; text-align:right; font:inherit; }
+    .calc-back-link { display:inline-block; margin-bottom:14px; padding:10px 18px; border:1px solid #e8bd55; border-radius:8px; background:#061e50; color:#e8bd55; font:inherit; }
+    @media(max-width:420px) {
+      .calculator-main { width:calc(100% - 18px); margin-top:18px; }
+      .calculator-card { padding:11px; }
+      .calculator-keys { gap:7px; }
+      .calc-key { min-height:54px; font-size:19px; }
+    }
+    /* APPROVED NAVIGATION BAR DESIGN */
+    .navigation {
+      background: #F2C230 !important;
+      border: 0 !important;
+      min-height: 58px !important;
+      padding: 5px 6px !important;
+      gap: 0 !important;
+      align-items: center !important;
+    }
+    .navigation a {
+      display: flex !important;
+      flex: 1 1 0 !important;
+      min-width: 0 !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 3px !important;
+      padding: 2px 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      color: #111111 !important;
+      font-size: 13px !important;
+      font-weight: 600 !important;
+      line-height: 1.1 !important;
+      white-space: nowrap !important;
+      text-decoration: none !important;
+    }
+    .navigation a::before {
+      display: block;
+      width: 27px;
+      height: 27px;
+      content: "";
+      background-color: currentColor;
+      -webkit-mask: var(--nav-icon) center / contain no-repeat;
+      mask: var(--nav-icon) center / contain no-repeat;
+      flex: 0 0 27px;
+    }
+    .navigation a[data-nav="home"] { --nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 10.5 12 3l9 7.5M5.5 9.5V21h13V9.5M9.5 21v-7h5v7' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+    .navigation a[data-nav="games"] { --nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 8h10a4 4 0 0 1 3.8 5l-1 4a2 2 0 0 1-3.3 1l-2.2-2H9.7l-2.2 2a2 2 0 0 1-3.3-1l-1-4A4 4 0 0 1 7 8Z' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M8 11v4m-2-2h4m6-1h.01M18 14h.01' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
+    .navigation a[data-nav="apps"] { --nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='4' y='4' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='14' y='4' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='4' y='14' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='14' y='14' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E"); }
+    .navigation a[data-nav="wallpapers"] { --nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='4' width='18' height='16' rx='2' fill='none' stroke='%23000' stroke-width='2'/%3E%3Ccircle cx='16' cy='9' r='2' fill='%23000'/%3E%3Cpath d='m4 17 5-5 4 4 2-2 5 5' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+    .navigation a[data-nav="tools"] { --nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 6h4M13 6h8M3 12h10M19 12h2M3 18h2M11 18h10' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'/%3E%3Ccircle cx='10' cy='6' r='3' fill='%23000'/%3E%3Ccircle cx='16' cy='12' r='3' fill='%23000'/%3E%3Ccircle cx='8' cy='18' r='3' fill='%23000'/%3E%3C/svg%3E"); }
+    .navigation a[data-nav="islamic"] { --nav-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15.5 3.5a9 9 0 1 0 5 15.5A9 9 0 0 1 15.5 3.5Z' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='m18.5 4 .8 2 2 .2-1.6 1.2.5 2-1.7-1.1-1.7 1.1.5-2-1.6-1.2 2-.2Z' fill='%23000'/%3E%3C/svg%3E"); }
+    .navigation a.is-selected,
+    .navigation a[aria-current="page"] {
+      color: #003399 !important;
+      font-weight: 600 !important;
+    }
+    .navigation a.is-selected::before,
+    .navigation a[aria-current="page"]::before {
+      background-color: #003399 !important;
+    }
+    .navigation a:hover,
+    .navigation a:focus-visible {
+      background: transparent !important;
+      color: #111111 !important;
+      outline: none !important;
+    }
+    .navigation a.is-selected:hover,
+    .navigation a.is-selected:focus-visible,
+    .navigation a[aria-current="page"]:hover,
+    .navigation a[aria-current="page"]:focus-visible {
+      color: #003399 !important;
+    }
+    @media (max-width: 600px) {
+      .navigation a { font-size: 12px !important; }
+      .navigation a::before { width: 26px; height: 26px; flex-basis: 26px; }
+    }
+    @media (max-width: 380px) {
+      .navigation { padding-left: 2px !important; padding-right: 2px !important; }
+      .navigation a { font-size: 13px !important; }
+      .navigation a::before { width: 28px; height: 28px; flex-basis: 28px; }
+    }
+
+  
+    .calculator-main{width:min(900px,calc(100% - 24px));}
+    .bc-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+    .bc-fields{display:grid;gap:11px}
+    .bc-fields label{display:grid;gap:5px;color:#fff0b5;font-weight:700;font-size:14px}
+    .bc-fields input,.bc-fields select,.bc-fields textarea{width:100%;min-width:0;padding:11px;border:1px solid #e8bd55;border-radius:8px;background:#08265f;color:#fff;font:inherit}
+    .bc-fields input[type=file]{padding:8px}
+    .bc-fields input[type=color]{height:44px;padding:4px}
+    .bc-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .bc-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+    .bc-action{padding:11px 15px;border:1px solid #e8bd55;border-radius:8px;background:#08265f;color:#fff0b5;font-weight:700}
+    .bc-action.primary{background:linear-gradient(145deg,#e8bd55,#f5d987);color:#061e50}
+    .bc-preview-wrap{display:grid;align-content:start;gap:12px}
+    .bc-preview{width:100%;aspect-ratio:1.75/1;min-height:190px;padding:20px;position:relative;overflow:hidden;border:2px solid #e8bd55;border-radius:13px;background:linear-gradient(135deg,#0b347e,#061e50);color:#fff;display:flex;gap:14px;align-items:center;font-family:Arial,sans-serif}
+    .bc-preview.template-2{background:linear-gradient(135deg,#f4d27a,#fff1c5);color:#172b50}
+    .bc-preview.template-3{background:linear-gradient(135deg,#111827,#334155);color:#fff}
+    .bc-preview .bc-photo{width:82px;height:82px;border-radius:50%;border:2px solid #e8bd55;object-fit:cover;display:none}
+    .bc-preview .bc-logo{max-width:64px;max-height:48px;object-fit:contain;display:none}
+    .bc-preview h3{font-size:clamp(17px,3vw,25px);margin:0 0 6px;overflow-wrap:anywhere}
+    .bc-preview p{margin:3px 0;font-size:clamp(10px,1.5vw,13px);overflow-wrap:anywhere}
+    .bc-preview .bc-company{font-weight:700;color:#e8bd55}
+    .template-2 .bc-company{color:#8a6412}
+    .bc-preview .bc-details{min-width:0}
+    .bc-preview .bc-accent{position:absolute;right:-28px;bottom:-48px;width:130px;height:130px;border:18px solid rgba(232,189,85,.22);border-radius:50%}
+    .bc-status{min-height:20px;text-align:center;color:#fff0b5;font-size:13px}
+    @media(max-width:680px){.bc-layout{grid-template-columns:1fr}.bc-preview{min-height:180px}}
+    @media(max-width:420px){.bc-row{grid-template-columns:1fr}.bc-preview{padding:13px;gap:9px}.bc-preview .bc-photo{width:62px;height:62px}}
+</style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+</head>
+<body>
+  <header class="header" id="home">
+    <a class="brand" href="index.html" aria-label="RAZA DIGITAL EMPIRE Home">
+      <div class="brand-logo">
+        <img src="rde-logo.png" alt="RDE Logo" style="display:block;width:70px;height:70px;object-fit:contain;">
+      </div>
+      <div class="brand-text">
+        <h1>RAZA DIGITAL EMPIRE</h1>
+        <p>Building a Smarter Digital World</p>
+      </div>
+    </a>
+    <div class="header-actions">
+      <button id="menuButton" class="menu-button" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
+      <div id="menuPanel" class="menu-panel" hidden>
+        <button id="languageButton" type="button">Language: English</button>
+        <a href="about.html" data-menu="about">About Us</a>
+        <a href="privacy.html" data-menu="privacy">Privacy Policy</a>
+        <button id="shareButton" data-menu="share" type="button">Share Website</button>
+        <a href="about.html#contact" data-menu="contact">Contact Us</a>
+      </div>
+    </div>
+  </header>
+
+  <nav class="navigation" aria-label="Main Navigation">
+    <a href="index.html" data-nav="home">Home</a>
+    <a href="index.html#category-online-games" data-nav="games">Games</a>
+    <a href="index.html#category-online-apps" data-nav="apps">Apps</a>
+    <a href="index.html#category-wallpapers" data-nav="wallpapers">Images</a>
+    <a href="index.html#category-digital-tools" data-nav="tools" aria-current="page">Tools</a>
+    <a href="islamic.html" data-nav="islamic">Islamic</a>
+  </nav>
+
+  <main class="calculator-main">
+    <a class="calc-back-link" href="index.html#category-digital-tools" id="backHome">← <span data-i18n="back">Back</span></a>
+    <h2 class="calculator-heading" data-i18n="title">Business Card</h2>
+    <section class="calculator-card">
+      <div class="bc-layout">
+        <div class="bc-fields">
+          <label><span data-i18n="name">Name</span><input id="bcName" type="text" maxlength="50" placeholder="Your name"></label>
+          <label><span data-i18n="role">Job Title</span><input id="bcRole" type="text" maxlength="50" placeholder="Your title"></label>
+          <label><span data-i18n="company">Company / Business</span><input id="bcCompany" type="text" maxlength="60" placeholder="Company name"></label>
+          <div class="bc-row">
+            <label><span data-i18n="phone">Phone</span><input id="bcPhone" type="tel" maxlength="30" placeholder="+92..."></label>
+            <label><span data-i18n="whatsapp">WhatsApp</span><input id="bcWhatsapp" type="tel" maxlength="30" placeholder="+92..."></label>
+          </div>
+          <label><span data-i18n="email">Email</span><input id="bcEmail" type="email" maxlength="70" placeholder="name@example.com"></label>
+          <label><span data-i18n="address">Address</span><textarea id="bcAddress" rows="2" maxlength="100" placeholder="Business address"></textarea></label>
+          <div class="bc-row">
+            <label><span data-i18n="photo">Photo</span><input id="bcPhotoFile" type="file" accept="image/*"></label>
+            <label><span data-i18n="logo">Logo</span><input id="bcLogoFile" type="file" accept="image/*"></label>
+          </div>
+          <div class="bc-row">
+            <label><span data-i18n="design">Design</span>
+              <select id="bcTemplate"><option value="1">Classic Blue</option><option value="2">Golden</option><option value="3">Modern Dark</option></select>
+            </label>
+            <label><span data-i18n="font">Font</span>
+              <select id="bcFont"><option value="Arial">Arial</option><option value="Georgia">Georgia</option><option value="Verdana">Verdana</option><option value="Tahoma">Tahoma</option><option value="Trebuchet MS">Trebuchet MS</option></select>
+            </label>
+          </div>
+          <label><span data-i18n="accent">Accent Color</span><input id="bcAccent" type="color" value="#e8bd55"></label>
+        </div>
+        <div class="bc-preview-wrap">
+          <div class="bc-preview" id="bcPreview">
+            <img class="bc-photo" id="bcPhoto" alt="">
+            <div class="bc-details">
+              <img class="bc-logo" id="bcLogo" alt="">
+              <h3 id="pvName">Your Name</h3>
+              <p id="pvRole">Job Title</p>
+              <p class="bc-company" id="pvCompany">Company Name</p>
+              <p id="pvPhone"></p><p id="pvWhatsapp"></p><p id="pvEmail"></p><p id="pvAddress"></p>
+            </div>
+            <div class="bc-accent"></div>
+          </div>
+          <div class="bc-actions">
+            <button class="bc-action primary" id="bcPng" type="button" data-i18n="png">Download PNG</button>
+            <button class="bc-action primary" id="bcPdf" type="button" data-i18n="pdf">Download PDF</button>
+          </div>
+          <p class="bc-status" id="bcStatus" role="status"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="footer">
+    <div class="brand-footer">
+      <div class="footer-logo">
+        <img src="rde-logo.png" alt="RDE Logo" style="display:block;width:70px;height:70px;object-fit:contain;">
+      </div>
+      <h2>RAZA DIGITAL EMPIRE</h2>
+      <p>Building a Smarter Digital World</p>
+    </div>
+    <p class="copyright">© 2026 RAZA DIGITAL EMPIRE. All Rights Reserved.</p>
+  </footer>
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const words = {
+    en:{back:"Back",home:"Home",games:"Games",apps:"Apps",wallpapers:"Images",tools:"Tools",islamic:"Islamic",about:"About Us",privacy:"Privacy Policy",share:"Share Website",contact:"Contact Us",language:"Language: English",title:"Business Card",name:"Name",role:"Job Title",company:"Company / Business",phone:"Phone",whatsapp:"WhatsApp",email:"Email",address:"Address",photo:"Photo",logo:"Logo",design:"Design",font:"Font",accent:"Accent Color",png:"Download PNG",pdf:"Download PDF",yourName:"Your Name",jobTitle:"Job Title",companyName:"Company Name",ready:"Ready to download.",failed:"Could not create the file. Please try again.",invalid:"Please enter your name."},
+    ur:{back:"واپس",home:"ہوم",games:"گیمز",apps:"ایپس",wallpapers:"تصاویر",tools:"ٹولز",islamic:"اسلامی",about:"ہمارے بارے میں",privacy:"پرائیویسی پالیسی",share:"ویب سائٹ شیئر کریں",contact:"رابطہ",language:"زبان: اردو",title:"بزنس کارڈ",name:"نام",role:"عہدہ",company:"کمپنی / کاروبار",phone:"فون",whatsapp:"واٹس ایپ",email:"ای میل",address:"پتہ",photo:"تصویر",logo:"لوگو",design:"ڈیزائن",font:"فونٹ",accent:"نمایاں رنگ",png:"PNG ڈاؤن لوڈ",pdf:"PDF ڈاؤن لوڈ",yourName:"آپ کا نام",jobTitle:"عہدہ",companyName:"کمپنی کا نام",ready:"ڈاؤن لوڈ کے لیے تیار ہے۔",failed:"فائل نہیں بن سکی۔ دوبارہ کوشش کریں۔",invalid:"براہ کرم اپنا نام درج کریں۔"}
+  };
+  let language="en",photoUrl="",logoUrl="";
+  const t=k=>words[language][k]||k;
+  function update(){
+    $("pvName").textContent=$("bcName").value.trim()||t("yourName");
+    $("pvRole").textContent=$("bcRole").value.trim()||t("jobTitle");
+    $("pvCompany").textContent=$("bcCompany").value.trim()||t("companyName");
+    $("pvPhone").textContent=$("bcPhone").value.trim();
+    $("pvWhatsapp").textContent=$("bcWhatsapp").value.trim();
+    $("pvEmail").textContent=$("bcEmail").value.trim();
+    $("pvAddress").textContent=$("bcAddress").value.trim();
+    $("bcPreview").style.fontFamily=$("bcFont").value;
+    $("bcPreview").style.setProperty("--bc-accent",$("bcAccent").value);
+    $("bcPreview").style.borderColor=$("bcAccent").value;
+    $("bcPreview").querySelector(".bc-accent").style.borderColor=$("bcAccent").value+"55";
+    $("bcPreview").className="bc-preview"+($("bcTemplate").value==="1"?"":" template-"+$("bcTemplate").value);
+  }
+  document.querySelectorAll(".bc-fields input:not([type=file]),.bc-fields textarea,.bc-fields select").forEach(el=>el.addEventListener("input",update));
+  $("bcPhotoFile").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl=URL.createObjectURL(f);$("bcPhoto").src=photoUrl;$("bcPhoto").style.display="block";});
+  $("bcLogoFile").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;if(logoUrl)URL.revokeObjectURL(logoUrl);logoUrl=URL.createObjectURL(f);$("bcLogo").src=logoUrl;$("bcLogo").style.display="block";});
+  async function renderCard(){
+    if(!$("bcName").value.trim())throw new Error(t("invalid"));
+    if(!window.html2canvas)throw new Error(t("failed"));
+    await Promise.all([...$("bcPreview").querySelectorAll("img")].filter(i=>i.src).map(i=>i.decode().catch(()=>{})));
+    return await html2canvas($("bcPreview"),{scale:3,backgroundColor:null,useCORS:true});
+  }
+  $("bcPng").addEventListener("click",async()=>{try{const canvas=await renderCard();const a=document.createElement("a");a.download="business-card.png";a.href=canvas.toDataURL("image/png");a.click();$("bcStatus").textContent=t("ready");}catch(e){$("bcStatus").textContent=e.message||t("failed");}});
+  $("bcPdf").addEventListener("click",async()=>{try{const canvas=await renderCard();if(!window.jspdf?.jsPDF)throw new Error(t("failed"));const pdf=new jspdf.jsPDF({orientation:"landscape",unit:"mm",format:[88,50]});pdf.addImage(canvas.toDataURL("image/png"),"PNG",0,0,88,50);pdf.save("business-card.pdf");$("bcStatus").textContent=t("ready");}catch(e){$("bcStatus").textContent=e.message||t("failed");}});
+  $("menuButton").addEventListener("click",()=>{$("menuPanel").hidden=!$("menuPanel").hidden;$("menuButton").setAttribute("aria-expanded",String(!$("menuPanel").hidden));});
+  document.addEventListener("click",e=>{if(!$("menuPanel").hidden&&!$("menuPanel").contains(e.target)&&!$("menuButton").contains(e.target)){$("menuPanel").hidden=true;$("menuButton").setAttribute("aria-expanded","false");}});
+  function applyLanguage(){
+    document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(words[language][k])el.textContent=t(k);});
+    document.querySelectorAll("[data-nav]").forEach(el=>{const k=el.dataset.nav;if(words[language][k])el.textContent=t(k);});
+    document.querySelectorAll("[data-menu]").forEach(el=>{const k=el.dataset.menu;if(words[language][k])el.textContent=t(k);});
+    $("languageButton").textContent=t("language");document.documentElement.lang=language;document.documentElement.dir=language==="ur"?"rtl":"ltr";update();
+  }
+  try{language=localStorage.getItem("rde-language")==="ur"?"ur":"en";}catch{}
+  $("languageButton").addEventListener("click",()=>{language=language==="en"?"ur":"en";try{localStorage.setItem("rde-language",language);}catch{}applyLanguage();$("menuPanel").hidden=true;$("menuButton").setAttribute("aria-expanded","false");});
+  $("shareButton").addEventListener("click",async()=>{const url=location.href;try{if(navigator.share)await navigator.share({title:"Business Card | RDE",url});else if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(url);}catch{}$("menuPanel").hidden=true;});
+  applyLanguage();
+})();
+</script>
+</body>
+</html>
