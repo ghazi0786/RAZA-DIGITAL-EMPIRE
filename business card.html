@@ -140,7 +140,7 @@
 
     .bc-preview.template-2{background:linear-gradient(135deg,#f4d27a,#fff1c5);color:#172b50}
     .bc-preview.template-3{background:linear-gradient(135deg,#111827,#334155);color:#fff}
-    .bc-preview .bc-photo{width:94px;height:94px;flex:0 0 94px;border-radius:50%;border:3px solid #e8bd55;object-fit:cover;display:none;box-shadow:0 5px 16px rgba(0,0,0,.25)}
+    .bc-preview .bc-photo{width:94px;height:94px;aspect-ratio:1/1;flex:0 0 94px;min-width:94px;min-height:94px;border-radius:50%;clip-path:circle(50%);border:3px solid #e8bd55;object-fit:cover;object-position:50% 50%;display:none;box-shadow:0 5px 16px rgba(0,0,0,.25)}
 
     .bc-preview h3{font-size:clamp(17px,3vw,25px);margin:0 0 6px;overflow-wrap:anywhere}
     .bc-preview p{margin:3px 0;font-size:clamp(10px,1.5vw,13px);overflow-wrap:anywhere}
@@ -231,7 +231,7 @@
 .bc-preview.template-20 .bc-accent{width:195px;height:195px;border-radius:2px;border-color:#f0c65c55;transform:rotate(247deg)}
 .bc-preview.template-20 .bc-company{color:#f0c65c}
     @media(max-width:680px){.bc-layout{grid-template-columns:1fr}.bc-preview{min-height:180px}}
-    @media(max-width:420px){.bc-row{grid-template-columns:1fr}.bc-preview{padding:13px;gap:9px}.bc-preview .bc-photo{width:62px;height:62px}}
+    @media(max-width:420px){.bc-row{grid-template-columns:1fr}.bc-preview{padding:13px;gap:9px}.bc-preview .bc-photo{width:62px;height:62px;min-width:62px;min-height:62px;flex-basis:62px}}
 </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
@@ -287,6 +287,10 @@
             <label><span data-i18n="photo">Photo</span><input id="bcPhotoFile" type="file" accept="image/*"></label>
           </div>
           <div class="bc-row">
+            <label><span data-i18n="photoHorizontal">Photo Left / Right</span><input id="bcPhotoX" type="range" min="0" max="100" value="50"></label>
+            <label><span data-i18n="photoVertical">Photo Up / Down</span><input id="bcPhotoY" type="range" min="0" max="100" value="50"></label>
+          </div>
+          <div class="bc-row">
             <label><span data-i18n="design">Design</span>
               <select id="bcTemplate"><option value="1">Royal Blue</option><option value="2">Luxury Gold</option><option value="3">Executive Black</option><option value="4">Emerald Green</option><option value="5">Royal Purple</option><option value="6">Clean White</option><option value="7">Midnight Navy</option><option value="8">Rose Gold</option><option value="9">Ocean Wave</option><option value="10">Burgundy Elite</option><option value="11">Silver Minimal</option><option value="12">Sunset Gradient</option><option value="13">Forest Luxe</option><option value="14">Carbon Fiber</option><option value="15">Sapphire Edge</option><option value="16">Ivory Classic</option><option value="17">Neon Tech</option><option value="18">Copper Prestige</option><option value="19">Arctic Blue</option><option value="20">Black & Gold</option></select>
             </label>
@@ -335,8 +339,8 @@
   "use strict";
   const $ = id => document.getElementById(id);
   const words = {
-    en:{back:"Back",home:"Home",games:"Games",apps:"Apps",wallpapers:"Images",tools:"Tools",islamic:"Islamic",about:"About Us",privacy:"Privacy Policy",share:"Share Website",contact:"Contact Us",language:"Language: English",title:"Business Card",name:"Name",role:"Job Title",company:"Company / Business",phone:"Phone",whatsapp:"WhatsApp",email:"Email",address:"Address",photo:"Your Photo",design:"Design",font:"Font",accent:"Accent Color",textColor:"Font Color",png:"Download PNG",pdf:"Download PDF",yourName:"Your Name",jobTitle:"Job Title",companyName:"Company Name",ready:"Ready to download.",failed:"Could not create the file. Please try again.",invalid:"Please enter your name."},
-    ur:{back:"واپس",home:"ہوم",games:"گیمز",apps:"ایپس",wallpapers:"تصاویر",tools:"ٹولز",islamic:"اسلامی",about:"ہمارے بارے میں",privacy:"پرائیویسی پالیسی",share:"ویب سائٹ شیئر کریں",contact:"رابطہ",language:"زبان: اردو",title:"بزنس کارڈ",name:"نام",role:"عہدہ",company:"کمپنی / کاروبار",phone:"فون",whatsapp:"واٹس ایپ",email:"ای میل",address:"پتہ",photo:"اپنی تصویر",design:"ڈیزائن",font:"فونٹ",accent:"نمایاں رنگ",textColor:"فونٹ کا رنگ",png:"PNG ڈاؤن لوڈ",pdf:"PDF ڈاؤن لوڈ",yourName:"آپ کا نام",jobTitle:"عہدہ",companyName:"کمپنی کا نام",ready:"ڈاؤن لوڈ کے لیے تیار ہے۔",failed:"فائل نہیں بن سکی۔ دوبارہ کوشش کریں۔",invalid:"براہ کرم اپنا نام درج کریں۔"}
+    en:{back:"Back",home:"Home",games:"Games",apps:"Apps",wallpapers:"Images",tools:"Tools",islamic:"Islamic",about:"About Us",privacy:"Privacy Policy",share:"Share Website",contact:"Contact Us",language:"Language: English",title:"Business Card",name:"Name",role:"Job Title",company:"Company / Business",phone:"Phone",whatsapp:"WhatsApp",email:"Email",address:"Address",photo:"Your Photo",photoHorizontal:"Photo Left / Right",photoVertical:"Photo Up / Down",design:"Design",font:"Font",accent:"Accent Color",textColor:"Font Color",png:"Download PNG",pdf:"Download PDF",yourName:"Your Name",jobTitle:"Job Title",companyName:"Company Name",ready:"Ready to download.",failed:"Could not create the file. Please try again.",invalid:"Please enter your name."},
+    ur:{back:"واپس",home:"ہوم",games:"گیمز",apps:"ایپس",wallpapers:"تصاویر",tools:"ٹولز",islamic:"اسلامی",about:"ہمارے بارے میں",privacy:"پرائیویسی پالیسی",share:"ویب سائٹ شیئر کریں",contact:"رابطہ",language:"زبان: اردو",title:"بزنس کارڈ",name:"نام",role:"عہدہ",company:"کمپنی / کاروبار",phone:"فون",whatsapp:"واٹس ایپ",email:"ای میل",address:"پتہ",photo:"اپنی تصویر",photoHorizontal:"تصویر دائیں / بائیں",photoVertical:"تصویر اوپر / نیچے",design:"ڈیزائن",font:"فونٹ",accent:"نمایاں رنگ",textColor:"فونٹ کا رنگ",png:"PNG ڈاؤن لوڈ",pdf:"PDF ڈاؤن لوڈ",yourName:"آپ کا نام",jobTitle:"عہدہ",companyName:"کمپنی کا نام",ready:"ڈاؤن لوڈ کے لیے تیار ہے۔",failed:"فائل نہیں بن سکی۔ دوبارہ کوشش کریں۔",invalid:"براہ کرم اپنا نام درج کریں۔"}
   };
   let language="en",photoUrl="",customTextColor=false;
   const t=k=>words[language][k]||k;
@@ -364,6 +368,12 @@
   }
   document.querySelectorAll(".bc-fields input:not([type=file]),.bc-fields textarea").forEach(el=>el.addEventListener("input",update));
   document.querySelectorAll("#bcTemplate,#bcFont,#bcAccent,#bcTextColor").forEach(el=>{el.addEventListener("input",()=>{if(el.id==="bcTextColor")customTextColor=true;update();});el.addEventListener("change",()=>{if(el.id==="bcTextColor")customTextColor=true;update();});});
+  function updatePhotoPosition(){
+    const x=Number($("bcPhotoX").value),y=Number($("bcPhotoY").value);
+    $("bcPhoto").style.objectPosition=x+"% "+y+"%";
+  }
+  $("bcPhotoX").addEventListener("input",updatePhotoPosition);
+  $("bcPhotoY").addEventListener("input",updatePhotoPosition);
   $("bcPhotoFile").addEventListener("change",e=>{
     const file=e.target.files&&e.target.files[0];if(!file)return;
     if(!file.type.startsWith("image/")){e.target.value="";return;}
@@ -402,7 +412,9 @@
       const size=250,x=65,y=height/2-size/2;
       ctx.save();ctx.beginPath();ctx.arc(x+size/2,y+size/2,size/2,0,Math.PI*2);ctx.clip();
       const scale=Math.max(size/photo.naturalWidth,size/photo.naturalHeight),sw=size/scale,sh=size/scale;
-      ctx.drawImage(photo,(photo.naturalWidth-sw)/2,(photo.naturalHeight-sh)/2,sw,sh,x,y,size,size);ctx.restore();
+      const px=Number($("bcPhotoX").value)/100,py=Number($("bcPhotoY").value)/100;
+      const sx=(photo.naturalWidth-sw)*px,sy=(photo.naturalHeight-sh)*py;
+      ctx.drawImage(photo,sx,sy,sw,sh,x,y,size,size);ctx.restore();
       ctx.strokeStyle=accent;ctx.lineWidth=10;ctx.beginPath();ctx.arc(x+size/2,y+size/2,size/2,0,Math.PI*2);ctx.stroke();textX=365;
     }
     const font=preset.family,weight=preset.weight,name=$("bcName").value.trim(),role=$("bcRole").value.trim(),company=$("bcCompany").value.trim();
