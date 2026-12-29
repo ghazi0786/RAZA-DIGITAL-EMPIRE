@@ -368,14 +368,14 @@
     const stops=gradientMatch[2].split(/,(?![^()]*\\))/).map(part=>part.trim());
     stops.forEach((stop,index)=>{const m=stop.match(/(#[0-9a-fA-F]{6})(?:\\s+([0-9.]+)%)?/);if(m)gradient.addColorStop(m[2]===undefined?index/(stops.length-1):Number(m[2])/100,m[1]);});
     ctx.fillStyle=gradient;ctx.fillRect(0,0,width,height);
-    const scale=width/400,accentWidth=selected.accentWidth*scale,accentHeight=selected.accentHeight*scale;
-    const accentX=width+28*scale-accentWidth,accentY=height+48*scale-accentHeight;
+    const scale=width/400,accentWidth=selected.accentWidth*scale,accentHeight=selected.accentHeight*scale,border=18*scale;
+    const accentX=width-8*scale-accentWidth,accentY=height+12*scale-accentHeight;
     ctx.save();ctx.translate(accentX+accentWidth/2,accentY+accentHeight/2);ctx.rotate(selected.rotation*Math.PI/180);
-    ctx.strokeStyle=accent+"55";ctx.lineWidth=36*scale;
-    const radiusText=selected.radius.split(" ").map(v=>parseFloat(v)*scale),rx=radiusText[0]||0,ry=radiusText[1]||rx;
-    ctx.beginPath();
-    if(selected.radius.includes("%")){ctx.arc(0,0,Math.min(accentWidth,accentHeight)*.5,0,Math.PI*2);}
-    else{ctx.roundRect(-accentWidth/2,-accentHeight/2,accentWidth,accentHeight,[rx,ry,rx,ry]);}
+    ctx.strokeStyle=accent+"55";ctx.lineWidth=border*2;
+    const radiusParts=selected.radius.split(" ").map(v=>v.trim());
+    const radii=radiusParts.map(v=>v.endsWith("%")?Math.min(accentWidth,accentHeight)*parseFloat(v)/100:parseFloat(v)*scale);
+    const corners=radiusParts.length===1?[radii[0],radii[0],radii[0],radii[0]]:radiusParts.length===2?[radii[0],radii[1],radii[0],radii[1]]:radiusParts.length===3?[radii[0],radii[1],radii[2],radii[1]]:radii;
+    ctx.beginPath();ctx.roundRect(-accentWidth/2,-accentHeight/2,accentWidth,accentHeight,corners);
     ctx.stroke();ctx.restore();
     ctx.strokeStyle=accent;ctx.lineWidth=5.25;ctx.strokeRect(2.6,2.6,width-5.2,height-5.2);
     let textX=95;
