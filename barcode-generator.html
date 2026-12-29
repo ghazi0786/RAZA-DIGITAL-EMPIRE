@@ -146,8 +146,8 @@
 <div class="barcode-preview" id="barcodePreview" hidden><svg id="barcodeOutput"></svg></div>
 <div class="barcode-actions" id="downloadActions" hidden>
 <button class="barcode-button primary" id="downloadSvg" type="button" data-i18n="downloadSvg">Download SVG</button>
-<button class="barcode-button" id="downloadPng" type="button" data-i18n="downloadPng">Download PNG</button>
-<button class="barcode-button" id="printButton" type="button" data-i18n="print">Print</button>
+<button class="barcode-button primary" id="downloadPng" type="button" data-i18n="downloadPng">Download PNG</button>
+
 </div>
 <p class="barcode-status" id="barcodeStatus" role="status"></p>
 </section>
@@ -162,8 +162,8 @@
 const $=id=>document.getElementById(id);
 let language="en",generated=false;
 const words={
-en:{heading:"Barcode Generator",back:"Back",value:"Enter text or number",format:"Barcode Format",lineColor:"Barcode Color",background:"Background Color",height:"Height",showText:"Show Number",generate:"Generate Barcode",reset:"Reset",downloadSvg:"Download SVG",downloadPng:"Download PNG",print:"Print",empty:"Enter text or a number first.",invalid:"This value is not valid for the selected barcode format.",generated:"Barcode generated.",library:"Barcode generator could not load.",language:"Language: English",about:"About Us",privacy:"Privacy Policy",share:"Share Website",contact:"Contact Us",yes:"Yes",no:"No"},
-ur:{heading:"بارکوڈ جنریٹر",back:"واپس",value:"متن یا نمبر درج کریں",format:"بارکوڈ فارمیٹ",lineColor:"بارکوڈ کا رنگ",background:"بیک گراؤنڈ کا رنگ",height:"اونچائی",showText:"نمبر دکھائیں",generate:"بارکوڈ بنائیں",reset:"صاف کریں",downloadSvg:"SVG ڈاؤن لوڈ",downloadPng:"PNG ڈاؤن لوڈ",print:"پرنٹ",empty:"پہلے متن یا نمبر درج کریں۔",invalid:"منتخب فارمیٹ کے لیے یہ نمبر درست نہیں۔",generated:"بارکوڈ بن گیا۔",library:"بارکوڈ بنانے کی لائبریری لوڈ نہیں ہو سکی۔",language:"زبان: اردو",about:"ہمارے بارے میں",privacy:"رازداری کی پالیسی",share:"ویب سائٹ شیئر کریں",contact:"رابطہ کریں",yes:"ہاں",no:"نہیں"}
+en:{heading:"Barcode Generator",back:"Back",value:"Enter text or number",format:"Barcode Format",lineColor:"Barcode Color",background:"Background Color",height:"Height",showText:"Show Number",generate:"Generate Barcode",reset:"Reset",downloadSvg:"Download SVG",downloadPng:"Download PNG",empty:"Enter text or a number first.",invalid:"This value is not valid for the selected barcode format.",generated:"Barcode generated.",library:"Barcode generator could not load.",language:"Language: English",about:"About Us",privacy:"Privacy Policy",share:"Share Website",contact:"Contact Us",yes:"Yes",no:"No"},
+ur:{heading:"بارکوڈ جنریٹر",back:"واپس",value:"متن یا نمبر درج کریں",format:"بارکوڈ فارمیٹ",lineColor:"بارکوڈ کا رنگ",background:"بیک گراؤنڈ کا رنگ",height:"اونچائی",showText:"نمبر دکھائیں",generate:"بارکوڈ بنائیں",reset:"صاف کریں",downloadSvg:"SVG ڈاؤن لوڈ",downloadPng:"PNG ڈاؤن لوڈ",empty:"پہلے متن یا نمبر درج کریں۔",invalid:"منتخب فارمیٹ کے لیے یہ نمبر درست نہیں۔",generated:"بارکوڈ بن گیا۔",library:"بارکوڈ بنانے کی لائبریری لوڈ نہیں ہو سکی۔",language:"زبان: اردو",about:"ہمارے بارے میں",privacy:"رازداری کی پالیسی",share:"ویب سائٹ شیئر کریں",contact:"رابطہ کریں",yes:"ہاں",no:"نہیں"}
 };
 const t=k=>words[language][k]||k;
 function applyLanguage(){
@@ -198,7 +198,7 @@ $("generateButton").addEventListener("click",generate);
 $("resetButton").addEventListener("click",()=>{$("barcodeValue").value="";$("barcodePreview").hidden=true;$("downloadActions").hidden=true;$("barcodeStatus").textContent="";generated=false});
 $("downloadSvg").addEventListener("click",downloadSvg);
 $("downloadPng").addEventListener("click",downloadPng);
-$("printButton").addEventListener("click",()=>{if(generated)window.print()});
+
 $("barcodeFormat").addEventListener("change",()=>{if(generated)generate()});
 ["lineColor","backgroundColor","barcodeHeight","showText"].forEach(id=>$(id).addEventListener("change",()=>{if(generated)generate()}));
 const menuButton=$("menuButton"),menuPanel=$("menuPanel");
