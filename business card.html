@@ -7,6 +7,9 @@
   <meta name="description" content="Create and download a personalized business card with RAZA DIGITAL EMPIRE.">
   <title>Business Card | RAZA DIGITAL EMPIRE</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@500;700&family=Dancing+Script:wght@500;700&family=Lora:wght@400;700&family=Merriweather:wght@400;700;900&family=Montserrat:wght@400;600;800&family=Oswald:wght@400;600;700&family=Pacifico&family=Playfair+Display:wght@400;700;900&family=Roboto+Slab:wght@400;700;900&display=swap" rel="stylesheet">
   <script src="android-back.js" defer></script>
   <style>
     /* Calculator page: styles are scoped to avoid changing shared website files. */
@@ -139,6 +142,16 @@
     .template-2 .bc-company{color:#8a6412}
     .bc-preview .bc-details{min-width:0}
     .bc-preview .bc-accent{position:absolute;right:-28px;bottom:-48px;width:130px;height:130px;border:18px solid rgba(232,189,85,.22);border-radius:50%}
+    .bc-preview.font-montserrat{font-family:"Montserrat",Arial,sans-serif;letter-spacing:.2px}
+    .bc-preview.font-playfair{font-family:"Playfair Display",Georgia,serif}
+    .bc-preview.font-bebas{font-family:"Bebas Neue",Impact,sans-serif;letter-spacing:1.1px}
+    .bc-preview.font-lora{font-family:"Lora",Georgia,serif}
+    .bc-preview.font-pacifico{font-family:"Pacifico",cursive}
+    .bc-preview.font-oswald{font-family:"Oswald",Arial,sans-serif;letter-spacing:.45px}
+    .bc-preview.font-cinzel{font-family:"Cinzel",Georgia,serif;letter-spacing:.7px}
+    .bc-preview.font-dancing{font-family:"Dancing Script",cursive}
+    .bc-preview.font-slab{font-family:"Roboto Slab",Georgia,serif}
+    .bc-preview.font-merriweather{font-family:"Merriweather",Georgia,serif}
     .bc-status{min-height:20px;text-align:center;color:#fff0b5;font-size:13px}
     .bc-preview.template-1{background:radial-gradient(circle at 88% 15%,#2874bd 0,#123d78 30%,#071b3b 78%);color:#fff}
     .bc-preview.template-2{background:linear-gradient(125deg,#fff4ce 0%,#e6bd63 48%,#fff9e8 100%);color:#34240a}
@@ -272,7 +285,7 @@
               <select id="bcTemplate"><option value="1">Royal Blue</option><option value="2">Luxury Gold</option><option value="3">Executive Black</option><option value="4">Emerald Green</option><option value="5">Royal Purple</option><option value="6">Clean White</option><option value="7">Midnight Navy</option><option value="8">Rose Gold</option><option value="9">Ocean Wave</option><option value="10">Burgundy Elite</option><option value="11">Silver Minimal</option><option value="12">Sunset Gradient</option><option value="13">Forest Luxe</option><option value="14">Carbon Fiber</option><option value="15">Sapphire Edge</option><option value="16">Ivory Classic</option><option value="17">Neon Tech</option><option value="18">Copper Prestige</option><option value="19">Arctic Blue</option><option value="20">Black & Gold</option></select>
             </label>
             <label><span data-i18n="font">Font</span>
-              <select id="bcFont"><option value="Arial">Arial</option><option value="Georgia">Georgia</option><option value="Verdana">Verdana</option><option value="Tahoma">Tahoma</option><option value="Trebuchet MS">Trebuchet MS</option><option value="Courier New">Courier New</option><option value="Impact">Impact</option><option value="Palatino Linotype">Palatino</option><option value="Segoe UI">Segoe UI</option><option value="Times New Roman">Times New Roman</option></select>
+              <select id="bcFont"><option value="montserrat">Modern Bold</option><option value="playfair">Luxury Serif</option><option value="bebas">Strong Display</option><option value="lora">Classic Elegant</option><option value="pacifico">Handwritten</option><option value="oswald">Tall Professional</option><option value="cinzel">Royal Formal</option><option value="dancing">Signature Script</option><option value="slab">Bold Slab</option><option value="merriweather">Editorial</option></select>
             </label>
           </div>
           <label><span data-i18n="accent">Accent Color</span><input id="bcAccent" type="color" value="#e8bd55"></label>
@@ -326,11 +339,11 @@
     $("pvWhatsapp").textContent=$("bcWhatsapp").value.trim();
     $("pvEmail").textContent=$("bcEmail").value.trim();
     $("pvAddress").textContent=$("bcAddress").value.trim();
-    $("bcPreview").style.fontFamily=$("bcFont").value;
+    
     $("bcPreview").style.setProperty("--bc-accent",$("bcAccent").value);
     $("bcPreview").style.borderColor=$("bcAccent").value;
     $("bcPreview").querySelector(".bc-accent").style.borderColor=$("bcAccent").value+"55";
-    $("bcPreview").className="bc-preview template-"+$("bcTemplate").value;
+    $("bcPreview").className="bc-preview template-"+$("bcTemplate").value+" font-"+$("bcFont").value;
   }
   document.querySelectorAll(".bc-fields input:not([type=file]),.bc-fields textarea").forEach(el=>el.addEventListener("input",update));
   document.querySelectorAll("#bcTemplate,#bcFont,#bcAccent").forEach(el=>{el.addEventListener("input",update);el.addEventListener("change",update);});
@@ -340,8 +353,11 @@
     if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl=URL.createObjectURL(file);
     const photo=$("bcPhoto");photo.onload=()=>{photo.style.display="block";};photo.onerror=()=>{$("bcStatus").textContent=t("failed");};photo.src=photoUrl;
   });
+  const fontPresets={montserrat:{family:"Montserrat",weight:800},playfair:{family:"Playfair Display",weight:700},bebas:{family:"Bebas Neue",weight:400},lora:{family:"Lora",weight:700},pacifico:{family:"Pacifico",weight:400},oswald:{family:"Oswald",weight:700},cinzel:{family:"Cinzel",weight:700},dancing:{family:"Dancing Script",weight:700},slab:{family:"Roboto Slab",weight:700},merriweather:{family:"Merriweather",weight:700}};
   async function renderCard(){
     if(!$("bcName").value.trim())throw new Error(t("invalid"));
+    const preset=fontPresets[$("bcFont").value]||fontPresets.montserrat;
+    if(document.fonts?.load)await Promise.all([document.fonts.load(preset.weight+" 58px "+JSON.stringify(preset.family)),document.fonts.load("400 25px "+JSON.stringify(preset.family))]);
     const width=1050,height=600,canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;
     const ctx=canvas.getContext("2d");if(!ctx)throw new Error(t("failed"));
     const design=Number($("bcTemplate").value),accent=$("bcAccent").value;
@@ -372,11 +388,11 @@
       ctx.drawImage(photo,(photo.naturalWidth-sw)/2,(photo.naturalHeight-sh)/2,sw,sh,x,y,size,size);ctx.restore();
       ctx.strokeStyle=accent;ctx.lineWidth=10;ctx.beginPath();ctx.arc(x+size/2,y+size/2,size/2,0,Math.PI*2);ctx.stroke();textX=365;
     }
-    const font=$("bcFont").value,ink=colors[2],name=$("bcName").value.trim(),role=$("bcRole").value.trim(),company=$("bcCompany").value.trim();
-    ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillStyle=ink;ctx.font="bold 58px "+JSON.stringify(font);ctx.fillText(name,textX,150,width-textX-70);
-    ctx.fillStyle=accent;ctx.font="30px "+JSON.stringify(font);if(role)ctx.fillText(role,textX,220,width-textX-70);
-    ctx.font="bold 34px "+JSON.stringify(font);if(company)ctx.fillText(company,textX,280,width-textX-70);
-    ctx.fillStyle=ink;ctx.font="25px "+JSON.stringify(font);
+    const font=preset.family,weight=preset.weight,ink=colors[2],name=$("bcName").value.trim(),role=$("bcRole").value.trim(),company=$("bcCompany").value.trim();
+    ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillStyle=ink;ctx.font=weight+" 58px "+JSON.stringify(font);ctx.fillText(name,textX,150,width-textX-70);
+    ctx.fillStyle=accent;ctx.font="400 30px "+JSON.stringify(font);if(role)ctx.fillText(role,textX,220,width-textX-70);
+    ctx.font=weight+" 34px "+JSON.stringify(font);if(company)ctx.fillText(company,textX,280,width-textX-70);
+    ctx.fillStyle=ink;ctx.font="400 25px "+JSON.stringify(font);
     const details=[$("bcPhone").value.trim(),$("bcWhatsapp").value.trim(),$("bcEmail").value.trim(),$("bcAddress").value.trim()].filter(Boolean);
     let y=355;for(const detail of details){ctx.fillText(detail,textX,y,width-textX-70);y+=43;}
     return canvas;
