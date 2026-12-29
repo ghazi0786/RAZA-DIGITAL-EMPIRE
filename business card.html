@@ -135,7 +135,7 @@
     .bc-preview h3,.bc-preview p{color:var(--bc-text-color,#fff)!important;position:relative;z-index:1}
     .bc-preview h3{font-size:clamp(19px,3.4vw,29px);font-weight:800;line-height:1.2;letter-spacing:.2px;margin-bottom:9px}
     .bc-preview p{font-size:clamp(11px,1.55vw,14px);font-weight:500;line-height:1.45;margin:4px 0}
-    .bc-preview .bc-company{font-weight:800;letter-spacing:.35px}
+    .bc-preview .bc-company{font-weight:800;letter-spacing:.35px;color:var(--bc-text-color,#fff)!important}
     .bc-preview .bc-details{position:relative;z-index:1;min-width:0}
 
     .bc-preview.template-2{background:linear-gradient(135deg,#f4d27a,#fff1c5);color:#172b50}
@@ -420,8 +420,8 @@
     }
     const font=preset.family,weight=preset.weight,name=$("bcName").value.trim(),role=$("bcRole").value.trim(),company=$("bcCompany").value.trim();
     ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillStyle=ink;ctx.font=weight+" 58px "+JSON.stringify(font);ctx.fillText(name,textX,150,width-textX-70);
-    ctx.fillStyle=accent;ctx.font="400 30px "+JSON.stringify(font);if(role)ctx.fillText(role,textX,220,width-textX-70);
-    ctx.font=weight+" 34px "+JSON.stringify(font);if(company)ctx.fillText(company,textX,280,width-textX-70);
+    ctx.fillStyle=ink;ctx.font="400 30px "+JSON.stringify(font);if(role)ctx.fillText(role,textX,220,width-textX-70);
+    ctx.fillStyle=ink;ctx.font=weight+" 34px "+JSON.stringify(font);if(company)ctx.fillText(company,textX,280,width-textX-70);
     ctx.fillStyle=ink;ctx.font="400 25px "+JSON.stringify(font);
     const details=[$("bcPhone").value.trim(),$("bcWhatsapp").value.trim(),$("bcEmail").value.trim(),$("bcAddress").value.trim()].filter(Boolean);
     let y=355;for(const detail of details){ctx.fillText(detail,textX,y,width-textX-70);y+=43;}
