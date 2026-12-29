@@ -379,7 +379,7 @@
     const file=e.target.files&&e.target.files[0];if(!file)return;
     if(!file.type.startsWith("image/")){e.target.value="";return;}
     if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl=URL.createObjectURL(file);
-    const photo=$("bcPhoto");photo.onload=()=>{$("bcPhotoFrame").style.display="block";updatePhotoPosition();};photo.onerror=()=>{$("bcStatus").textContent=t("failed");};photo.src=photoUrl;
+    const photo=$("bcPhoto");photo.onload=()=>{photo.style.display="block";updatePhotoPosition();};photo.onerror=()=>{$("bcStatus").textContent=t("failed");};photo.src=photoUrl;
   });
   const fontPresets={montserrat:{family:"Montserrat",weight:800},playfair:{family:"Playfair Display",weight:700},bebas:{family:"Bebas Neue",weight:400},lora:{family:"Lora",weight:700},pacifico:{family:"Pacifico",weight:400},oswald:{family:"Oswald",weight:700},cinzel:{family:"Cinzel",weight:700},dancing:{family:"Dancing Script",weight:700},slab:{family:"Roboto Slab",weight:700},merriweather:{family:"Merriweather",weight:700}};
   async function renderCard(){
