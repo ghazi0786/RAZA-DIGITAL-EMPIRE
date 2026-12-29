@@ -422,7 +422,7 @@
       const size=250,x=65,y=height/2-size/2;
       ctx.save();ctx.beginPath();ctx.arc(x+size/2,y+size/2,size/2,0,Math.PI*2);ctx.clip();
       const scale=Math.max(size/photo.naturalWidth,size/photo.naturalHeight);
-      const zoom=Number($("bcPhotoZoom").value)/100;
+      const zoom=(Number($("bcPhotoZoom").value)/100)*1.5;
       const sw=size/(scale*zoom),sh=size/(scale*zoom);
       const px=Number($("bcPhotoX").value)/100,py=Number($("bcPhotoY").value)/100;
       const sx=(photo.naturalWidth-sw)*px,sy=(photo.naturalHeight-sh)*py;
