@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="style.css">
 <script src="android-back.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js'"></script>
 <style>
 .barcode-main{width:min(620px,calc(100% - 24px));margin:26px auto 38px}
 .barcode-heading{margin:0 0 18px;color:#fff0b5;text-align:center;font-size:clamp(24px,5vw,32px)}
@@ -186,9 +186,9 @@ try{
 if(format==="PRODUCTQR"){
 const name=$("productName").value.trim(),price=$("productPrice").value.trim();
 if(!name||!price){$("barcodeStatus").textContent=t("empty");return}
-if(typeof QRCode==="undefined"){$("barcodeStatus").textContent=t("library");return}
+if(typeof window.QRCode!=="function"){$("barcodeStatus").textContent=t("library");return}
 $("barcodeOutput").innerHTML="";$("productQrOutput").innerHTML="";
-new QRCode($("productQrOutput"),{text:"Product: "+name+"\nPrice: "+price, width:240,height:240,colorDark:$("lineColor").value,colorLight:$("backgroundColor").value});
+new window.QRCode($("productQrOutput"),{text:"Product: "+name+"\nPrice: "+price,width:240,height:240,colorDark:$("lineColor").value,colorLight:$("backgroundColor").value,correctLevel:window.QRCode.CorrectLevel.H});
 $("barcodeOutput").hidden=true;$("productQrOutput").hidden=false;
 }else{
 const value=$("barcodeValue").value.trim();
@@ -209,7 +209,7 @@ a.href=url;a.download="barcode.svg";a.click();URL.revokeObjectURL(url);
 }
 function downloadPng(){
 if(!generated)return;
-if($("barcodeFormat").value==="PRODUCTQR"){const canvas=$("productQrOutput").querySelector("canvas");if(!canvas)return;const a=document.createElement("a");a.href=canvas.toDataURL("image/png");a.download="product-qr.png";a.click();return}
+if($("barcodeFormat").value==="PRODUCTQR"){const canvas=$("productQrOutput").querySelector("canvas"),img=$("productQrOutput").querySelector("img");let data="";if(canvas&&canvas.width)data=canvas.toDataURL("image/png");else if(img&&img.src)data=img.src;if(!data){$("barcodeStatus").textContent=t("library");return}const a=document.createElement("a");a.href=data;a.download="product-qr.png";a.click();return}
 const svg=$("barcodeOutput"),source=new XMLSerializer().serializeToString(svg),blob=new Blob([source],{type:"image/svg+xml;charset=utf-8"}),url=URL.createObjectURL(blob),img=new Image();
 img.onload=()=>{const canvas=document.createElement("canvas");canvas.width=img.width*2;canvas.height=img.height*2;const ctx=canvas.getContext("2d");ctx.fillStyle=$("backgroundColor").value;ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);URL.revokeObjectURL(url);canvas.toBlob(png=>{if(!png)return;const p=URL.createObjectURL(png),a=document.createElement("a");a.href=p;a.download="barcode.png";a.click();URL.revokeObjectURL(p)},"image/png")};
 img.onerror=()=>URL.revokeObjectURL(url);img.src=url;
