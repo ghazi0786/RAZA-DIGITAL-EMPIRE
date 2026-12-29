@@ -140,7 +140,8 @@
 
     .bc-preview.template-2{background:linear-gradient(135deg,#f4d27a,#fff1c5);color:#172b50}
     .bc-preview.template-3{background:linear-gradient(135deg,#111827,#334155);color:#fff}
-    .bc-preview .bc-photo{width:94px;height:94px;aspect-ratio:1/1;flex:0 0 94px;min-width:94px;min-height:94px;border-radius:50%;clip-path:circle(50%);border:3px solid #e8bd55;object-fit:cover;object-position:50% 50%;display:none;box-shadow:0 5px 16px rgba(0,0,0,.25)}
+    .bc-preview .bc-photo-frame{width:94px;height:94px;aspect-ratio:1/1;flex:0 0 94px;min-width:94px;min-height:94px;border-radius:50%;overflow:hidden;position:relative;border:3px solid #e8bd55;box-shadow:0 5px 16px rgba(0,0,0,.25)}
+    .bc-preview .bc-photo{position:absolute;width:150%;height:150%;max-width:none;max-height:none;left:-25%;top:-25%;border:0;border-radius:0;clip-path:none;object-fit:cover;object-position:50% 50%;display:none}
 
     .bc-preview h3{font-size:clamp(17px,3vw,25px);margin:0 0 6px;overflow-wrap:anywhere}
     .bc-preview p{margin:3px 0;font-size:clamp(10px,1.5vw,13px);overflow-wrap:anywhere}
@@ -305,7 +306,7 @@
         </div>
         <div class="bc-preview-wrap">
           <div class="bc-preview" id="bcPreview">
-            <img class="bc-photo" id="bcPhoto" alt="">
+            <div class="bc-photo-frame"><img class="bc-photo" id="bcPhoto" alt=""></div>
             <div class="bc-details">
 
               <h3 id="pvName">Your Name</h3>
@@ -370,7 +371,8 @@
   document.querySelectorAll("#bcTemplate,#bcFont,#bcAccent,#bcTextColor").forEach(el=>{el.addEventListener("input",()=>{if(el.id==="bcTextColor")customTextColor=true;update();});el.addEventListener("change",()=>{if(el.id==="bcTextColor")customTextColor=true;update();});});
   function updatePhotoPosition(){
     const x=Number($("bcPhotoX").value),y=Number($("bcPhotoY").value);
-    $("bcPhoto").style.objectPosition=x+"% "+y+"%";
+    $("bcPhoto").style.left=(x/2-50)+"%";
+    $("bcPhoto").style.top=(y/2-50)+"%";
   }
   $("bcPhotoX").addEventListener("input",updatePhotoPosition);
   $("bcPhotoY").addEventListener("input",updatePhotoPosition);
