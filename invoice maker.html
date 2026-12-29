@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#092f78">
+  <meta name="description" content="Invoice Maker by RAZA DIGITAL EMPIRE.">
+  <title>Invoice Maker | RAZA DIGITAL EMPIRE</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="android-back.js" defer></script>
+  <style>
+    .invoice-main{width:min(760px,calc(100% - 24px));margin:26px auto 38px}
+    .invoice-heading{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 18px;color:#fff0b5;text-align:center;font-size:clamp(24px,5vw,32px)}
+    .invoice-heading svg{width:28px;height:28px;flex:0 0 28px}
+    .invoice-card{padding:clamp(14px,3vw,22px);border:2px solid #e8bd55;border-radius:16px;background:linear-gradient(145deg,#0b347e,#061e50);box-shadow:0 8px 24px rgba(0,0,0,.22)}
+    .invoice-section-title{margin:16px 0 10px;color:#fff0b5;font-size:17px}
+    .invoice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+    .invoice-field{min-width:0}
+    .invoice-field.full{grid-column:1/-1}
+    .invoice-field label{display:block;margin:0 0 6px;color:#fff0b5;font-weight:700;font-size:14px}
+    .invoice-field input{display:block;width:100%;min-height:44px;padding:10px 11px;border:1.5px solid #e8bd55;border-radius:8px;outline:none;background:#08265f;color:#fff;font:inherit}
+    .invoice-field input:focus{box-shadow:0 0 0 2px rgba(232,189,85,.25)}
+    .invoice-field input[type=file]{padding:7px;font-size:13px}
+    .invoice-table-wrap{overflow-x:auto}
+    .invoice-table{width:100%;border-collapse:collapse;min-width:440px;color:#fff}
+    .invoice-table th,.invoice-table td{padding:8px 5px;border:1px solid rgba(232,189,85,.6);text-align:center}
+    .invoice-table th{background:#08265f;color:#fff0b5;font-size:13px}
+    .invoice-table input{width:100%;min-width:0;min-height:38px;padding:7px;border:1px solid #e8bd55;border-radius:6px;background:#061e50;color:#fff;font:inherit}
+    .invoice-table .item-name{min-width:135px;text-align:start}
+    .invoice-table .item-number{min-width:68px}
+    .invoice-button{min-height:40px;padding:9px 14px;border:1px solid #e8bd55;border-radius:8px;background:#08265f;color:#fff0b5;font:inherit;font-weight:700;cursor:pointer}
+    .invoice-button:active{transform:scale(.98)}
+    .invoice-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+    .invoice-actions .invoice-button{flex:1 1 130px}
+    .invoice-summary{display:grid;gap:9px;max-width:360px;margin:16px 0 0 auto;padding:13px;border:1px solid rgba(232,189,85,.75);border-radius:10px;background:#08265f;color:#fff}
+    .invoice-summary-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .invoice-summary-row label{color:#fff0b5;font-weight:700}
+    .invoice-summary-row input{width:115px;min-height:36px;padding:6px 8px;border:1px solid #e8bd55;border-radius:6px;background:#061e50;color:#fff;font:inherit;text-align:end}
+    .invoice-total{padding-top:9px;border-top:1px solid #e8bd55;font-size:18px;font-weight:800;color:#fff0b5}
+    .invoice-status{min-height:20px;margin:12px 2px 0;color:#fff0b5;text-align:center;font-size:13px}
+    .invoice-back-link{display:inline-block;margin-bottom:14px;padding:10px 18px;border:1px solid #e8bd55;border-radius:8px;background:#061e50;color:#e8bd55;font:inherit;text-decoration:none}
+    @media(max-width:520px){.invoice-grid{grid-template-columns:1fr}.invoice-field.full{grid-column:auto}.invoice-card{padding:11px}.invoice-main{width:calc(100% - 18px);margin-top:18px}.invoice-summary{max-width:none}}
+    .navigation{background:#F2C230!important;border:0!important;min-height:58px!important;padding:5px 6px!important;gap:0!important;align-items:center!important}
+    .navigation a{display:flex!important;flex:1 1 0!important;min-width:0!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;padding:2px 0!important;border:0!important;border-radius:0!important;background:transparent!important;color:#111!important;font-size:13px!important;font-weight:600!important;line-height:1.1!important;white-space:nowrap!important;text-decoration:none!important}
+    .navigation a::before{display:block;width:27px;height:27px;content:"";background-color:currentColor;-webkit-mask:var(--nav-icon) center/contain no-repeat;mask:var(--nav-icon) center/contain no-repeat;flex:0 0 27px}
+    .navigation a[data-nav="home"]{--nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 10.5 12 3l9 7.5M5.5 9.5V21h13V9.5M9.5 21v-7h5v7' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+    .navigation a[data-nav="games"]{--nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 8h10a4 4 0 0 1 3.8 5l-1 4a2 2 0 0 1-3.3 1l-2.2-2H9.7l-2.2 2a2 2 0 0 1-3.3-1l-1-4A4 4 0 0 1 7 8Z' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M8 11v4m-2-2h4m6-1h.01M18 14h.01' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")}
+    .navigation a[data-nav="apps"]{--nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='4' y='4' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='14' y='4' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='4' y='14' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='14' y='14' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E")}
+    .navigation a[data-nav="wallpapers"]{--nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='4' width='18' height='16' rx='2' fill='none' stroke='%23000' stroke-width='2'/%3E%3Ccircle cx='16' cy='9' r='2' fill='%23000'/%3E%3Cpath d='m4 17 5-5 4 4 2-2 5 5' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E")}
+    .navigation a[data-nav="tools"]{--nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 6h4M13 6h8M3 12h10M19 12h2M3 18h2M11 18h10' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'/%3E%3Ccircle cx='10' cy='6' r='3' fill='%23000'/%3E%3Ccircle cx='16' cy='12' r='3' fill='%23000'/%3E%3Ccircle cx='8' cy='18' r='3' fill='%23000'/%3E%3C/svg%3E")}
+    .navigation a[data-nav="islamic"]{--nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15.5 3.5a9 9 0 1 0 5 15.5A9 9 0 0 1 15.5 3.5Z' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='m18.5 4 .8 2 2 .2-1.6 1.2.5 2-1.7-1.1-1.7 1.1.5-2-1.6-1.2 2-.2Z' fill='%23000'/%3E%3C/svg%3E")}
+    .navigation a.is-selected,.navigation a[aria-current="page"]{color:#003399!important;font-weight:600!important}
+    .navigation a.is-selected::before,.navigation a[aria-current="page"]::before{background-color:#003399!important}
+    .navigation a:hover,.navigation a:focus-visible{background:transparent!important;color:#111!important;outline:none!important}
+    .navigation a.is-selected:hover,.navigation a.is-selected:focus-visible,.navigation a[aria-current="page"]:hover,.navigation a[aria-current="page"]:focus-visible{color:#003399!important}
+    @media(max-width:600px){.navigation a{font-size:12px!important}.navigation a::before{width:26px;height:26px;flex-basis:26px}}
+    @media(max-width:380px){.navigation{padding-left:2px!important;padding-right:2px!important}.navigation a{font-size:13px!important}.navigation a::before{width:28px;height:28px;flex-basis:28px}}
+  </style>
+</head>
+<body>
+  <header class="header" id="home">
+    <a class="brand" href="index.html" aria-label="RAZA DIGITAL EMPIRE Home">
+      <div class="brand-logo"><img src="rde-logo.png" alt="RDE Logo" style="display:block;width:70px;height:70px;object-fit:contain;"></div>
+      <div class="brand-text"><h1>RAZA DIGITAL EMPIRE</h1><p>Building a Smarter Digital World</p></div>
+    </a>
+    <div class="header-actions">
+      <button id="menuButton" class="menu-button" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
+      <div id="menuPanel" class="menu-panel" hidden>
+        <button id="languageButton" type="button">Language: English</button>
+        <a href="about.html" data-menu="about">About Us</a>
+        <a href="privacy.html" data-menu="privacy">Privacy Policy</a>
+        <button id="shareButton" data-menu="share" type="button">Share Website</button>
+        <a href="about.html#contact" data-menu="contact">Contact Us</a>
+      </div>
+    </div>
+  </header>
+  <nav class="navigation" aria-label="Main Navigation">
+    <a href="index.html" data-nav="home">Home</a>
+    <a href="index.html#category-online-games" data-nav="games">Games</a>
+    <a href="index.html#category-online-apps" data-nav="apps">Apps</a>
+    <a href="index.html#category-wallpapers" data-nav="wallpapers">Images</a>
+    <a href="index.html#category-digital-tools" data-nav="tools" aria-current="page">Tools</a>
+    <a href="islamic.html" data-nav="islamic">Islamic</a>
+  </nav>
+
+  <main class="invoice-main">
+    <a class="invoice-back-link" href="index.html#category-digital-tools" id="backHome">← <span data-i18n="back">Back</span></a>
+    <h2 class="invoice-heading">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#E8BD55" stroke-width="1.53" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3.5h6M9 8h6M9 12h6M9 16h3"/></svg>
+      <span data-i18n="heading">Invoice Maker</span>
+    </h2>
+    <section class="invoice-card">
+      <div class="invoice-grid">
+        <div class="invoice-field">
+          <label for="shopName" data-i18n="shopName">Shop Name</label>
+          <input id="shopName" type="text" autocomplete="organization">
+        </div>
+        <div class="invoice-field">
+          <label for="shopLogo" data-i18n="shopLogo">Shop Logo</label>
+          <input id="shopLogo" type="file" accept="image/*">
+        </div>
+        <div class="invoice-field full">
+          <label for="shopAddress" data-i18n="shopAddress">Shop Address</label>
+          <input id="shopAddress" type="text" autocomplete="street-address">
+        </div>
+        <div class="invoice-field">
+          <label for="shopPhone" data-i18n="shopPhone">Shop Phone</label>
+          <input id="shopPhone" type="tel" autocomplete="tel">
+        </div>
+        <div class="invoice-field">
+          <label for="customerName" data-i18n="customerName">Customer Name</label>
+          <input id="customerName" type="text" autocomplete="name">
+        </div>
+        <div class="invoice-field">
+          <label for="invoiceNumber" data-i18n="invoiceNumber">Invoice Number</label>
+          <input id="invoiceNumber" type="text">
+        </div>
+        <div class="invoice-field">
+          <label for="invoiceDate" data-i18n="invoiceDate">Date</label>
+          <input id="invoiceDate" type="date">
+        </div>
+      </div>
+
+      <h3 class="invoice-section-title" data-i18n="items">Items</h3>
+      <div class="invoice-table-wrap">
+        <table class="invoice-table">
+          <thead><tr><th data-i18n="item">Item</th><th data-i18n="quantity">Quantity</th><th data-i18n="price">Price</th><th data-i18n="amount">Amount</th><th data-i18n="remove">×</th></tr></thead>
+          <tbody id="itemRows"></tbody>
+        </table>
+      </div>
+      <div class="invoice-actions">
+        <button class="invoice-button" id="addItem" type="button" data-i18n="addItem">Add Item</button>
+      </div>
+
+      <div class="invoice-summary">
+        <div class="invoice-summary-row"><label data-i18n="subtotal">Subtotal</label><strong id="subtotal">0.00</strong></div>
+        <div class="invoice-summary-row"><label for="discount" data-i18n="discount">Discount</label><input id="discount" type="number" min="0" step="0.01" value="0"></div>
+        <div class="invoice-summary-row"><label for="tax" data-i18n="tax">Tax (%)</label><input id="tax" type="number" min="0" step="0.01" value="0"></div>
+        <div class="invoice-summary-row"><label data-i18n="total">Total</label><strong class="invoice-total" id="total">0.00</strong></div>
+      </div>
+      <div class="invoice-actions">
+        <button class="invoice-button" id="downloadImage" type="button" data-i18n="download">Download Bill Image</button>
+      </div>
+      <p class="invoice-status" id="invoiceStatus" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="brand-footer">
+      <div class="footer-logo"><img src="rde-logo.png" alt="RDE Logo" style="display:block;width:70px;height:70px;object-fit:contain;"></div>
+      <h2>RAZA DIGITAL EMPIRE</h2>
+      <p>Building a Smarter Digital World</p>
+    </div>
+    <p class="copyright">© 2026 RAZA DIGITAL EMPIRE. All Rights Reserved.</p>
+  </footer>
+
+  <script>
+  (() => {
+    "use strict";
+    const $ = id => document.getElementById(id);
+    let language = "en";
+    let logoData = "";
+    const words = {
+      en:{
+        back:"Back",heading:"Invoice Maker",shopName:"Shop Name",shopLogo:"Shop Logo",shopAddress:"Shop Address",shopPhone:"Shop Phone",
+        customerName:"Customer Name",invoiceNumber:"Invoice Number",invoiceDate:"Date",items:"Items",item:"Item",quantity:"Quantity",
+        price:"Price",amount:"Amount",remove:"×",addItem:"Add Item",subtotal:"Subtotal",discount:"Discount",tax:"Tax (%)",
+        total:"Total",download:"Download Bill Image",itemPlaceholder:"Product name",invalid:"Add an item name and valid quantity and price.",
+        downloaded:"Bill image downloaded.",failed:"Could not create the bill image.",shop:"Shop",customer:"Customer",date:"Date",
+        invoice:"INVOICE",description:"Description",qty:"Qty",unitPrice:"Unit Price",lineTotal:"Amount",discountAmount:"Discount",
+        taxAmount:"Tax",grandTotal:"TOTAL",number:"Invoice No.",phone:"Phone",address:"Address"
+      },
+      ur:{
+        back:"واپس",heading:"بل بنانے والا",shopName:"دکان کا نام",shopLogo:"دکان کا لوگو",shopAddress:"دکان کا پتہ",shopPhone:"دکان کا فون",
+        customerName:"گاہک کا نام",invoiceNumber:"بل نمبر",invoiceDate:"تاریخ",items:"اشیاء",item:"چیز",quantity:"تعداد",
+        price:"قیمت",amount:"رقم",remove:"×",addItem:"چیز شامل کریں",subtotal:"ذیلی مجموعہ",discount:"رعایت",tax:"ٹیکس (%)",
+        total:"کل رقم",download:"بل کی تصویر ڈاؤن لوڈ کریں",itemPlaceholder:"چیز کا نام",invalid:"چیز کا نام، درست تعداد اور قیمت درج کریں۔",
+        downloaded:"بل کی تصویر ڈاؤن لوڈ ہوگئی۔",failed:"بل کی تصویر نہیں بن سکی۔",shop:"دکان",customer:"گاہک",date:"تاریخ",
+        invoice:"بل",description:"تفصیل",qty:"تعداد",unitPrice:"فی قیمت",lineTotal:"رقم",discountAmount:"رعایت",
+        taxAmount:"ٹیکس",grandTotal:"کل رقم",number:"بل نمبر",phone:"فون",address:"پتہ"
+      }
+    };
+    const t = key => words[language][key] || key;
+    const money = value => Number(value || 0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+    function addRow(name="",qty="1",price="0"){
+      const row=document.createElement("tr");
+      row.innerHTML='<td><input class="item-name" type="text" placeholder=""></td><td><input class="item-number qty" type="number" min="0" step="any" value="1"></td><td><input class="item-number price" type="number" min="0" step="any" value="0"></td><td class="line-amount">0.00</td><td><button class="invoice-button remove-row" type="button" aria-label="Remove">×</button></td>';
+      row.querySelector(".item-name").value=name;
+      row.querySelector(".item-name").placeholder=t("itemPlaceholder");
+      row.querySelector(".qty").value=qty;
+      row.querySelector(".price").value=price;
+      $("itemRows").appendChild(row);
+      updateTotals();
+    }
+    function getData(){
+      const rows=[...$("itemRows").rows].map(row=>({
+        name:row.querySelector(".item-name").value.trim(),
+        qty:Number(row.querySelector(".qty").value),
+        price:Number(row.querySelector(".price").value)
+      }));
+      const subtotal=rows.reduce((sum,row)=>sum+(row.qty*row.price),0);
+      const discount=Math.max(0,Number($("discount").value)||0);
+      const taxable=Math.max(0,subtotal-discount);
+      const taxRate=Math.max(0,Number($("tax").value)||0);
+      const taxAmount=taxable*taxRate/100;
+      return {rows,subtotal,discount,taxRate,taxAmount,total:taxable+taxAmount};
+    }
+    function updateTotals(){
+      const data=getData();
+      [...$("itemRows").rows].forEach((row,index)=>row.querySelector(".line-amount").textContent=money(data.rows[index].qty*data.rows[index].price));
+      $("subtotal").textContent=money(data.subtotal);
+      $("total").textContent=money(data.total);
+    }
+    function applyLanguage(){
+      document.querySelectorAll("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;if(words[language][key])el.textContent=words[language][key];});
+      document.documentElement.lang=language;
+      document.documentElement.dir=language==="ur"?"rtl":"ltr";
+      $("languageButton").textContent=language==="ur"?"زبان: اردو":"Language: English";
+      document.querySelectorAll("[data-nav]").forEach(el=>{
+        const key=el.dataset.nav;
+        const labels={en:{home:"Home",games:"Games",apps:"Apps",wallpapers:"Images",tools:"Tools",islamic:"Islamic"},ur:{home:"ہوم",games:"گیمز",apps:"ایپس",wallpapers:"تصاویر",tools:"ٹولز",islamic:"اسلامی"}};
+        el.textContent=labels[language][key];
+      });
+      document.querySelectorAll("[data-menu]").forEach(el=>{
+        const key=el.dataset.menu;
+        const labels={en:{about:"About Us",privacy:"Privacy Policy",share:"Share Website",contact:"Contact Us"},ur:{about:"ہمارے بارے میں",privacy:"رازداری کی پالیسی",share:"ویب سائٹ شیئر کریں",contact:"رابطہ کریں"}};
+        el.textContent=labels[language][key];
+      });
+      document.querySelectorAll(".item-name").forEach(el=>el.placeholder=t("itemPlaceholder"));
+    }
+    function drawText(ctx,text,x,y,maxWidth,font,color,align="left"){
+      ctx.font=font;ctx.fillStyle=color;ctx.textAlign=align;ctx.fillText(String(text||""),x,y,maxWidth);
+    }
+    function roundedRect(ctx,x,y,w,h,r){
+      ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();
+    }
+    async function makeImage(){
+      const shop=$("shopName").value.trim(),customer=$("customerName").value.trim();
+      const invoiceNo=$("invoiceNumber").value.trim(),date=$("invoiceDate").value;
+      const data=getData();
+      if(!data.rows.length||data.rows.some(row=>!row.name||!Number.isFinite(row.qty)||row.qty<=0||!Number.isFinite(row.price)||row.price<0)){
+        $("invoiceStatus").textContent=t("invalid");return;
+      }
+      const canvas=document.createElement("canvas");
+      const width=1000,rowHeight=58,top=300,tableHead=62,bottom=260;
+      canvas.width=width;canvas.height=top+tableHead+(data.rows.length*rowHeight)+bottom;
+      const ctx=canvas.getContext("2d");
+      ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.fillStyle="#092f78";ctx.fillRect(0,0,width,190);
+      ctx.fillStyle="#e8bd55";ctx.fillRect(0,190,width,8);
+      if(logoData){
+        try{const img=await loadImage(logoData);ctx.drawImage(img,55,38,112,112);}catch{}
+      }
+      const rtl=language==="ur";ctx.direction=rtl?"rtl":"ltr";
+      drawText(ctx,shop||" ",rtl?width-55:205,78,690,"bold 36px Arial","#fff0b5",rtl?"right":"left");
+      drawText(ctx,$("shopAddress").value,rtl?width-55:205,119,690,"22px Arial","#ffffff",rtl?"right":"left");
+      drawText(ctx,$("shopPhone").value,rtl?width-55:205,155,690,"20px Arial","#ffffff",rtl?"right":"left");
+      drawText(ctx,t("invoice"),width-55,250,890,"bold 38px Arial","#092f78",rtl?"right":"left");
+      drawText(ctx,t("number")+": "+(invoiceNo||"—"),55,250,430,"20px Arial","#26364d");
+      drawText(ctx,t("date")+": "+(date||"—"),520,250,420,"20px Arial","#26364d");
+      drawText(ctx,t("customer")+": "+(customer||"—"),55,top-12,880,"22px Arial","#26364d");
+      let y=top;
+      ctx.fillStyle="#092f78";ctx.fillRect(45,y,width-90,tableHead);
+      const cols=rtl?[920,660,470,285,80]:[80,340,530,715,920];
+      const headers=rtl?[t("amount"),t("unitPrice"),t("qty"),t("description"),"#"]:[ "#",t("description"),t("qty"),t("unitPrice"),t("amount") ];
+      headers.forEach((label,i)=>drawText(ctx,label,cols[i],y+39,160,"bold 19px Arial","#fff0b5",rtl?"right":"left"));
+      y+=tableHead;
+      data.rows.forEach((row,index)=>{
+        ctx.fillStyle=index%2?"#f2f5fa":"#ffffff";ctx.fillRect(45,y,width-90,rowHeight);
+        ctx.strokeStyle="#d8dee9";ctx.beginPath();ctx.moveTo(45,y+rowHeight);ctx.lineTo(width-45,y+rowHeight);ctx.stroke();
+        const values=rtl?[money(row.qty*row.price),money(row.price),String(row.qty),row.name,String(index+1)]:[String(index+1),row.name,String(row.qty),money(row.price),money(row.qty*row.price)];
+        values.forEach((value,i)=>drawText(ctx,value,cols[i],y+37,160,"18px Arial","#18243a",rtl?"right":"left"));
+        y+=rowHeight;
+      });
+      y+=34;
+      const summaryX=rtl?55:590,summaryW=355;
+      const summary=[
+        [t("subtotal"),money(data.subtotal)],
+        [t("discountAmount"),money(data.discount)],
+        [t("taxAmount")+" ("+money(data.taxRate)+"%)",money(data.taxAmount)]
+      ];
+      summary.forEach(([label,value])=>{
+        drawText(ctx,label,summaryX,y,summaryW/2,"20px Arial","#26364d");
+        drawText(ctx,value,summaryX+summaryW,y,summaryW/2,"20px Arial","#26364d","right");y+=42;
+      });
+      ctx.fillStyle="#092f78";roundedRect(ctx,summaryX,y-9,summaryW,62,9);
+      drawText(ctx,t("grandTotal"),summaryX+18,y+30,summaryW/2-20,"bold 22px Arial","#fff0b5");
+      drawText(ctx,money(data.total),summaryX+summaryW-18,y+30,summaryW/2-20,"bold 22px Arial","#fff0b5","right");
+      return canvas;
+    }
+    function loadImage(src){return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=src;});}
+    $("itemRows").addEventListener("input",updateTotals);
+    $("itemRows").addEventListener("click",event=>{
+      if(event.target.closest(".remove-row")){
+        if($("itemRows").rows.length>1)event.target.closest("tr").remove();
+        updateTotals();
+      }
+    });
+    $("addItem").addEventListener("click",()=>addRow());
+    $("discount").addEventListener("input",updateTotals);
+    $("tax").addEventListener("input",updateTotals);
+    $("shopLogo").addEventListener("change",event=>{
+      const file=event.target.files&&event.target.files[0];
+      if(!file){logoData="";return;}
+      const reader=new FileReader();
+      reader.onload=()=>{logoData=String(reader.result||"");};
+      reader.readAsDataURL(file);
+    });
+    $("downloadImage").addEventListener("click",async()=>{
+      try{
+        const canvas=await makeImage();
+        if(!canvas)return;
+        canvas.toBlob(blob=>{
+          if(!blob){$("invoiceStatus").textContent=t("failed");return;}
+          const url=URL.createObjectURL(blob);
+          const link=document.createElement("a");
+          link.href=url;link.download="invoice-"+($("invoiceNumber").value.trim()||"bill")+".png";
+          document.body.appendChild(link);link.click();link.remove();
+          setTimeout(()=>URL.revokeObjectURL(url),1000);
+          $("invoiceStatus").textContent=t("downloaded");
+        },"image/png");
+      }catch{$("invoiceStatus").textContent=t("failed");}
+    });
+    const menuButton=$("menuButton"),menuPanel=$("menuPanel");
+    menuButton.addEventListener("click",()=>{menuPanel.hidden=!menuPanel.hidden;menuButton.setAttribute("aria-expanded",String(!menuPanel.hidden));});
+    document.addEventListener("click",event=>{
+      if(!menuPanel.hidden&&!menuPanel.contains(event.target)&&!menuButton.contains(event.target)){
+        menuPanel.hidden=true;menuButton.setAttribute("aria-expanded","false");
+      }
+    });
+    $("languageButton").addEventListener("click",()=>{
+      language=language==="en"?"ur":"en";
+      try{localStorage.setItem("rde-language",language);}catch{}
+      applyLanguage();menuPanel.hidden=true;menuButton.setAttribute("aria-expanded","false");
+    });
+    $("shareButton").addEventListener("click",async()=>{
+      menuPanel.hidden=true;
+      const url=window.location.href;
+      try{
+        if(navigator.share)await navigator.share({title:"Invoice Maker",text:"Invoice Maker by RAZA DIGITAL EMPIRE",url});
+        else if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(url);
+        else window.prompt("Copy page link:",url);
+      }catch(error){if(error.name!=="AbortError"){}}
+    });
+    try{language=localStorage.getItem("rde-language")==="ur"?"ur":"en";}catch{}
+    addRow();applyLanguage();
+    const today=new Date();$("invoiceDate").value=[today.getFullYear(),String(today.getMonth()+1).padStart(2,"0"),String(today.getDate()).padStart(2,"0")].join("-");
+  })();
+  </script>
+</body>
+</html>
