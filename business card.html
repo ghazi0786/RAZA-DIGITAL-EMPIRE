@@ -336,7 +336,10 @@
     const jobTitle=$("bcRole").value.trim();
     $("pvRole").textContent=jobTitle;
     $("pvRole").hidden=!jobTitle;
-    $("pvCompany").textContent=$("bcCompany").value.trim()||t("companyName");
+    const companyName=$("bcCompany").value.trim();
+    $("pvCompany").textContent=companyName;
+    $("pvCompany").hidden=!companyName;
+    $("pvCompany").style.display=companyName?"":"none";
     $("pvPhone").textContent=$("bcPhone").value.trim();
     $("pvWhatsapp").textContent=$("bcWhatsapp").value.trim();
     $("pvEmail").textContent=$("bcEmail").value.trim();
