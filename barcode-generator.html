@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="style.css">
 <script src="android-back.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js'"></script>
+
 <style>
 .barcode-main{width:min(620px,calc(100% - 24px));margin:26px auto 38px}
 .barcode-heading{margin:0 0 18px;color:#fff0b5;text-align:center;font-size:clamp(24px,5vw,32px)}
@@ -132,12 +132,7 @@
 <section class="barcode-card">
 <div class="barcode-fields">
 <div class="barcode-field"><label for="barcodeValue" data-i18n="value">Enter text or number</label><input id="barcodeValue" type="text" autocomplete="off"></div>
-<div id="productFields" hidden>
-<div class="barcode-field"><label for="productName" data-i18n="productName">Product Name</label><input id="productName" type="text" autocomplete="off"></div>
-<div class="barcode-field"><label for="productPrice" data-i18n="productPrice">Product Price</label><input id="productPrice" type="number" min="0" step="0.01" inputmode="decimal"></div>
-<div class="barcode-field"><label for="productImage" data-i18n="productImage">Product Image (optional preview only)</label><input id="productImage" type="file" accept="image/*"><img id="productImagePreview" alt="Product preview" hidden style="max-width:130px;max-height:130px;object-fit:contain;margin-top:8px;border-radius:8px"></div>
-</div>
-<div class="barcode-field"><label for="barcodeFormat" data-i18n="format">Barcode Format</label><select id="barcodeFormat"><option value="CODE128">CODE128</option><option value="PRODUCTQR">Product QR</option></select></div>
+<div class="barcode-field"><label for="barcodeFormat" data-i18n="format">Barcode Format</label><select id="barcodeFormat"><option value="CODE128">CODE128</option></select></div>
 </div>
 <div class="barcode-options">
 <label class="barcode-option"><span data-i18n="lineColor">Barcode Color</span><input id="lineColor" type="color" value="#000000"></label>
@@ -149,7 +144,7 @@
 <button class="barcode-button" id="generateButton" type="button" data-i18n="generate">Generate Barcode</button>
 <button class="barcode-button" id="resetButton" type="button" data-i18n="reset">Reset</button>
 </div>
-<div class="barcode-preview" id="barcodePreview" hidden><svg id="barcodeOutput"></svg><div id="productQrOutput"></div></div>
+<div class="barcode-preview" id="barcodePreview" hidden><svg id="barcodeOutput"></svg></div>
 <div class="barcode-actions" id="downloadActions" hidden>
 <button class="barcode-button primary" id="downloadSvg" type="button" data-i18n="downloadSvg">Download SVG</button>
 <button class="barcode-button primary" id="downloadPng" type="button" data-i18n="downloadPng">Download PNG</button>
@@ -166,10 +161,10 @@
 (() => {
 "use strict";
 const $=id=>document.getElementById(id);
-let language="en",generated=false,productImageUrl="";
+let language="en",generated=false;
 const words={
-en:{heading:"Barcode Generator",back:"Back",value:"Enter text or number",format:"Barcode Format",lineColor:"Barcode Color",background:"Background Color",height:"Height",showText:"Show Number",generate:"Generate Barcode",reset:"Reset",downloadSvg:"Download SVG",downloadPng:"Download PNG",productName:"Product Name",productPrice:"Product Price",productImage:"Product Image (optional preview only)",empty:"Enter text or a number first.",invalid:"This value is not valid for the selected barcode format.",generated:"Barcode generated.",library:"Barcode generator could not load.",language:"Language: English",about:"About Us",privacy:"Privacy Policy",share:"Share Website",contact:"Contact Us",yes:"Yes",no:"No"},
-ur:{heading:"بارکوڈ جنریٹر",back:"واپس",value:"متن یا نمبر درج کریں",format:"بارکوڈ فارمیٹ",lineColor:"بارکوڈ کا رنگ",background:"بیک گراؤنڈ کا رنگ",height:"اونچائی",showText:"نمبر دکھائیں",generate:"بارکوڈ بنائیں",reset:"صاف کریں",downloadSvg:"SVG ڈاؤن لوڈ",downloadPng:"PNG ڈاؤن لوڈ",productName:"پروڈکٹ کا نام",productPrice:"پروڈکٹ کی قیمت",productImage:"پروڈکٹ کی تصویر (صرف پیش نظارہ)",empty:"پہلے متن یا نمبر درج کریں۔",invalid:"منتخب فارمیٹ کے لیے یہ نمبر درست نہیں۔",generated:"بارکوڈ بن گیا۔",library:"بارکوڈ بنانے کی لائبریری لوڈ نہیں ہو سکی۔",language:"زبان: اردو",about:"ہمارے بارے میں",privacy:"رازداری کی پالیسی",share:"ویب سائٹ شیئر کریں",contact:"رابطہ کریں",yes:"ہاں",no:"نہیں"}
+en:{heading:"Barcode Generator",back:"Back",value:"Enter text or number",format:"Barcode Format",lineColor:"Barcode Color",background:"Background Color",height:"Height",showText:"Show Number",generate:"Generate Barcode",reset:"Reset",downloadSvg:"Download SVG",downloadPng:"Download PNG",empty:"Enter text or a number first.",invalid:"This value is not valid for the selected barcode format.",generated:"Barcode generated.",library:"Barcode generator could not load.",language:"Language: English",about:"About Us",privacy:"Privacy Policy",share:"Share Website",contact:"Contact Us",yes:"Yes",no:"No"},
+ur:{heading:"بارکوڈ جنریٹر",back:"واپس",value:"متن یا نمبر درج کریں",format:"بارکوڈ فارمیٹ",lineColor:"بارکوڈ کا رنگ",background:"بیک گراؤنڈ کا رنگ",height:"اونچائی",showText:"نمبر دکھائیں",generate:"بارکوڈ بنائیں",reset:"صاف کریں",downloadSvg:"SVG ڈاؤن لوڈ",downloadPng:"PNG ڈاؤن لوڈ",empty:"پہلے متن یا نمبر درج کریں۔",invalid:"منتخب فارمیٹ کے لیے یہ نمبر درست نہیں۔",generated:"بارکوڈ بن گیا۔",library:"بارکوڈ بنانے کی لائبریری لوڈ نہیں ہو سکی۔",language:"زبان: اردو",about:"ہمارے بارے میں",privacy:"رازداری کی پالیسی",share:"ویب سائٹ شیئر کریں",contact:"رابطہ کریں",yes:"ہاں",no:"نہیں"}
 };
 const t=k=>words[language][k]||k;
 function applyLanguage(){
@@ -215,13 +210,11 @@ img.onload=()=>{const canvas=document.createElement("canvas");canvas.width=img.w
 img.onerror=()=>URL.revokeObjectURL(url);img.src=url;
 }
 $("generateButton").addEventListener("click",generate);
-$("resetButton").addEventListener("click",()=>{$("barcodeValue").value="";$("productName").value="";$("productPrice").value="";$("productImage").value="";$("productImagePreview").hidden=true;$("productImagePreview").removeAttribute("src");$("barcodePreview").hidden=true;$("downloadActions").hidden=true;$("barcodeStatus").textContent="";generated=false});
+$("resetButton").addEventListener("click",()=>{$("barcodeValue").value="";$("barcodePreview").hidden=true;$("downloadActions").hidden=true;$("barcodeStatus").textContent="";generated=false});
 $("downloadSvg").addEventListener("click",downloadSvg);
 $("downloadPng").addEventListener("click",downloadPng);
 
-$("barcodeFormat").addEventListener("change",()=>{$("productFields").hidden=$("barcodeFormat").value!=="PRODUCTQR";$("barcodeValue").parentElement.hidden=$("barcodeFormat").value==="PRODUCTQR";$("barcodeOutput").hidden=$("barcodeFormat").value==="PRODUCTQR";$("productQrOutput").hidden=$("barcodeFormat").value!=="PRODUCTQR";if(generated)generate()});
-["productName","productPrice"].forEach(id=>$(id).addEventListener("input",()=>{if(generated)generate()}));
-$("productImage").addEventListener("change",()=>{const f=$("productImage").files[0];if(productImageUrl)URL.revokeObjectURL(productImageUrl);if(!f){$("productImagePreview").hidden=true;return}productImageUrl=URL.createObjectURL(f);$("productImagePreview").src=productImageUrl;$("productImagePreview").hidden=false;});
+$("barcodeFormat").addEventListener("change",()=>{if(generated)generate()});
 ["lineColor","backgroundColor","barcodeHeight","showText"].forEach(id=>$(id).addEventListener("change",()=>{if(generated)generate()}));
 const menuButton=$("menuButton"),menuPanel=$("menuPanel");
 menuButton.addEventListener("click",()=>{menuPanel.hidden=!menuPanel.hidden;menuButton.setAttribute("aria-expanded",String(!menuPanel.hidden))});
