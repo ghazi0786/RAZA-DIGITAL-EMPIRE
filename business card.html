@@ -333,7 +333,9 @@
   const t=k=>words[language][k]||k;
   function update(){
     $("pvName").textContent=$("bcName").value.trim()||t("yourName");
-    $("pvRole").textContent=$("bcRole").value.trim()||t("jobTitle");
+    const jobTitle=$("bcRole").value.trim();
+    $("pvRole").textContent=jobTitle;
+    $("pvRole").hidden=!jobTitle;
     $("pvCompany").textContent=$("bcCompany").value.trim()||t("companyName");
     $("pvPhone").textContent=$("bcPhone").value.trim();
     $("pvWhatsapp").textContent=$("bcWhatsapp").value.trim();
