@@ -133,7 +133,6 @@
       <div class="invoice-summary">
         <div class="invoice-summary-row"><label data-i18n="subtotal">Subtotal</label><strong id="subtotal">0.00</strong></div>
         <div class="invoice-summary-row"><label for="discount" data-i18n="discount">Discount</label><input id="discount" type="number" min="0" step="0.01" value="0"></div>
-        <div class="invoice-summary-row"><label for="tax" data-i18n="tax">Tax (%)</label><input id="tax" type="number" min="0" step="0.01" value="0"></div>
         <div class="invoice-summary-row"><label data-i18n="total">Total</label><strong class="invoice-total" id="total">0.00</strong></div>
       </div>
       <div class="invoice-actions">
@@ -162,20 +161,20 @@
       en:{
         back:"Back",heading:"Invoice Maker",shopName:"Shop Name",shopLogo:"Shop Logo",shopAddress:"Shop Address",shopPhone:"Shop Phone",
         customerName:"Customer Name",invoiceNumber:"Invoice Number",invoiceDate:"Date",items:"Items",item:"Item",quantity:"Quantity",
-        price:"Price",amount:"Amount",remove:"×",addItem:"Add Item",subtotal:"Subtotal",discount:"Discount",tax:"Tax (%)",
+        price:"Price",amount:"Amount",remove:"×",addItem:"Add Item",subtotal:"Subtotal",discount:"Discount",
         total:"Total",download:"Download Bill Image",itemPlaceholder:"Product name",invalid:"Add an item name and valid quantity and price.",
         downloaded:"Bill image downloaded.",failed:"Could not create the bill image.",shop:"Shop",customer:"Customer",date:"Date",
         invoice:"INVOICE",description:"Description",qty:"Qty",unitPrice:"Unit Price",lineTotal:"Amount",discountAmount:"Discount",
-        taxAmount:"Tax",grandTotal:"TOTAL",number:"Invoice No.",phone:"Phone",address:"Address"
+        grandTotal:"TOTAL",number:"Invoice No.",phone:"Phone",address:"Address"
       },
       ur:{
         back:"واپس",heading:"بل بنانے والا",shopName:"دکان کا نام",shopLogo:"دکان کا لوگو",shopAddress:"دکان کا پتہ",shopPhone:"دکان کا فون",
         customerName:"گاہک کا نام",invoiceNumber:"بل نمبر",invoiceDate:"تاریخ",items:"اشیاء",item:"چیز",quantity:"تعداد",
-        price:"قیمت",amount:"رقم",remove:"×",addItem:"چیز شامل کریں",subtotal:"ذیلی مجموعہ",discount:"رعایت",tax:"ٹیکس (%)",
+        price:"قیمت",amount:"رقم",remove:"×",addItem:"چیز شامل کریں",subtotal:"ذیلی مجموعہ",discount:"رعایت",
         total:"کل رقم",download:"بل کی تصویر ڈاؤن لوڈ کریں",itemPlaceholder:"چیز کا نام",invalid:"چیز کا نام، درست تعداد اور قیمت درج کریں۔",
         downloaded:"بل کی تصویر ڈاؤن لوڈ ہوگئی۔",failed:"بل کی تصویر نہیں بن سکی۔",shop:"دکان",customer:"گاہک",date:"تاریخ",
         invoice:"بل",description:"تفصیل",qty:"تعداد",unitPrice:"فی قیمت",lineTotal:"رقم",discountAmount:"رعایت",
-        taxAmount:"ٹیکس",grandTotal:"کل رقم",number:"بل نمبر",phone:"فون",address:"پتہ"
+        grandTotal:"کل رقم",number:"بل نمبر",phone:"فون",address:"پتہ"
       }
     };
     const t = key => words[language][key] || key;
@@ -191,22 +190,22 @@
       updateTotals();
     }
     function getData(){
-      const rows=[...$("itemRows").rows].map(row=>({
-        name:row.querySelector(".item-name").value.trim(),
-        qty:Number(row.querySelector(".qty").value),
-        price:Number(row.querySelector(".price").value)
-      }));
-      const subtotal=rows.reduce((sum,row)=>sum+(row.qty*row.price),0);
-      const discount=Math.max(0,Number($("discount").value)||0);
-      const taxable=Math.max(0,subtotal-discount);
-      const taxRate=Math.max(0,Number($("tax").value)||0);
-      const taxAmount=taxable*taxRate/100;
-      return {rows,subtotal,discount,taxRate,taxAmount,total:taxable+taxAmount};
+      const rows=[...$("itemRows").rows].map(row=>{
+        const qty=Number(row.querySelector(".qty").value);
+        const price=Number(row.querySelector(".price").value);
+        const lineTotal=Number.isFinite(qty)&&Number.isFinite(price)?Math.round(qty*price*100)/100:0;
+        return {name:row.querySelector(".item-name").value.trim(),qty,price,lineTotal};
+      });
+      const subtotal=Math.round(rows.reduce((sum,row)=>sum+Math.round(row.lineTotal*100),0))/100;
+      const enteredDiscount=Number($("discount").value);
+      const discount=Math.round(Math.min(subtotal,Math.max(0,Number.isFinite(enteredDiscount)?enteredDiscount:0))*100)/100;
+      return {rows,subtotal,discount,total:Math.round((subtotal-discount)*100)/100};
     }
     function updateTotals(){
       const data=getData();
-      [...$("itemRows").rows].forEach((row,index)=>row.querySelector(".line-amount").textContent=money(data.rows[index].qty*data.rows[index].price));
+      [...$("itemRows").rows].forEach((row,index)=>row.querySelector(".line-amount").textContent=money(data.rows[index].lineTotal));
       $("subtotal").textContent=money(data.subtotal);
+      $("discount").value=String(data.discount);
       $("total").textContent=money(data.total);
     }
     function applyLanguage(){
@@ -236,7 +235,12 @@
       const shop=$("shopName").value.trim(),customer=$("customerName").value.trim();
       const invoiceNo=$("invoiceNumber").value.trim(),date=$("invoiceDate").value;
       const data=getData();
-      if(!data.rows.length||data.rows.some(row=>!row.name||!Number.isFinite(row.qty)||row.qty<=0||!Number.isFinite(row.price)||row.price<0)){
+      const invalidRows=[...$("itemRows").rows].some(row=>{
+        const qtyInput=row.querySelector(".qty"),priceInput=row.querySelector(".price");
+        const qty=Number(qtyInput.value),price=Number(priceInput.value);
+        return !row.querySelector(".item-name").value.trim()||qtyInput.value.trim()===""||priceInput.value.trim()===""||!Number.isFinite(qty)||qty<=0||!Number.isFinite(price)||price<0;
+      });
+      if(!data.rows.length||invalidRows){
         $("invoiceStatus").textContent=t("invalid");return;
       }
       const canvas=document.createElement("canvas");
@@ -275,8 +279,7 @@
       const summaryW=420,summaryX=rtl?55:width-55-summaryW;
       const summary=[
         [t("subtotal"),money(data.subtotal)],
-        [t("discountAmount"),money(data.discount)],
-        [t("taxAmount")+" ("+money(data.taxRate)+"%)",money(data.taxAmount)]
+        [t("discountAmount"),money(data.discount)]
       ];
       summary.forEach(([label,value])=>{
         drawText(ctx,label,summaryX,y,summaryW/2,"20px Arial","#26364d");
@@ -297,7 +300,6 @@
     });
     $("addItem").addEventListener("click",()=>addRow());
     $("discount").addEventListener("input",updateTotals);
-    $("tax").addEventListener("input",updateTotals);
     $("shopLogo").addEventListener("change",event=>{
       const file=event.target.files&&event.target.files[0];
       if(!file){logoData="";return;}
