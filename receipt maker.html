@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#092f78">
+<meta name="description" content="Receipt Maker by RAZA DIGITAL EMPIRE. Create and download payment receipts.">
+<title>Receipt Maker | RAZA DIGITAL EMPIRE</title>
+<link rel="stylesheet" href="style.css">
+<script src="android-back.js" defer></script>
+<style>
+.receipt-main{width:min(760px,calc(100% - 24px));margin:26px auto 38px}
+.receipt-heading{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 18px;color:#fff0b5;text-align:center;font-size:clamp(24px,5vw,32px)}
+.receipt-heading svg{width:34px;height:34px;flex:0 0 34px;color:#D4AF37}
+.receipt-card{padding:clamp(14px,3vw,22px);border:2px solid #e8bd55;border-radius:16px;background:linear-gradient(145deg,#0b347e,#061e50);box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.receipt-section-title{margin:16px 0 10px;color:#fff0b5;font-size:17px}
+.receipt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.receipt-field{min-width:0}.receipt-field.full{grid-column:1/-1}
+.receipt-field label{display:block;margin:0 0 6px;color:#fff0b5;font-weight:700;font-size:14px}
+.receipt-field input,.receipt-field select,.receipt-field textarea{display:block;width:100%;min-height:44px;padding:10px 11px;border:1.5px solid #e8bd55;border-radius:8px;outline:none;background:#08265f;color:#fff;font:inherit}
+.receipt-field textarea{min-height:76px;resize:vertical}
+.receipt-field input:focus,.receipt-field select:focus,.receipt-field textarea:focus{box-shadow:0 0 0 2px rgba(232,189,85,.25)}
+.receipt-field input[type=file]{padding:7px;font-size:13px}
+.receipt-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+.receipt-button{flex:1 1 150px;min-height:42px;padding:9px 14px;border:1px solid #e8bd55;border-radius:8px;background:#08265f;color:#fff0b5;font:inherit;font-weight:700;cursor:pointer}
+.receipt-button.primary{background:linear-gradient(145deg,#e8bd55,#f5d987);color:#061e50}
+.receipt-button:active{transform:scale(.98)}
+.receipt-summary{display:grid;gap:10px;max-width:420px;margin:16px 0 0 auto;padding:14px;border:1px solid rgba(232,189,85,.75);border-radius:10px;background:#08265f;color:#fff}
+.receipt-summary-row{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.receipt-summary-row label{color:#fff0b5;font-weight:700}
+.receipt-summary-row input{width:145px;min-height:38px;padding:7px;border:1px solid #e8bd55;border-radius:6px;background:#061e50;color:#fff;font:inherit;text-align:end}
+.receipt-status{min-height:20px;margin:12px 2px 0;color:#fff0b5;text-align:center;font-size:13px}
+.receipt-back-link{display:inline-block;margin-bottom:14px;padding:10px 18px;border:1px solid #e8bd55;border-radius:8px;background:#061e50;color:#e8bd55;font:inherit}
+.navigation{background:#F2C230!important;border:0!important;min-height:58px!important;padding:5px 6px!important;gap:0!important;align-items:center!important}
+.navigation a{display:flex!important;flex:1 1 0!important;min-width:0!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;padding:2px 0!important;border:0!important;border-radius:0!important;background:transparent!important;color:#111!important;font-size:13px!important;font-weight:600!important;line-height:1.1!important;white-space:nowrap!important;text-decoration:none!important}
+.navigation a::before{display:block;width:27px;height:27px;content:"";background-color:currentColor;-webkit-mask:var(--nav-icon) center/contain no-repeat;mask:var(--nav-icon) center/contain no-repeat;flex:0 0 27px}
+.navigation a[data-nav="home"]{--nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 10.5 12 3l9 7.5M5.5 9.5V21h13V9.5M9.5 21v-7h5v7' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.navigation a[data-nav="games"]{--nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 8h10a4 4 0 0 1 3.8 5l-1 4a2 2 0 0 1-3.3 1l-2.2-2H9.7l-2.2 2a2 2 0 0 1-3.3-1l-1-4A4 4 0 0 1 7 8Z' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M8 11v4m-2-2h4m6-1h.01M18 14h.01' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")}
+.navigation a[data-nav="apps"]{--nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='4' y='4' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='14' y='4' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='4' y='14' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='14' y='14' width='6' height='6' rx='1' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E")}
+.navigation a[data-nav="wallpapers"]{--nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='4' width='18' height='16' rx='2' fill='none' stroke='%23000' stroke-width='2'/%3E%3Ccircle cx='16' cy='9' r='2' fill='%23000'/%3E%3Cpath d='m4 17 5-5 4 4 2-2 5 5' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.navigation a[data-nav="tools"]{--nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 6h4M13 6h8M3 12h10M19 12h2M3 18h2M11 18h10' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'/%3E%3Ccircle cx='10' cy='6' r='3' fill='%23000'/%3E%3Ccircle cx='16' cy='12' r='3' fill='%23000'/%3E%3Ccircle cx='8' cy='18' r='3' fill='%23000'/%3E%3C/svg%3E")}
+.navigation a[data-nav="islamic"]{--nav-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15.5 3.5a9 9 0 1 0 5 15.5A9 9 0 0 1 15.5 3.5Z' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='m18.5 4 .8 2 2 .2-1.6 1.2.5 2-1.7-1.1-1.7 1.1.5-2-1.6-1.2 2-.2Z' fill='%23000'/%3E%3C/svg%3E")}
+.navigation a.is-selected,.navigation a[aria-current="page"]{color:#003399!important;font-weight:600!important}
+.navigation a.is-selected::before,.navigation a[aria-current="page"]::before{background-color:#003399!important}
+.navigation a:hover,.navigation a:focus-visible{background:transparent!important;color:#111!important;outline:none!important}
+.navigation a.is-selected:hover,.navigation a.is-selected:focus-visible,.navigation a[aria-current="page"]:hover,.navigation a[aria-current="page"]:focus-visible{color:#003399!important}
+@media(max-width:600px){.navigation a{font-size:12px!important}.navigation a::before{width:26px;height:26px;flex-basis:26px}}
+@media(max-width:380px){.navigation{padding-left:2px!important;padding-right:2px!important}.navigation a{font-size:13px!important}.navigation a::before{width:28px;height:28px;flex-basis:28px}}
+@media(max-width:520px){.receipt-grid{grid-template-columns:1fr}.receipt-field.full{grid-column:auto}.receipt-card{padding:11px}.receipt-main{width:calc(100% - 18px);margin-top:18px}.receipt-summary{max-width:none}}
+</style>
+</head>
+<body>
+<header class="header" id="home">
+<a class="brand" href="index.html" aria-label="RAZA DIGITAL EMPIRE Home">
+<div class="brand-logo"><img src="rde-logo.png" alt="RDE Logo" style="display:block;width:70px;height:70px;object-fit:contain;"></div>
+<div class="brand-text"><h1>RAZA DIGITAL EMPIRE</h1><p>Building a Smarter Digital World</p></div>
+</a>
+<div class="header-actions">
+<button id="menuButton" class="menu-button" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
+<div id="menuPanel" class="menu-panel" hidden>
+<button id="languageButton" type="button">Language: English</button>
+<a href="about.html" data-menu="about">About Us</a><a href="privacy.html" data-menu="privacy">Privacy Policy</a>
+<button id="shareButton" data-menu="share" type="button">Share Website</button><a href="about.html#contact" data-menu="contact">Contact Us</a>
+</div>
+</div>
+</header>
+<nav class="navigation" aria-label="Main Navigation">
+<a href="index.html" data-nav="home">Home</a><a href="index.html#category-online-games" data-nav="games">Games</a>
+<a href="index.html#category-online-apps" data-nav="apps">Apps</a><a href="index.html#category-wallpapers" data-nav="wallpapers">Images</a>
+<a href="index.html#category-digital-tools" data-nav="tools" aria-current="page">Tools</a><a href="islamic.html" data-nav="islamic">Islamic</a>
+</nav>
+<main class="receipt-main">
+<a class="receipt-back-link" href="index.html#category-digital-tools" id="backHome"><span data-i18n="back">Back</span></a>
+<h2 class="receipt-heading">
+<svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M15 7h34v50l-8-5-9 5-9-5-8 5z"/><path d="M23 19h18M23 27h18"/><circle cx="32" cy="41" r="8"/><path d="M32 36v10m4-7c0-3-8-3-8 0s8 2 8 5-8 3-8 0"/>
+</svg>
+<span data-i18n="heading">Receipt Maker</span>
+</h2>
+<section class="receipt-card" aria-label="Receipt form">
+<div class="receipt-grid">
+<div class="receipt-field"><label for="businessName" data-i18n="businessName">Business / Shop Name</label><input id="businessName" type="text" autocomplete="organization"></div>
+<div class="receipt-field"><label for="businessLogo" data-i18n="businessLogo">Business Logo (Optional)</label><input id="businessLogo" type="file" accept="image/*"></div>
+<div class="receipt-field full"><label for="businessAddress" data-i18n="businessAddress">Business Address</label><input id="businessAddress" type="text" autocomplete="street-address"></div>
+<div class="receipt-field"><label for="businessPhone" data-i18n="businessPhone">Business Phone</label><input id="businessPhone" type="tel" autocomplete="tel"></div>
+<div class="receipt-field"><label for="receiptNo" data-i18n="receiptNo">Receipt Number</label><input id="receiptNo" type="text"></div>
+<div class="receipt-field"><label for="receivedFrom" data-i18n="receivedFrom">Received From</label><input id="receivedFrom" type="text" autocomplete="name"></div>
+<div class="receipt-field"><label for="receivedBy" data-i18n="receivedBy">Received By</label><input id="receivedBy" type="text"></div>
+<div class="receipt-field"><label for="paymentDate" data-i18n="paymentDate">Payment Date</label><input id="paymentDate" type="date"></div>
+<div class="receipt-field"><label for="paymentMethod" data-i18n="paymentMethod">Payment Method</label><select id="paymentMethod"><option value="Cash">Cash</option><option value="Bank Transfer">Bank Transfer</option><option value="JazzCash">JazzCash</option><option value="Easypaisa">Easypaisa</option><option value="Card">Card</option><option value="Other">Other</option></select></div>
+<div class="receipt-field"><label for="transactionId" data-i18n="transactionId">Transaction ID</label><input id="transactionId" type="text"></div>
+<div class="receipt-field"><label for="referenceNo" data-i18n="referenceNo">Reference Number</label><input id="referenceNo" type="text"></div>
+<div class="receipt-field full"><label for="purpose" data-i18n="purpose">Purpose of Payment</label><textarea id="purpose"></textarea></div>
+</div>
+<div class="receipt-summary">
+<div class="receipt-summary-row"><label for="amount" data-i18n="amount">Amount Received</label><input id="amount" type="number" min="0" step="0.01" value="0"></div>
+<div class="receipt-summary-row"><label for="currency" data-i18n="currency">Currency</label><select id="currency"><option value="PKR">PKR</option><option value="USD">USD</option><option value="GBP">GBP</option><option value="AED">AED</option><option value="SAR">SAR</option></select></div>
+<div class="receipt-summary-row"><label for="balance" data-i18n="balance">Remaining Balance</label><input id="balance" type="number" min="0" step="0.01" value="0"></div>
+<div class="receipt-summary-row"><label data-i18n="totalReceived">Total Received</label><strong id="totalReceived">PKR 0.00</strong></div>
+</div>
+<div class="receipt-grid" style="margin-top:12px">
+<div class="receipt-field full"><label for="signature" data-i18n="signature">Authorized Signature / Name</label><input id="signature" type="text"></div>
+</div>
+<div class="receipt-actions">
+<button class="receipt-button" id="clearForm" type="button" data-i18n="clear">Clear Form</button>
+<button class="receipt-button primary" id="downloadReceipt" type="button" data-i18n="download">Download Receipt PNG</button>
+</div>
+<p class="receipt-status" id="receiptStatus" role="status" aria-live="polite"></p>
+</section>
+</main>
+<footer class="footer"><div class="brand-footer"><div class="footer-logo"><img src="rde-logo.png" alt="RDE Logo" style="display:block;width:70px;height:70px;object-fit:contain;"></div><h2>RAZA DIGITAL EMPIRE</h2><p>Building a Smarter Digital World</p></div><p class="copyright">© 2026 RAZA DIGITAL EMPIRE. All Rights Reserved.</p></footer>
+<script>
+(()=>{
+"use strict";
+const $=id=>document.getElementById(id);
+let language="en",logoData="";
+const words={
+en:{back:"Back",heading:"Receipt Maker",businessName:"Business / Shop Name",businessLogo:"Business Logo (Optional)",businessAddress:"Business Address",businessPhone:"Business Phone",receiptNo:"Receipt Number",receivedFrom:"Received From",receivedBy:"Received By",paymentDate:"Payment Date",paymentMethod:"Payment Method",transactionId:"Transaction ID",referenceNo:"Reference Number",purpose:"Purpose of Payment",amount:"Amount Received",currency:"Currency",balance:"Remaining Balance",totalReceived:"Total Received",signature:"Authorized Signature / Name",clear:"Clear Form",download:"Download Receipt PNG",invalid:"Please enter the business name, receipt number, payer and a valid amount.",downloaded:"Receipt PNG downloaded.",failed:"Could not create the receipt image.",paid:"PAYMENT RECEIVED",receipt:"RECEIPT",from:"Received From",by:"Received By",date:"Payment Date",method:"Payment Method",transaction:"Transaction ID",reference:"Reference No.",details:"Payment Details",received:"Amount Received",remaining:"Remaining Balance",authorized:"Authorized By",footer:"Thank you for your payment."},
+ur:{back:"واپس",heading:"رسید بنانے والا",businessName:"کاروبار / دکان کا نام",businessLogo:"کاروبار کا لوگو (اختیاری)",businessAddress:"کاروبار کا پتہ",businessPhone:"کاروبار کا فون",receiptNo:"رسید نمبر",receivedFrom:"رقم کس سے وصول ہوئی",receivedBy:"رقم وصول کرنے والا",paymentDate:"ادائیگی کی تاریخ",paymentMethod:"ادائیگی کا طریقہ",transactionId:"ٹرانزیکشن آئی ڈی",referenceNo:"حوالہ نمبر",purpose:"ادائیگی کا مقصد",amount:"وصول شدہ رقم",currency:"کرنسی",balance:"باقی رقم",totalReceived:"کل وصول شدہ رقم",signature:"مجاز دستخط / نام",clear:"فارم صاف کریں",download:"رسید PNG ڈاؤن لوڈ کریں",invalid:"کاروبار کا نام، رسید نمبر، ادائیگی کرنے والے کا نام اور درست رقم درج کریں۔",downloaded:"رسید PNG ڈاؤن لوڈ ہوگئی۔",failed:"رسید کی تصویر نہیں بن سکی۔",paid:"ادائیگی وصول ہوگئی",receipt:"رسید",from:"رقم کس سے وصول ہوئی",by:"رقم وصول کرنے والا",date:"ادائیگی کی تاریخ",method:"ادائیگی کا طریقہ",transaction:"ٹرانزیکشن آئی ڈی",reference:"حوالہ نمبر",details:"ادائیگی کی تفصیل",received:"وصول شدہ رقم",remaining:"باقی رقم",authorized:"وصول کنندہ",footer:"آپ کی ادائیگی کا شکریہ۔"}
+};
+const t=k=>words[language][k]||k;
+const val=id=>$(id).value.trim();
+const num=id=>Math.max(0,Number($(id).value)||0);
+const money=n=>Number(n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+function status(msg){$("receiptStatus").textContent=msg;}
+function updateAmount(){$("totalReceived").textContent=$("currency").value+" "+money(num("amount"));}
+["amount","currency"].forEach(id=>$(id).addEventListener("input",updateAmount));
+$("businessLogo").addEventListener("change",()=>{
+const file=$("businessLogo").files&&$("businessLogo").files[0];logoData="";
+if(!file)return;
+if(!file.type.startsWith("image/")){status(language==="ur"?"درست تصویر منتخب کریں۔":"Please select a valid image.");return;}
+const reader=new FileReader();reader.onload=()=>{logoData=reader.result;};reader.onerror=()=>{status(language==="ur"?"لوگو نہیں پڑھا جا سکا۔":"Could not read the logo.");};reader.readAsDataURL(file);
+});
+function wrap(ctx,text,maxWidth){
+const output=[];String(text||"").split(/\r?\n/).forEach(paragraph=>{
+const words=paragraph.split(/\s+/);let line="";
+for(const word of words){const test=line?line+" "+word:word;if(line&&ctx.measureText(test).width>maxWidth){output.push(line);line=word;}else line=test;}
+output.push(line);
+});return output.length?output:[""];
+}
+function drawText(ctx,text,x,y,maxWidth,lineHeight,color="#26344d",font="16px Arial",align="left"){
+ctx.font=font;ctx.fillStyle=color;ctx.textAlign=align;
+const lines=wrap(ctx,text,maxWidth);lines.forEach((line,i)=>ctx.fillText(line,x,y+i*lineHeight));return y+lines.length*lineHeight;
+}
+function rounded(ctx,x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
+async function download(){
+const required=["businessName","receiptNo","receivedFrom"];
+if(required.some(id=>!val(id))||num("amount")<=0){status(t("invalid"));return;}
+try{
+const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");
+const W=1100,pad=76,inner=W-pad*2;
+const fields=[
+[t("from"),val("receivedFrom")],[t("by"),val("receivedBy")],[t("date"),val("paymentDate")],
+[t("method"),tMethod()],[t("transaction"),val("transactionId")],[t("reference"),val("referenceNo")],
+[t("details"),val("purpose")],[t("remaining"),$("currency").value+" "+money(num("balance"))]
+].filter(pair=>pair[1]);
+ctx.font="17px Arial";
+let bodyHeight=0;
+fields.forEach(([label,value])=>{const lines=wrap(ctx,value,inner-250);bodyHeight+=Math.max(48,lines.length*25+22);});
+const height=500+bodyHeight+190;
+canvas.width=W;canvas.height=height;
+ctx.fillStyle="#f4f6fb";ctx.fillRect(0,0,W,height);
+ctx.fillStyle="#092f78";ctx.fillRect(0,0,W,245);
+ctx.fillStyle="#e8bd55";ctx.fillRect(0,239,W,6);
+if(logoData){const img=new Image();await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=logoData;});const ratio=Math.min(100/img.width,100/img.height);ctx.drawImage(img,pad,45,img.width*ratio,img.height*ratio);}
+ctx.textAlign="right";ctx.fillStyle="#fff0b5";ctx.font="bold 38px Arial";ctx.fillText(t("receipt"),W-pad,83);
+ctx.font="bold 19px Arial";ctx.fillStyle="#fff";ctx.fillText(t("paid"),W-pad,125);
+ctx.textAlign="left";ctx.font="bold 30px Arial";ctx.fillStyle="#fff";ctx.fillText(val("businessName"),pad,logoData?185:90);
+ctx.font="16px Arial";ctx.fillStyle="#e6edfb";
+if(val("businessAddress"))ctx.fillText(val("businessAddress"),pad,logoData?215:125);
+if(val("businessPhone"))ctx.fillText(val("businessPhone"),pad,logoData?238:150);
+ctx.fillStyle="#fff";ctx.font="bold 23px Arial";ctx.textAlign="left";ctx.fillText(t("receiptNo")+": "+val("receiptNo"),pad,300);
+ctx.textAlign="right";ctx.fillText(t("received")+": "+$("currency").value+" "+money(num("amount")),W-pad,300);
+let y=355;
+ctx.fillStyle="#092f78";rounded(ctx,pad,y,inner,58,10);ctx.fill();
+ctx.fillStyle="#fff0b5";ctx.font="bold 18px Arial";ctx.textAlign="left";ctx.fillText(t("details"),pad+22,y+36);
+y+=78;
+fields.forEach(([label,value])=>{
+ctx.fillStyle="#e8edf6";rounded(ctx,pad,y,inner,Math.max(48,wrap(ctx,value,inner-250).length*25+22),7);ctx.fill();
+ctx.fillStyle="#092f78";ctx.font="bold 16px Arial";ctx.textAlign="left";ctx.fillText(label,pad+18,y+29);
+const lines=wrap(ctx,value,inner-250);ctx.fillStyle="#26344d";ctx.font="17px Arial";ctx.textAlign="left";lines.forEach((line,i)=>ctx.fillText(line,pad+250,y+29+i*25));
+y+=Math.max(48,lines.length*25+22)+8;
+});
+y+=12;ctx.fillStyle="#092f78";rounded(ctx,pad,y,inner,78,10);ctx.fill();
+ctx.fillStyle="#fff0b5";ctx.font="bold 20px Arial";ctx.textAlign="left";ctx.fillText(t("received"),pad+22,y+31);
+ctx.fillStyle="#fff";ctx.font="bold 27px Arial";ctx.textAlign="right";ctx.fillText($("currency").value+" "+money(num("amount")),W-pad-22,y+48);
+y+=115;ctx.strokeStyle="#092f78";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(pad+300,y);ctx.stroke();
+ctx.fillStyle="#26344d";ctx.font="16px Arial";ctx.textAlign="left";ctx.fillText(val("signature")||t("authorized"),pad,y+27);
+ctx.textAlign="center";ctx.font="italic 17px Arial";ctx.fillText(t("footer"),W/2,height-48);
+ctx.fillStyle="#092f78";ctx.font="13px Arial";ctx.textAlign="right";ctx.fillText("RAZA DIGITAL EMPIRE",W-pad,height-22);
+const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+if(!blob)throw new Error("PNG export failed");
+const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="receipt-"+(val("receiptNo").replace(/[^a-z0-9_-]/gi,"-")||"payment")+".png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);status(t("downloaded"));
+}catch(error){console.error(error);status(t("failed"));}
+}
+function tMethod(){const selected=$("paymentMethod").value;const translations={ur:{"Cash":"نقد","Bank Transfer":"بینک ٹرانسفر","JazzCash":"جاز کیش","Easypaisa":"ایزی پیسہ","Card":"کارڈ","Other":"دیگر"}};return language==="ur"?(translations.ur[selected]||selected):selected;}
+$("downloadReceipt").addEventListener("click",download);
+$("clearForm").addEventListener("click",()=>{
+["businessName","businessAddress","businessPhone","receiptNo","receivedFrom","receivedBy","paymentDate","transactionId","referenceNo","purpose","signature"].forEach(id=>$(id).value="");
+$("amount").value="0";$("balance").value="0";$("paymentMethod").value="Cash";$("currency").value="PKR";$("businessLogo").value="";logoData="";updateAmount();status("");
+});
+function applyLanguage(){
+document.querySelectorAll("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;if(words[language][key])el.textContent=t(key);});
+document.documentElement.lang=language;document.documentElement.dir=language==="ur"?"rtl":"ltr";
+$("languageButton").textContent=language==="ur"?"زبان: اردو":"Language: English";
+const nav={en:{home:"Home",games:"Games",apps:"Apps",wallpapers:"Images",tools:"Tools",islamic:"Islamic"},ur:{home:"ہوم",games:"گیمز",apps:"ایپس",wallpapers:"تصاویر",tools:"ٹولز",islamic:"اسلامی"}};
+document.querySelectorAll("[data-nav]").forEach(el=>el.textContent=nav[language][el.dataset.nav]);
+const menu={en:{about:"About Us",privacy:"Privacy Policy",share:"Share Website",contact:"Contact Us"},ur:{about:"ہمارے بارے میں",privacy:"رازداری کی پالیسی",share:"ویب سائٹ شیئر کریں",contact:"رابطہ کریں"}};
+document.querySelectorAll("[data-menu]").forEach(el=>el.textContent=menu[language][el.dataset.menu]);
+const options={en:["Cash","Bank Transfer","JazzCash","Easypaisa","Card","Other"],ur:["نقد","بینک ٹرانسفر","جاز کیش","ایزی پیسہ","کارڈ","دیگر"]};
+[...$("paymentMethod").options].forEach((option,i)=>option.textContent=options[language][i]);
+}
+try{language=localStorage.getItem("rde-language")==="ur"?"ur":"en";}catch{}
+$("languageButton").addEventListener("click",()=>{language=language==="en"?"ur":"en";try{localStorage.setItem("rde-language",language);}catch{}applyLanguage();$("menuPanel").hidden=true;$("menuButton").setAttribute("aria-expanded","false");});
+const menuButton=$("menuButton"),menuPanel=$("menuPanel");
+menuButton.addEventListener("click",()=>{menuPanel.hidden=!menuPanel.hidden;menuButton.setAttribute("aria-expanded",String(!menuPanel.hidden));});
+document.addEventListener("click",event=>{if(!menuPanel.hidden&&!menuPanel.contains(event.target)&&!menuButton.contains(event.target)){menuPanel.hidden=true;menuButton.setAttribute("aria-expanded","false");}});
+$("shareButton").addEventListener("click",async()=>{menuPanel.hidden=true;try{if(navigator.share)await navigator.share({title:"Receipt Maker",text:"Receipt Maker by RAZA DIGITAL EMPIRE",url:location.href});else{await navigator.clipboard.writeText(location.href);status(language==="ur"?"لنک کاپی ہوگیا۔":"Page link copied.");}}catch(error){if(error.name!=="AbortError")status(language==="ur"?"شیئر نہیں ہو سکا۔":"Sharing failed.");}});
+applyLanguage();updateAmount();
+})();
+</script>
+</body>
+</html>
