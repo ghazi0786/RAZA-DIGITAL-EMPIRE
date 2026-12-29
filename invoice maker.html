@@ -240,7 +240,7 @@
         $("invoiceStatus").textContent=t("invalid");return;
       }
       const canvas=document.createElement("canvas");
-      const width=1000,rowHeight=58,top=300,tableHead=62,bottom=260;
+      const width=1200,rowHeight=58,top=300,tableHead=62,bottom=260;
       canvas.width=width;canvas.height=top+tableHead+(data.rows.length*rowHeight)+bottom;
       const ctx=canvas.getContext("2d");
       ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);
@@ -258,20 +258,21 @@
       drawText(ctx,t("date")+": "+(date||"—"),520,250,420,"20px Arial","#26364d");
       drawText(ctx,t("customer")+": "+(customer||"—"),55,top-12,880,"22px Arial","#26364d");
       let y=top;
-      ctx.fillStyle="#092f78";ctx.fillRect(45,y,width-90,tableHead);
-      const cols=rtl?[920,660,470,285,80]:[80,340,530,715,920];
+      ctx.fillStyle="#092f78";ctx.fillRect(55,y,width-110,tableHead);
+      const cols=rtl?[1145,900,690,430,90]:[90,430,690,900,1145];
       const headers=rtl?[t("amount"),t("unitPrice"),t("qty"),t("description"),"#"]:[ "#",t("description"),t("qty"),t("unitPrice"),t("amount") ];
-      headers.forEach((label,i)=>drawText(ctx,label,cols[i],y+39,160,"bold 19px Arial","#fff0b5",rtl?"right":"left"));
+      const columnWidths=rtl?[170,170,120,240,45]:[45,240,120,170,170];
+      headers.forEach((label,i)=>drawText(ctx,label,cols[i],y+39,columnWidths[i],"bold 19px Arial","#fff0b5",rtl||i===4?"right":"left"));
       y+=tableHead;
       data.rows.forEach((row,index)=>{
-        ctx.fillStyle=index%2?"#f2f5fa":"#ffffff";ctx.fillRect(45,y,width-90,rowHeight);
-        ctx.strokeStyle="#d8dee9";ctx.beginPath();ctx.moveTo(45,y+rowHeight);ctx.lineTo(width-45,y+rowHeight);ctx.stroke();
+        ctx.fillStyle=index%2?"#f2f5fa":"#ffffff";ctx.fillRect(55,y,width-110,rowHeight);
+        ctx.strokeStyle="#d8dee9";ctx.beginPath();ctx.moveTo(55,y+rowHeight);ctx.lineTo(width-55,y+rowHeight);ctx.stroke();
         const values=rtl?[money(row.qty*row.price),money(row.price),String(row.qty),row.name,String(index+1)]:[String(index+1),row.name,String(row.qty),money(row.price),money(row.qty*row.price)];
-        values.forEach((value,i)=>drawText(ctx,value,cols[i],y+37,160,"18px Arial","#18243a",rtl?"right":"left"));
+        values.forEach((value,i)=>drawText(ctx,value,cols[i],y+37,columnWidths[i],"18px Arial","#18243a",rtl||i===4?"right":"left"));
         y+=rowHeight;
       });
       y+=34;
-      const summaryX=rtl?55:590,summaryW=355;
+      const summaryW=420,summaryX=rtl?55:width-55-summaryW;
       const summary=[
         [t("subtotal"),money(data.subtotal)],
         [t("discountAmount"),money(data.discount)],
