@@ -84,8 +84,6 @@
 <div class="receipt-field"><label for="receivedBy" data-i18n="receivedBy">Received By</label><input id="receivedBy" type="text"></div>
 <div class="receipt-field"><label for="paymentDate" data-i18n="paymentDate">Payment Date</label><input id="paymentDate" type="date"></div>
 <div class="receipt-field"><label for="paymentMethod" data-i18n="paymentMethod">Payment Method</label><select id="paymentMethod"><option value="Cash">Cash</option><option value="Bank Transfer">Bank Transfer</option><option value="JazzCash">JazzCash</option><option value="Easypaisa">Easypaisa</option><option value="Card">Card</option><option value="Other">Other</option></select></div>
-<div class="receipt-field"><label for="transactionId" data-i18n="transactionId">Transaction ID</label><input id="transactionId" type="text"></div>
-<div class="receipt-field"><label for="referenceNo" data-i18n="referenceNo">Reference Number</label><input id="referenceNo" type="text"></div>
 <div class="receipt-field full"><label for="purpose" data-i18n="purpose">Purpose of Payment</label><textarea id="purpose"></textarea></div>
 </div>
 <div class="receipt-summary">
@@ -111,8 +109,8 @@
 const $=id=>document.getElementById(id);
 let language="en",logoData="";
 const words={
-en:{back:"Back",heading:"Receipt Maker",businessName:"Business / Shop Name",businessLogo:"Business Logo (Optional)",businessAddress:"Business Address",businessPhone:"Business Phone",receiptNo:"Receipt Number",receivedFrom:"Received From",receivedBy:"Received By",paymentDate:"Payment Date",paymentMethod:"Payment Method",transactionId:"Transaction ID",referenceNo:"Reference Number",purpose:"Purpose of Payment",amount:"Amount Received",currency:"Currency",balance:"Remaining Balance",totalReceived:"Total Received",signature:"Authorized Signature / Name",clear:"Clear Form",download:"Download Receipt PNG",invalid:"Please enter the business name, receipt number, payer and a valid amount.",downloaded:"Receipt PNG downloaded.",failed:"Could not create the receipt image.",paid:"PAYMENT RECEIVED",receipt:"RECEIPT",from:"Received From",by:"Received By",date:"Payment Date",method:"Payment Method",transaction:"Transaction ID",reference:"Reference No.",details:"Payment Details",received:"Amount Received",remaining:"Remaining Balance",authorized:"Authorized By",footer:"Thank you for your payment."},
-ur:{back:"واپس",heading:"رسید بنانے والا",businessName:"کاروبار / دکان کا نام",businessLogo:"کاروبار کا لوگو (اختیاری)",businessAddress:"کاروبار کا پتہ",businessPhone:"کاروبار کا فون",receiptNo:"رسید نمبر",receivedFrom:"رقم کس سے وصول ہوئی",receivedBy:"رقم وصول کرنے والا",paymentDate:"ادائیگی کی تاریخ",paymentMethod:"ادائیگی کا طریقہ",transactionId:"ٹرانزیکشن آئی ڈی",referenceNo:"حوالہ نمبر",purpose:"ادائیگی کا مقصد",amount:"وصول شدہ رقم",currency:"کرنسی",balance:"باقی رقم",totalReceived:"کل وصول شدہ رقم",signature:"مجاز دستخط / نام",clear:"فارم صاف کریں",download:"رسید PNG ڈاؤن لوڈ کریں",invalid:"کاروبار کا نام، رسید نمبر، ادائیگی کرنے والے کا نام اور درست رقم درج کریں۔",downloaded:"رسید PNG ڈاؤن لوڈ ہوگئی۔",failed:"رسید کی تصویر نہیں بن سکی۔",paid:"ادائیگی وصول ہوگئی",receipt:"رسید",from:"رقم کس سے وصول ہوئی",by:"رقم وصول کرنے والا",date:"ادائیگی کی تاریخ",method:"ادائیگی کا طریقہ",transaction:"ٹرانزیکشن آئی ڈی",reference:"حوالہ نمبر",details:"ادائیگی کی تفصیل",received:"وصول شدہ رقم",remaining:"باقی رقم",authorized:"وصول کنندہ",footer:"آپ کی ادائیگی کا شکریہ۔"}
+en:{back:"Back",heading:"Receipt Maker",businessName:"Business / Shop Name",businessLogo:"Business Logo (Optional)",businessAddress:"Business Address",businessPhone:"Business Phone",receiptNo:"Receipt Number",receivedFrom:"Received From",receivedBy:"Received By",paymentDate:"Payment Date",paymentMethod:"Payment Method",purpose:"Purpose of Payment",amount:"Amount Received",currency:"Currency",balance:"Remaining Balance",totalReceived:"Total Received",signature:"Authorized Signature / Name",clear:"Clear Form",download:"Download Receipt PNG",invalid:"Please enter the business name, receipt number, payer and a valid amount.",downloaded:"Receipt PNG downloaded.",failed:"Could not create the receipt image.",paid:"PAYMENT RECEIVED",receipt:"RECEIPT",from:"Received From",by:"Received By",date:"Payment Date",method:"Payment Method",transaction:"Transaction ID",reference:"Reference No.",details:"Payment Details",received:"Amount Received",remaining:"Remaining Balance",authorized:"Authorized By",footer:"Thank you for your payment."},
+ur:{back:"واپس",heading:"رسید بنانے والا",businessName:"کاروبار / دکان کا نام",businessLogo:"کاروبار کا لوگو (اختیاری)",businessAddress:"کاروبار کا پتہ",businessPhone:"کاروبار کا فون",receiptNo:"رسید نمبر",receivedFrom:"رقم کس سے وصول ہوئی",receivedBy:"رقم وصول کرنے والا",paymentDate:"ادائیگی کی تاریخ",paymentMethod:"ادائیگی کا طریقہ",purpose:"ادائیگی کا مقصد",amount:"وصول شدہ رقم",currency:"کرنسی",balance:"باقی رقم",totalReceived:"کل وصول شدہ رقم",signature:"مجاز دستخط / نام",clear:"فارم صاف کریں",download:"رسید PNG ڈاؤن لوڈ کریں",invalid:"کاروبار کا نام، رسید نمبر، ادائیگی کرنے والے کا نام اور درست رقم درج کریں۔",downloaded:"رسید PNG ڈاؤن لوڈ ہوگئی۔",failed:"رسید کی تصویر نہیں بن سکی۔",paid:"ادائیگی وصول ہوگئی",receipt:"رسید",from:"رقم کس سے وصول ہوئی",by:"رقم وصول کرنے والا",date:"ادائیگی کی تاریخ",method:"ادائیگی کا طریقہ",transaction:"ٹرانزیکشن آئی ڈی",reference:"حوالہ نمبر",details:"ادائیگی کی تفصیل",received:"وصول شدہ رقم",remaining:"باقی رقم",authorized:"وصول کنندہ",footer:"آپ کی ادائیگی کا شکریہ۔"}
 };
 const t=k=>words[language][k]||k;
 const val=id=>$(id).value.trim();
@@ -147,7 +145,7 @@ const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");
 const W=1100,pad=76,inner=W-pad*2;
 const fields=[
 [t("from"),val("receivedFrom")],[t("by"),val("receivedBy")],[t("date"),val("paymentDate")],
-[t("method"),tMethod()],[t("transaction"),val("transactionId")],[t("reference"),val("referenceNo")],
+[t("method"),tMethod()],
 [t("details"),val("purpose")],[t("remaining"),$("currency").value+" "+money(num("balance"))]
 ].filter(pair=>pair[1]);
 ctx.font="17px Arial";
@@ -192,7 +190,7 @@ const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.d
 function tMethod(){const selected=$("paymentMethod").value;const translations={ur:{"Cash":"نقد","Bank Transfer":"بینک ٹرانسفر","JazzCash":"جاز کیش","Easypaisa":"ایزی پیسہ","Card":"کارڈ","Other":"دیگر"}};return language==="ur"?(translations.ur[selected]||selected):selected;}
 $("downloadReceipt").addEventListener("click",download);
 $("clearForm").addEventListener("click",()=>{
-["businessName","businessAddress","businessPhone","receiptNo","receivedFrom","receivedBy","paymentDate","transactionId","referenceNo","purpose","signature"].forEach(id=>$(id).value="");
+["businessName","businessAddress","businessPhone","receiptNo","receivedFrom","receivedBy","paymentDate","purpose","signature"].forEach(id=>$(id).value="");
 $("amount").value="0";$("balance").value="0";$("paymentMethod").value="Cash";$("currency").value="PKR";$("businessLogo").value="";logoData="";updateAmount();status("");
 });
 function applyLanguage(){
