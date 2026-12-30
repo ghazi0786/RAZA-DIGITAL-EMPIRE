@@ -202,27 +202,37 @@ case 7: s+=shape("M70 18H530L580 68V312L530 362H70L20 312V68Z",safeBg); s+=line(
 case 8: s+=rect(18,18,564,344,0,safeBg,safeBorder,5); for(let x=38;x<580;x+=36)s+=line(x,18,x,362,safeAccent,1); s+=rect(42,48,516,284,4,safeBg,safeBorder,3); break;
 case 9: s+=rect(18,18,564,344,14,safeBg,safeBorder,5); s+=circle(300,190,165,"none",safeAccent,3); s+=circle(300,190,150,"none",safeBorder,1); break;
 }
-const headerY=variation%2===0?107:105;
+// 50 individual typography profiles, one for each selected design.
+const fontProfiles=["Georgia,serif","\"Palatino Linotype\",Palatino,serif","\"Book Antiqua\",Palatino,serif","Garamond,serif","\"Times New Roman\",serif","\"Arial Black\",Arial,sans-serif","Impact,sans-serif","\"Trebuchet MS\",sans-serif","Verdana,sans-serif","Tahoma,sans-serif","\"Century Gothic\",sans-serif","\"Lucida Sans\",sans-serif","\"Franklin Gothic Medium\",sans-serif","\"Arial Narrow\",Arial,sans-serif","\"Gill Sans\",sans-serif","Copperplate,fantasy","\"Brush Script MT\",cursive","\"Lucida Handwriting\",cursive","\"Segoe Script\",cursive","\"Comic Sans MS\",cursive","\"Courier New\",monospace","\"Lucida Console\",monospace","\"American Typewriter\",serif","Arial,sans-serif","Helvetica,sans-serif","Optima,sans-serif","Futura,sans-serif","Rockwell,serif","Baskerville,serif","Didot,serif","Perpetua,serif","\"Hoefler Text\",serif","\"Century Schoolbook\",serif","\"MS Sans Serif\",sans-serif","\"MS Serif\",serif","\"Leelawadee UI\",sans-serif","\"Noto Sans\",sans-serif","\"Noto Serif\",serif","Roboto,sans-serif","\"Open Sans\",sans-serif","Lato,sans-serif","Montserrat,sans-serif","Poppins,sans-serif","Raleway,sans-serif","Oswald,sans-serif","\"Playfair Display\",serif","Merriweather,serif","Lora,serif","\"Source Sans Pro\",sans-serif","system-ui,sans-serif"];
+const profile=designIndex;
+const font=fontProfiles[profile];
+const italic=profile%7===3||profile%11===5;
+const caps=profile%4!==1;
+const spacing=[0,1,2,3,0.5,1.5][profile%6];
+const storeWeight=[600,700,800,900][profile%4];
+const productWeight=[500,600,700,800,900][(profile+1)%5];
+const priceWeight=[700,800,900][profile%3];
+const styleExtra=(weight)=>'font-family:'+font+';font-style:'+(italic?'italic':'normal')+';font-weight:'+weight+';letter-spacing:'+spacing+'px;text-transform:'+(caps?'uppercase':'none')+';';
+const headerY=family===1||family===5?102:107;
 const storeSize=Number(val("ptmStoreSize"));
-s+=svgText(store,300,headerY,storeSize,val("ptmStoreColor"),"800","middle",'textLength="430" lengthAdjust="spacingAndGlyphs"');
+s+=svgText(store,300,headerY,storeSize,val("ptmStoreColor"),String(storeWeight),"middle",'style="'+styleExtra(storeWeight)+'" textLength="430" lengthAdjust="spacingAndGlyphs"');
 s+=line(92,139,508,139,safeAccent,2);
-const productY=185;
 const productSize=Number(val("ptmProductSize"));
-s+=svgText(product,300,productY,productSize,val("ptmProductColor"),"700","middle",'textLength="430" lengthAdjust="spacingAndGlyphs"');
+s+=svgText(product,300,185,productSize,val("ptmProductColor"),String(productWeight),"middle",'style="'+styleExtra(productWeight)+'" textLength="430" lengthAdjust="spacingAndGlyphs"');
 if(oldText){
- s+=svgText(oldText,300,222,Number(val("ptmOldSize")),val("ptmOldColor"),"600","middle",'text-decoration="line-through" textLength="210" lengthAdjust="spacingAndGlyphs"');
+ s+=svgText(oldText,300,222,Number(val("ptmOldSize")),val("ptmOldColor"),"600","middle",'style="font-family:'+font+';font-style:italic;font-weight:600;letter-spacing:1px" text-decoration="line-through" textLength="210" lengthAdjust="spacingAndGlyphs"');
 }else{
- s+=svgText("REGULAR PRICE",300,222,13,safeAccent,"600","middle",'letter-spacing="2"');
+ s+=svgText("REGULAR PRICE",300,222,13,safeAccent,"600","middle",'style="font-family:'+font+';letter-spacing:2px"');
 }
 s+=rect(92,238,416,76,12,safeAccent,safeAccent,0);
 const priceSize=Number(val("ptmPriceSize"));
-s+=svgText(priceText,300,291,priceSize,val("ptmPriceColor"),"900","middle",'textLength="360" lengthAdjust="spacingAndGlyphs"');
+s+=svgText(priceText,300,291,priceSize,val("ptmPriceColor"),String(priceWeight),"middle",'style="'+styleExtra(priceWeight)+'" textLength="360" lengthAdjust="spacingAndGlyphs"');
 const offerText=discount||"SPECIAL OFFER";
 const offerWidth=Math.max(124,Math.min(300,offerText.length*11+48));
 const offerX=(600-offerWidth)/2;
 s+=rect(offerX,326,offerWidth,34,17,safeInk,safeInk,0);
-const offerSize=Number(val("ptmOfferSize"));
-s+=svgText(offerText,300,349,offerSize,val("ptmOfferColor"),"900","middle",'textLength="'+(offerWidth-26)+'" lengthAdjust="spacingAndGlyphs"');
+const offerSize=Number(val("ptmOfferSize));
+s+=svgText(offerText,300,349,offerSize,val("ptmOfferColor"),"900","middle",'style="font-family:'+font+';font-style:'+(italic?'italic':'normal')+';font-weight:900;letter-spacing:'+Math.min(2,spacing)+'px" textLength="'+(offerWidth-26)+'" lengthAdjust="spacingAndGlyphs"');
 s+='</svg>';
 $("ptmPreview").innerHTML=s;
 $("ptmDesignName").textContent="Design "+String(state.design+1).padStart(2,"0")+" · "+designs[state.design][0];
