@@ -391,7 +391,7 @@ $("downloadPdf").addEventListener("click",async()=>{
  #printBook .print-page-number{position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:9pt}
  #printBook > .print-page:last-child{break-after:auto;page-break-after:auto}
  `;
- root.append(style);root.style.cssText="display:block!important;position:fixed;left:0;top:0;width:210mm;z-index:-9999;background:#fff;opacity:1";
+ root.append(style);root.style.cssText="display:block!important;visibility:visible!important;position:fixed;left:0;top:0;width:210mm;z-index:9999;background:#fff;opacity:1;pointer-events:none;overflow:visible";
  const safeName=($("bookTitle").value.trim()||"book").replace(/[\\/:*?"<>|]/g,"").trim()||"book";
  status("Creating your PDF file…");
  try{
