@@ -180,7 +180,7 @@
 </nav>
 <main class="book-main">
 <a class="book-back" href="index.html#category-digital-tools">← <span data-i18n="back">Back</span></a>
-<h2 class="book-heading">📖 Book Maker</h2>
+<h2 class="book-heading" data-book-heading>Book Maker</h2>
 <section class="book-panel">
 <h3>1. Book Details</h3>
 <div class="book-grid">
@@ -314,9 +314,9 @@ $("downloadPdf").addEventListener("click",()=>{if(!buildPrint())return;status("I
 const menuButton=$("menuButton"),menuPanel=$("menuPanel");
 menuButton.addEventListener("click",()=>{menuPanel.hidden=!menuPanel.hidden;menuButton.setAttribute("aria-expanded",String(!menuPanel.hidden))});
 document.addEventListener("click",e=>{if(!menuPanel.hidden&&!menuPanel.contains(e.target)&&!menuButton.contains(e.target)){menuPanel.hidden=true;menuButton.setAttribute("aria-expanded","false")}});
-const words={en:{back:"Back",home:"Home",games:"Games",apps:"Apps",wallpapers:"Images",tools:"Tools",islamic:"Islamic",about:"About Us",privacy:"Privacy Policy",share:"Share Website",contact:"Contact Us",language:"Language: English"},ur:{back:"واپس",home:"ہوم",games:"گیمز",apps:"ایپس",wallpapers:"تصاویر",tools:"ٹولز",islamic:"اسلامی",about:"ہمارے بارے میں",privacy:"رازداری کی پالیسی",share:"ویب سائٹ شیئر کریں",contact:"رابطہ کریں",language:"زبان: اردو"}};
+const words={en:{back:"Back",home:"Home",games:"Games",apps:"Apps",wallpapers:"Images",tools:"Tools",islamic:"Islamic",about:"About Us",privacy:"Privacy Policy",share:"Share Website",contact:"Contact Us",language:"Language: English",bookMaker:"Book Maker"},ur:{back:"واپس",home:"ہوم",games:"گیمز",apps:"ایپس",wallpapers:"تصاویر",tools:"ٹولز",islamic:"اسلامی",about:"ہمارے بارے میں",privacy:"رازداری کی پالیسی",share:"ویب سائٹ شیئر کریں",contact:"رابطہ کریں",language:"زبان: اردو",bookMaker:"کتاب بنانے والا"}};
 let language="en";try{language=localStorage.getItem("rde-language")==="ur"?"ur":"en"}catch{}
-function applyLanguage(){document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=words[language][el.dataset.i18n]||el.textContent);document.querySelectorAll("[data-nav]").forEach(el=>el.textContent=words[language][el.dataset.nav]||el.textContent);document.querySelectorAll("[data-menu]").forEach(el=>el.textContent=words[language][el.dataset.menu]||el.textContent);$("languageButton").textContent=words[language].language;document.documentElement.lang=language}
+function applyLanguage(){document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=words[language][el.dataset.i18n]||el.textContent);const heading=$("[data-book-heading]");if(heading)heading.textContent=words[language].bookMaker;document.title=(language==="ur"?"کتاب بنانے والا":"Book Maker")+" | RAZA DIGITAL EMPIRE";document.querySelectorAll("[data-nav]").forEach(el=>el.textContent=words[language][el.dataset.nav]||el.textContent);document.querySelectorAll("[data-menu]").forEach(el=>el.textContent=words[language][el.dataset.menu]||el.textContent);$("languageButton").textContent=words[language].language;document.documentElement.lang=language}
 $("languageButton").addEventListener("click",()=>{language=language==="en"?"ur":"en";try{localStorage.setItem("rde-language",language)}catch{}applyLanguage();menuPanel.hidden=true;menuButton.setAttribute("aria-expanded","false")});
 $("shareButton").addEventListener("click",async()=>{try{if(navigator.share)await navigator.share({title:"Book Maker",url:location.href});else await navigator.clipboard.writeText(location.href)}catch{}menuPanel.hidden=true});
 renderPages();applyLanguage();
