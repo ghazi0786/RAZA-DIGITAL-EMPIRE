@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#092f78">
+<meta name="description" content="Create professional, customizable price tags with RAZA DIGITAL EMPIRE.">
+<title>Price Tag Maker | RAZA DIGITAL EMPIRE</title>
+<link rel="stylesheet" href="style.css">
+<script src="android-back.js" defer></script>
+<style>
+.ptm-main{width:min(980px,calc(100% - 24px));margin:26px auto 38px}
+.ptm-heading{margin:0 0 18px;color:#fff0b5;text-align:center;font-size:clamp(24px,5vw,32px)}
+.ptm-card{padding:clamp(12px,3vw,22px);border:2px solid #e8bd55;border-radius:16px;background:linear-gradient(145deg,#0b347e,#061e50);box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.ptm-back{display:inline-block;margin-bottom:14px;padding:10px 18px;border:1px solid #e8bd55;border-radius:8px;background:#061e50;color:#e8bd55;font:inherit;text-decoration:none}
+.ptm-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.9fr);gap:16px}
+.ptm-controls{display:grid;gap:10px;align-content:start}
+.ptm-field{min-width:0;padding:10px;border:1px solid rgba(232,189,85,.45);border-radius:9px;background:#08265f;color:#fff}
+.ptm-field label{display:block;margin-bottom:6px;color:#fff0b5;font-size:13px;font-weight:700}
+.ptm-field input,.ptm-field select{width:100%;min-height:40px;padding:8px;border:1px solid #e8bd55;border-radius:6px;background:#061e50;color:#fff;box-sizing:border-box}
+.ptm-two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.ptm-color-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.ptm-color-row input[type=color]{width:100%;height:40px;padding:2px;border:1px solid #e8bd55;border-radius:6px;background:#061e50}
+.ptm-upload{display:block;width:100%;padding:10px;border:1px dashed #e8bd55;border-radius:7px;color:#fff0b5;text-align:center;cursor:pointer}
+.ptm-upload input{display:none}
+.ptm-preview-wrap{min-width:0;padding:10px;border:1px solid rgba(232,189,85,.5);border-radius:12px;background:#03163c}
+.ptm-preview-title{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px;color:#fff0b5;font-size:12px;font-weight:800;letter-spacing:1px}
+#ptmPreview{display:flex;align-items:center;justify-content:center;min-height:310px;padding:10px;border-radius:8px;background:#020d24;overflow:hidden}
+#ptmPreview svg{display:block;width:100%;max-height:460px;height:auto;filter:drop-shadow(0 7px 12px #0008)}
+.ptm-design-head{margin:18px 0 9px;color:#fff0b5;font-size:16px}
+.ptm-design-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.ptm-design{min-width:0;min-height:58px;padding:8px 4px;border:1px solid rgba(232,189,85,.55);border-radius:8px;background:#08265f;color:#fff;font-size:12px;font-weight:700}
+.ptm-design.active{border:2px solid #f5d987;background:#164b9c;color:#fff0b5}
+.ptm-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ptm-btn{flex:1 1 120px;min-height:42px;padding:9px 12px;border:1px solid #e8bd55;border-radius:8px;background:#164b9c;color:#fff0b5;font-weight:700}
+.ptm-btn.primary{background:linear-gradient(145deg,#e8bd55,#f5d987);color:#061e50}
+.ptm-status{min-height:18px;margin:9px 0 0;color:#fff0b5;text-align:center;font-size:12px}
+@media(max-width:700px){.ptm-layout{grid-template-columns:1fr}.ptm-design-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:420px){.ptm-main{width:calc(100% - 18px);margin-top:18px}.ptm-design-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.ptm-two{gap:7px}#ptmPreview{min-height:250px}}
+</style>
+</head>
+<body>
+<header class="header" id="home">
+<a class="brand" href="index.html" aria-label="RAZA DIGITAL EMPIRE Home"><div class="brand-logo"><img src="rde-logo.png" alt="RDE Logo" style="display:block;width:70px;height:70px;object-fit:contain;"></div><div class="brand-text"><h1>RAZA DIGITAL EMPIRE</h1><p>Building a Smarter Digital World</p></div></a>
+<div class="header-actions"><button id="menuButton" class="menu-button" type="button" aria-label="Open menu" aria-expanded="false">☰</button><div id="menuPanel" class="menu-panel" hidden><button id="languageButton" type="button">Language: English</button><a href="about.html" data-menu="about">About Us</a><a href="privacy.html" data-menu="privacy">Privacy Policy</a><button id="shareButton" data-menu="share" type="button">Share Website</button><a href="about.html#contact" data-menu="contact">Contact Us</a></div></div>
+</header>
+<nav class="navigation" aria-label="Main Navigation">
+<a href="index.html" data-nav="home">Home</a><a href="index.html#category-online-games" data-nav="games">Games</a><a href="index.html#category-online-apps" data-nav="apps">Apps</a><a href="index.html#category-wallpapers" data-nav="wallpapers">Images</a><a href="index.html#category-digital-tools" data-nav="tools" aria-current="page">Tools</a><a href="islamic.html" data-nav="islamic">Islamic</a>
+</nav>
+<main class="ptm-main">
+<a class="ptm-back" href="index.html#category-digital-tools" id="backHome"><span data-i18n="back">Back</span></a>
+<h2 class="ptm-heading">Price Tag Maker</h2>
+<section class="ptm-card">
+<div class="ptm-layout">
+<div class="ptm-controls">
+<div class="ptm-field"><label for="ptmStore">Store / Brand Name</label><input id="ptmStore" maxlength="34" placeholder="Your Store Name"></div>
+<div class="ptm-field"><label for="ptmProduct">Product Name</label><input id="ptmProduct" maxlength="42" placeholder="Product Name"></div>
+<div class="ptm-two">
+<div class="ptm-field"><label for="ptmOldPrice">Original Price</label><input id="ptmOldPrice" inputmode="decimal" placeholder="1299"></div>
+<div class="ptm-field"><label for="ptmPrice">New Price</label><input id="ptmPrice" inputmode="decimal" placeholder="999"></div>
+</div>
+<div class="ptm-field"><label for="ptmDiscount">Discount Label (optional)</label><input id="ptmDiscount" maxlength="18" placeholder="SPECIAL OFFER"></div>
+<div class="ptm-field"><label>Custom Colors</label><div class="ptm-color-row"><div><small>Background</small><input id="ptmBg" type="color" value="#fff0d5"></div><div><small>Text</small><input id="ptmText" type="color" value="#6c3100"></div><div><small>Accent</small><input id="ptmAccent" type="color" value="#c88728"></div><div><small>Border</small><input id="ptmBorder" type="color" value="#9b5a12"></div></div></div>
+<div class="ptm-field"><label for="ptmLogo">Add Store Logo (optional)</label><label class="ptm-upload">＋ Choose Logo<input id="ptmLogo" type="file" accept="image/*"></label></div>
+<div class="ptm-field"><label for="ptmCurrency">Currency</label><select id="ptmCurrency"><option value="Rs.">PKR (Rs.)</option><option value="$">$ USD</option><option value="€">€ EUR</option><option value="£">£ GBP</option><option value="₹">₹ INR</option><option value="AED">AED</option><option value="SAR">SAR</option></select></div>
+</div>
+<div class="ptm-preview-wrap"><div class="ptm-preview-title"><span>LIVE PREVIEW</span><span id="ptmDesignName">Design 01</span></div><div id="ptmPreview" aria-live="polite"></div><div class="ptm-actions"><button class="ptm-btn primary" id="ptmDownload" type="button">Download PNG</button><button class="ptm-btn" id="ptmReset" type="button">Reset</button></div><p class="ptm-status" id="ptmStatus" role="status">Your design is created on this device.</p></div>
+</div>
+<h3 class="ptm-design-head">Choose from 50 Professional Designs</h3><div class="ptm-design-grid" id="ptmDesigns"></div>
+</section>
+</main>
+<footer class="footer"><div class="brand-footer"><div class="footer-logo"><img src="rde-logo.png" alt="RDE Logo" style="display:block;width:70px;height:70px;object-fit:contain;"></div><h2>RAZA DIGITAL EMPIRE</h2><p>Building a Smarter Digital World</p></div><p class="copyright">© 2026 RAZA DIGITAL EMPIRE. All Rights Reserved.</p></footer>
+<script>
+(() => {
+"use strict";
+const $=id=>document.getElementById(id);
+const state={design:0,logo:""};
+const designs=[
+["Classic Retail","classic"],["Luxury Boutique","luxury"],["Grocery Shelf","grocery"],["Fashion Label","fashion"],["Electronics Tech","tech"],
+["Jewellery Premium","jewel"],["Sale Burst","burst"],["Minimal Modern","minimal"],["Vintage Market","vintage"],["Pharmacy Clean","medical"],
+["Supermarket Block","block"],["Hanging Ticket","hang"],["Round Seal","seal"],["Corner Fold","fold"],["Ribbon Offer","ribbon"],
+["Organic Goods","organic"],["Cosmetics Chic","cosmetic"],["Footwear Sport","sport"],["Home Living","home"],["Restaurant Menu","menu"],
+["Price Strip","strip"],["Double Frame","double"],["Diagonal Cut","diagonal"],["Arch Window","arch"],["Hexagon Badge","hex"],
+["Circle Medallion","medallion"],["Tall Boutique","tall"],["Wide Shelf Edge","wide"],["Split Panel","split"],["Outline Luxe","outline"],
+["Starburst Deal","star"],["Ticket Stub","stub"],["Stacked Layers","layers"],["Wave Label","wave"],["Geometric Grid","grid"],
+["Black Tie","blacktie"],["Fresh Produce","produce"],["Beauty Studio","beauty"],["Hardware Store","hardware"],["Kids Store","kids"],
+["Premium Gold","gold"],["Modern Capsule","capsule"],["Vertical Price","vertical"],["Corner Ribbon","corner"],["Market Chalk","chalk"],
+["Gradient Frame","gradient"],["Offset Card","offset"],["Notched Tag","notch"],["Bold Sale","bold"],["Signature Label","signature"]
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[c]));
+const val=id=>$(id).value.trim();
+function svgText(text,x,y,size,fill,weight="700",anchor="middle",extra=""){return '<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" font-family="Arial, sans-serif" font-size="'+size+'" font-weight="'+weight+'" fill="'+fill+'" '+extra+'>'+esc(text)+'</text>'}
+function render(){
+const bg=val("ptmBg"),ink=val("ptmText"),accent=val("ptmAccent"),border=val("ptmBorder"),store=val("ptmStore")||"YOUR STORE",product=val("ptmProduct")||"Product Name",old=val("ptmOldPrice"),price=val("ptmPrice")||"0",discount=val("ptmDiscount"),currency=val("ptmCurrency"),kind=designs[state.design][1];
+const oldText=old?currency+" "+old:"",priceText=currency+" "+price;
+let s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 380" role="img" aria-label="Price tag preview">';
+const rect=(x,y,w,h,rx,fill,stroke=border,sw=5)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rx+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'"/>';
+const line=(x1,y1,x2,y2,color=accent,sw=5,dash="")=>'<path d="M'+x1+' '+y1+' L'+x2+' '+y2+'" fill="none" stroke="'+color+'" stroke-width="'+sw+'" '+(dash?'stroke-dasharray="'+dash+'"':"")+'/>';
+const circle=(x,y,r,fill,stroke="none",sw=0)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'"/>';
+const priceBlock=(y=255,size=62)=>svgText(priceText,300,y,size,ink,"900");
+const productText=(y=180)=>svgText(product,300,y,25,ink,"700");
+const storeText=(y=66)=>svgText(store,300,y,20,accent,"800");
+const offer=discount?svgText(discount,300,330,19,accent,"900"): "";
+const logo=state.logo?'<image href="'+state.logo+'" x="260" y="12" width="80" height="56" preserveAspectRatio="xMidYMid meet"/>':"";
+switch(kind){
+case"classic":s+=rect(24,24,552,332,18,bg);s+=storeText()+line(65,91,535,91)+productText(160)+priceBlock(260,66)+line(110,290,490,290)+svgText(oldText,300,326,22,accent,"600")+offer;break;
+case"luxury":s+='<rect x="18" y="18" width="564" height="344" rx="4" fill="'+bg+'" stroke="'+border+'" stroke-width="3"/><rect x="31" y="31" width="538" height="318" rx="2" fill="none" stroke="'+accent+'" stroke-width="2"/>'+circle(300,190,122,"none",accent,2)+storeText(83)+productText(160)+priceBlock(248,58)+svgText(oldText,300,291,20,accent,"600")+offer;break;
+case"grocery":s+=rect(20,20,560,340,10,bg);s+='<path d="M20 20H580V110H20Z" fill="'+accent+'"/>'+svgText(store,300,76,24,bg,"900")+productText(165)+line(45,190,555,190,accent,3,"9 8")+priceBlock(270,75)+svgText(oldText,300,315,22,accent,"600")+offer;break;
+case"fashion":s+='<path d="M300 12 L570 65 V315 L300 368 L30 315 V65Z" fill="'+bg+'" stroke="'+border+'" stroke-width="5"/>'+storeText(90)+svgText("COLLECTION",300,125,15,accent,"700","middle",'letter-spacing="5"')+productText(190)+priceBlock(278,66)+svgText(oldText,300,323,19,accent,"600");break;
+case"tech":s+='<rect x="20" y="20" width="560" height="340" rx="4" fill="'+bg+'" stroke="'+border+'" stroke-width="5"/>'+line(20,100,580,100,accent,2)+svgText("/// "+store+" ///",300,75,18,accent,"700")+svgText(product,55,160,24,ink,"700","start")+svgText(priceText,545,260,54,ink,"900","end")+svgText(oldText,545,300,20,accent,"600","end")+offer;break;
+case"jewel":s+=circle(300,190,165,bg,border,5)+circle(300,190,148,"none",accent,2)+storeText(105)+productText(174)+priceBlock(250,55)+svgText(oldText,300,288,18,accent,"600")+offer;break;
+case"burst":s+='<path d="M300 8 L335 47 389 25 407 78 463 72 465 128 520 147 493 197 545 235 500 270 516 327 457 327 427 370 375 341 329 374 300 330 255 374 225 341 173 370 143 327 84 327 100 270 55 235 107 197 80 147 135 128 137 72 193 78 211 25 265 47Z" fill="'+bg+'" stroke="'+border+'" stroke-width="5"/>'+storeText(105)+productText(184)+priceBlock(270,67)+svgText(oldText,300,316,20,accent,"600");break;
+case"minimal":s+='<rect x="45" y="38" width="510" height="304" rx="0" fill="'+bg+'"/>'+line(75,90,525,90,border,2)+storeText(72)+productText(170)+priceBlock(260,68)+svgText(oldText,300,305,19,accent,"500")+offer;break;
+case"vintage":s+='<path d="M30 35H570V345H30Z" fill="'+bg+'" stroke="'+border+'" stroke-width="7"/><path d="M45 50H555V330H45Z" fill="none" stroke="'+accent+'" stroke-width="2" stroke-dasharray="4 7"/>'+svgText("✦ "+store+" ✦",300,91,20,accent,"700")+productText(170)+priceBlock(260,64)+svgText(oldText,300,307,20,accent,"600");break;
+case"medical":s+=rect(25,25,550,330,18,bg);s+=rect(40,40,520,75,10,accent,accent,0)+svgText(store,300,87,23,bg,"800")+productText(178)+line(80,205,520,205,accent,3)+priceBlock(285,64)+svgText(oldText,300,325,20,accent,"600");break;
+case"block":s+='<rect x="22" y="22" width="556" height="336" fill="'+bg+'" stroke="'+border+'" stroke-width="4"/><path d="M22 22H578V125H22Z" fill="'+accent+'"/>'+svgText(store,300,85,23,bg,"900")+svgText(product,60,180,23,ink,"700","start")+rect(55,210,490,100,8,ink,ink,0)+svgText(priceText,300,279,58,bg,"900")+svgText(oldText,300,338,18,accent,"600");break;
+case"hang":s+='<path d="M220 15H380L570 95V350H30V95Z" fill="'+bg+'" stroke="'+border+'" stroke-width="5"/>'+circle(300,56,12,"#020d24",border,3)+storeText(125)+productText(196)+priceBlock(278,64)+svgText(oldText,300,324,20,accent,"600");break;
+case"seal":s+=circle(300,190,160,bg,border,8)+circle(300,190,140,"none",accent,2)+storeText(100)+productText(177)+priceBlock(265,62)+offer;break;
+case"fold":s+=rect(25,25,550,330,8,bg);s+='<path d="M475 25H575V125Z" fill="'+accent+'"/>'+storeText(85)+productText(175)+priceBlock(265,68)+svgText(oldText,300,320,20,accent,"600");break;
+case"ribbon":s+=rect(25,25,550,330,14,bg);s+='<path d="M30 60H570V125H30Z" fill="'+accent+'"/>'+svgText(store,300,103,22,bg,"800")+productText(190)+priceBlock(280,65)+svgText(discount||oldText,300,330,19,accent,"800");break;
+case"organic":s+='<path d="M300 15 C480 15 585 100 555 230 C530 345 410 365 300 365 C190 365 70 345 45 230 C15 100 120 15 300 15Z" fill="'+bg+'" stroke="'+border+'" stroke-width="5"/>'+storeText(100)+productText(185)+priceBlock(275,65)+svgText(oldText,300,325,19,accent,"600");break;
+case"cosmetic":s+='<rect x="35" y="20" width="530" height="340" rx="90" fill="'+bg+'" stroke="'+border+'" stroke-width="3"/>'+svgText(store,300,105,22,accent,"500","middle",'letter-spacing="4"')+productText(183)+priceBlock(268,60)+svgText(oldText,300,315,18,accent,"500");break;
+case"sport":s+='<path d="M20 20H580V360H20Z" fill="'+bg+'" stroke="'+border+'" stroke-width="5"/><path d="M20 260L580 90V160L20 330Z" fill="'+accent+'" opacity=".22"/>'+storeText(83)+productText(180)+priceBlock(278,70)+svgText(oldText,300,325,19,accent,"700");break;
+case"home":s+=rect(20,20,560,340,24,bg);s+='<path d="M65 145L300 55L535 145" fill="none" stroke="'+accent+'" stroke-width="8" stroke-linejoin="round"/>'+storeText(110)+productText(205)+priceBlock(290,65)+svgText(oldText,300,333,19,accent,"600");break;
+case"menu":s+='<rect x="35" y="18" width="530" height="344" rx="4" fill="'+bg+'" stroke="'+border+'" stroke-width="2"/>'+svgText(store,300,75,25,accent,"800","middle",'letter-spacing="3"')+line(70,100,530,100)+svgText(product,70,175,25,ink,"600","start")+svgText(priceText,530,265,48,ink,"900","end")+svgText(oldText,530,305,18,accent,"600","end");break;
+case"strip":s+='<rect x="15" y="70" width="570" height="240" rx="6" fill="'+bg+'" stroke="'+border+'" stroke-width="5"/><path d="M15 70H130V310H15Z" fill="'+accent+'"/>'+svgText("PRICE",72,165,18,bg,"900")+svgText("TAG",72,195,18,bg,"900")+svgText(product,350,140,23,ink,"700")+svgText(priceText,350,225,54,ink,"900")+svgText(oldText,350,270,18,accent,"600");break;
+case"double":s+=rect(20,20,560,340,14,bg,border,7)+rect(38,38,524,304,8,"none",accent,2)+storeText(88)+productText(180)+priceBlock(270,65)+svgText(oldText,300,320,19,accent,"600");break;
+case"diagonal":s+='<path d="M20 20H580V360H20Z" fill="'+bg+'" stroke="'+border+'" stroke-width="4"/><path d="M20 20H580L470 135H20Z" fill="'+accent+'"/>'+svgText(store,300,86,22,bg,"800")+productText(195)+priceBlock(285,68)+svgText(oldText,300,328,18,accent,"600");break;
+case"arch":s+='<path d="M45 355V175A255 155 0 0 1 555 175V355Z" fill="'+bg+'" stroke="'+border+'" stroke-width="5"/>'+storeText(115)+productText(200)+priceBlock(285,65)+svgText(oldText,300,330,18,accent,"600");break;
+case"hex":s+='<path d="M150 20H450L580 190L450 360H150L20 190Z" fill="'+bg+'" stroke="'+border+'" stroke-width="5"/>'+storeText(95)+productText(185)+priceBlock(275,66)+svgText(oldText,300,322,19,accent,"600");break;
+case"medallion":s+=circle(300,190,170,bg,border,5)+circle(300,190,148,"none",accent,4)+circle(300,190,128,"none",border,1)+storeText(100)+productText(182)+priceBlock(270,60);break;
+case"tall":s+='<path d="M85 15H515L550 55V325L515 365H85L50 325V55Z" fill="'+bg+'" stroke="'+border+'" stroke-width="5"/>'+storeText(88)+line(100,115,500,115)+productText(200)+priceBlock(290,65)+svgText(oldText,300,335,18,accent,"600");break;
+case"wide":s+='<rect x="10" y="95" width="580" height="190" rx="5" fill="'+bg+'" stroke="'+border+'" stroke-width="4"/>'+svgText(store,300,135,17,accent,"700")+svgText(product,300,183,23,ink,"700")+svgText(priceText,300,245,48,ink,"900")+svgText(oldText,300,270,16,accent,"600");break;
+case"split":s+=rect(20,20,560,340,8,bg);s+='<path d="M20 20H285V360H20Z" fill="'+accent+'"/>'+svgText(store,152,105,21,bg,"800")+svgText("PRICE",152,160,17,bg,"700")+svgText(priceText,430,220,48,ink,"900")+svgText(product,430,135,20,ink,"700")+svgText(oldText,430,270,17,accent,"600");break;
+case"outline":s+='<rect x="25" y="25" width="550" height="330" rx="0" fill="'+bg+'" stroke="'+border+'" stroke-width="2"/><rect x="42" y="42" width="516" height="296" fill="none" stroke="'+accent+'" stroke-width="1"/>'+svgText(store,300,98,18,accent,"600","middle",'letter-spacing="5"')+productText(190)+priceBlock(275,66)+svgText(oldText,300,318,18,accent,"500");break;
+case"star":s+='<path d="M300 8L340 50L397 26L415 84L475 82L470 142L535 165L500 218L552 270L495 302L490 360H110L105 302L48 270L100 218L65 165L130 142L125 82L185 84L203 26L260 50Z" fill="'+bg+'" stroke="'+border+'" stroke-width="4"/>'+storeText(100)+productText(185)+priceBlock(270,64)+svgText(oldText,300,323,18,accent,"600");break;
+case"stub":s+='<path d="M20 20H580V130Q550 130 550 160T580 190V360H20V190Q50 190 50 160T20 130Z" fill="'+bg+'" stroke="'+border+'" stroke-width="4"/>'+line(95,30,95,350,accent,2,"5 7")+storeText(85)+productText(190)+priceBlock(280,65)+svgText(oldText,350,325,18,accent,"600");break;
+case"layers":s+='<rect x="65" y="55" width="500" height="290" rx="14" fill="'+accent+'" opacity=".35"/><rect x="40" y="35" width="500" height="290" rx="14" fill="'+bg+'" stroke="'+border+'" stroke-width="4"/>'+storeText(93)+productText(185)+priceBlock(270,65)+svgText(oldText,300,305,18,accent,"600");break;
+case"wave":s+='<path d="M20 20H580V340Q450 300 300 340T20 340Z" fill="'+bg+'" stroke="'+border+'" stroke-width="4"/><path d="M20 20H580V95Q450 135 300 95T20 95Z" fill="'+accent+'"/>'+svgText(store,300,75,22,bg,"800")+productText(185)+priceBlock(275,65)+svgText(oldText,300,315,18,accent,"600");break;
+case"grid":s+=rect(20,20,560,340,0,bg);for(let x=40;x<580;x+=40)s+=line(x,20,x,360,accent,1);for(let y=40;y<360;y+=40)s+=line(20,y,580,y,accent,1);s+='<rect x="65" y="75" width="470" height="230" fill="'+bg+'" stroke="'+border+'" stroke-width="3"/>'+storeText(120)+productText(190)+priceBlock(270,62);break;
+case"blacktie":s+=rect(20,20,560,340,2,"#10131b","#c6a86b",5);s+=svgText(store,300,95,20,"#e8d5aa","700","middle",'letter-spacing="4"')+svgText(product,300,180,25,"#ffffff","600")+svgText(priceText,300,270,68,"#e8d5aa","900")+svgText(oldText,300,315,18,"#d6c7a4","500");break;
+case"produce":s+='<path d="M300 15C450 15 580 130 555 255C530 350 410 365 300 365C190 365 70 350 45 255C20 130 150 15 300 15Z" fill="'+bg+'" stroke="'+border+'" stroke-width="5"/><path d="M300 18Q260 65 285 95Q325 65 300 18Z" fill="'+accent+'"/>'+storeText(120)+productText(200)+priceBlock(285,65);break;
+case"beauty":s+='<rect x="30" y="20" width="540" height="340" rx="170" fill="'+bg+'" stroke="'+border+'" stroke-width="3"/>'+svgText(store,300,105,18,accent,"500","middle",'letter-spacing="5"')+productText(190)+priceBlock(275,62)+svgText(oldText,300,320,18,accent,"500");break;
+case"hardware":s+='<path d="M20 20H580V360H20Z" fill="'+bg+'" stroke="'+border+'" stroke-width="5"/><path d="M20 20L580 360M580 20L20 360" stroke="'+accent+'" stroke-width="2" opacity=".4"/><rect x="75" y="80" width="450" height="220" fill="'+bg+'" stroke="'+border+'" stroke-width="3"/>'+storeText(125)+productText(200)+priceBlock(275,65);break;
+case"kids":s+=rect(25,25,550,330,35,bg,border,5);for(let i=0;i<8;i++)s+=circle(60+i*68,55,7,accent);s+=storeText(100)+productText(190)+priceBlock(275,64)+svgText(oldText,300,320,18,accent,"600");break;
+case"gold":s+=rect(18,18,564,344,12,"#fff8e8","#b58a36",7);s+=rect(34,34,532,312,7,"none","#d7b45a",2)+svgText(store,300,95,22,"#805b16","800","middle",'letter-spacing="3"')+svgText(product,300,185,25,"#4a3614","700")+svgText(priceText,300,275,65,"#8c641c","900")+svgText(oldText,300,320,18,"#a17b32","600");break;
+case"capsule":s+='<rect x="25" y="65" width="550" height="250" rx="125" fill="'+bg+'" stroke="'+border+'" stroke-width="5"/>'+svgText(store,300,125,18,accent,"700")+svgText(product,300,190,24,ink,"700")+svgText(priceText,300,260,52,ink,"900");break;
+case"vertical":s+='<rect x="25" y="20" width="550" height="340" fill="'+bg+'" stroke="'+border+'" stroke-width="4"/><path d="M25 20H155V360H25Z" fill="'+accent+'"/>'+svgText("PRICE",90,160,19,bg,"900")+svgText("TAG",90,195,19,bg,"900")+svgText(product,365,130,24,ink,"700")+svgText(priceText,365,235,54,ink,"900")+svgText(oldText,365,280,18,accent,"600");break;
+case"corner":s+=rect(20,20,560,340,10,bg);s+='<path d="M390 20H580V145Z" fill="'+accent+'"/>'+storeText(90)+productText(185)+priceBlock(270,66)+svgText(oldText,300,325,18,accent,"600");break;
+case"chalk":s+=rect(20,20,560,340,4,"#20251f","#e8e0c9",5);s+='<rect x="34" y="34" width="532" height="312" fill="none" stroke="#e8e0c9" stroke-width="2" stroke-dasharray="7 5"/>'+svgText(store,300,95,"21","#f5f0df","700","middle",'letter-spacing="2"')+svgText(product,300,185,25,"#ffffff","600")+svgText(priceText,300,275,65,"#f5f0df","900")+svgText(oldText,300,320,18,"#d7d0bd","500");break;
+case"gradient":s+='<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+bg+'"/><stop offset="1" stop-color="'+accent+'"/></linearGradient></defs><rect x="20" y="20" width="560" height="340" rx="24" fill="url(#g)" stroke="'+border+'" stroke-width="5"/>'+svgText(store,300,95,21,ink,"800")+productText(185)+priceBlock(275,65)+svgText(oldText,300,320,18,ink,"600");break;
+case"offset":s+='<rect x="60" y="55" width="500" height="290" rx="8" fill="'+accent+'"/><rect x="30" y="25" width="500" height="290" rx="8" fill="'+bg+'" stroke="'+border+'" stroke-width="4"/>'+storeText(85)+productText(175)+priceBlock(265,65)+svgText(oldText,280,300,18,accent,"600");break;
+case"notch":s+='<path d="M20 20H260L300 55L340 20H580V360H340L300 325L260 360H20Z" fill="'+bg+'" stroke="'+border+'" stroke-width="5"/>'+storeText(95)+productText(190)+priceBlock(280,66)+svgText(oldText,300,325,18,accent,"600");break;
+case"bold":s+=rect(20,20,560,340,0,accent,accent,0)+rect(32,32,536,316,0,bg,border,4)+svgText(store,300,90,22,accent,"900","middle",'letter-spacing="2"')+svgText(product,300,175,26,ink,"900")+svgText(priceText,300,270,76,ink,"900")+svgText(oldText,300,320,20,accent,"700");break;
+case"signature":s+='<rect x="25" y="25" width="550" height="330" rx="3" fill="'+bg+'" stroke="'+border+'" stroke-width="2"/>'+line(70,90,530,90,accent,1)+svgText(store,300,75,18,accent,"500","middle",'letter-spacing="5"')+svgText(product,300,180,27,ink,"500","middle",'font-style="italic"')+svgText(priceText,300,270,62,ink,"800")+svgText(oldText,300,320,18,accent,"500");break;
+}
+s+=logo+ '</svg>';
+$("ptmPreview").innerHTML=s;
+$("ptmDesignName").textContent="Design "+String(state.design+1).padStart(2,"0")+" · "+designs[state.design][0];
+document.querySelectorAll(".ptm-design").forEach((b,i)=>b.classList.toggle("active",i===state.design));
+}
+function buildDesigns(){const box=$("ptmDesigns");designs.forEach((d,i)=>{const b=document.createElement("button");b.type="button";b.className="ptm-design";b.textContent=String(i+1).padStart(2,"0")+" · "+d[0];b.addEventListener("click",()=>{state.design=i;render();});box.appendChild(b);});}
+["ptmStore","ptmProduct","ptmOldPrice","ptmPrice","ptmDiscount","ptmBg","ptmText","ptmAccent","ptmBorder","ptmCurrency"].forEach(id=>$(id).addEventListener("input",render));
+$("ptmLogo").addEventListener("change",e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(!file.type.startsWith("image/")){$("ptmStatus").textContent="Please choose an image file.";return;}const reader=new FileReader();reader.onload=()=>{state.logo=reader.result;render();};reader.readAsDataURL(file);});
+$("ptmDownload").addEventListener("click",()=>{const svg=$("ptmPreview").querySelector("svg");if(!svg)return;const source=new XMLSerializer().serializeToString(svg);const blob=new Blob([source],{type:"image/svg+xml;charset=utf-8"});const url=URL.createObjectURL(blob);const img=new Image();img.onload=()=>{const canvas=document.createElement("canvas");canvas.width=1200;canvas.height=760;const ctx=canvas.getContext("2d");ctx.clearRect(0,0,1200,760);ctx.drawImage(img,0,0,1200,760);URL.revokeObjectURL(url);canvas.toBlob(png=>{if(!png){$("ptmStatus").textContent="PNG export failed. Please try again.";return;}const a=document.createElement("a");a.href=URL.createObjectURL(png);a.download="price-tag.png";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);$("ptmStatus").textContent="PNG downloaded.";}, "image/png");};img.onerror=()=>{$("ptmStatus").textContent="Could not create PNG. Please try another logo image.";URL.revokeObjectURL(url);};img.src=url;});
+$("ptmReset").addEventListener("click",()=>{["ptmStore","ptmProduct","ptmOldPrice","ptmPrice","ptmDiscount"].forEach(id=>$(id).value="");$("ptmBg").value="#fff0d5";$("ptmText").value="#6c3100";$("ptmAccent").value="#c88728";$("ptmBorder").value="#9b5a12";$("ptmCurrency").value="Rs."; $("ptmLogo").value="";state.logo="";state.design=0;render();$("ptmStatus").textContent="Reset complete.";});
+const menuButton=$("menuButton"),menuPanel=$("menuPanel");
+menuButton.addEventListener("click",()=>{menuPanel.hidden=!menuPanel.hidden;menuButton.setAttribute("aria-expanded",String(!menuPanel.hidden));});
+document.addEventListener("click",e=>{if(!menuPanel.hidden&&!menuPanel.contains(e.target)&&!menuButton.contains(e.target)){menuPanel.hidden=true;menuButton.setAttribute("aria-expanded","false");}});
+const words={en:{back:"Back",home:"Home",games:"Games",apps:"Apps",wallpapers:"Images",tools:"Tools",islamic:"Islamic",about:"About Us",privacy:"Privacy Policy",share:"Share Website",contact:"Contact Us",language:"Language: English"},ur:{back:"واپس",home:"ہوم",games:"گیمز",apps:"ایپس",wallpapers:"تصاویر",tools:"ٹولز",islamic:"اسلامی",about:"ہمارے بارے میں",privacy:"رازداری کی پالیسی",share:"ویب سائٹ شیئر کریں",contact:"رابطہ کریں",language:"زبان: اردو"}};
+let language="en";try{language=localStorage.getItem("rde-language")==="ur"?"ur":"en";}catch{}
+function applyLanguage(){document.documentElement.lang=language;document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=words[language][el.dataset.i18n]||el.textContent);document.querySelectorAll("[data-nav]").forEach(el=>el.textContent=words[language][el.dataset.nav]||el.textContent);document.querySelectorAll("[data-menu]").forEach(el=>el.textContent=words[language][el.dataset.menu]||el.textContent);$("languageButton").textContent=words[language].language;}
+$("languageButton").addEventListener("click",()=>{language=language==="en"?"ur":"en";try{localStorage.setItem("rde-language",language);}catch{}applyLanguage();menuPanel.hidden=true;menuButton.setAttribute("aria-expanded","false");});
+async function shareWebsite(){try{if(navigator.share)await navigator.share({title:"Price Tag Maker",text:"Price Tag Maker by RAZA DIGITAL EMPIRE",url:location.href});else if(navigator.clipboard)await navigator.clipboard.writeText(location.href);}catch(e){if(e.name!=="AbortError")$("ptmStatus").textContent="Sharing failed.";}}
+$("shareButton").addEventListener("click",()=>{menuPanel.hidden=true;shareWebsite();});
+buildDesigns();render();applyLanguage();
+})();
+</script>
+</body>
+</html>
