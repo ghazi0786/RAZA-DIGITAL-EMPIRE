@@ -135,6 +135,13 @@
 <div class="ptm-field"><label for="ptmPrice">New Price</label><input id="ptmPrice" inputmode="decimal" placeholder="999"></div>
 </div>
 <div class="ptm-field"><label for="ptmDiscount">Discount Label (optional)</label><input id="ptmDiscount" maxlength="18" placeholder="SPECIAL OFFER"></div>
+<div class="ptm-field"><label>Text Editing — Size & Color</label><div class="ptm-two">
+<div><small>Store Name Size</small><input id="ptmStoreSize" type="range" min="12" max="38" value="20"><input id="ptmStoreColor" type="color" value="#c88728"></div>
+<div><small>Product Name Size</small><input id="ptmProductSize" type="range" min="14" max="46" value="25"><input id="ptmProductColor" type="color" value="#6c3100"></div>
+<div><small>Original Price Size</small><input id="ptmOldSize" type="range" min="10" max="32" value="19"><input id="ptmOldColor" type="color" value="#c88728"></div>
+<div><small>New Price Size</small><input id="ptmPriceSize" type="range" min="20" max="76" value="52"><input id="ptmPriceColor" type="color" value="#fff0d5"></div>
+<div><small>Offer Text Size</small><input id="ptmOfferSize" type="range" min="10" max="28" value="16"><input id="ptmOfferColor" type="color" value="#fff0d5"></div>
+</div></div>
 <div class="ptm-field"><label>Custom Colors</label><div class="ptm-color-row"><div><small>Background</small><input id="ptmBg" type="color" value="#fff0d5"></div><div><small>Text</small><input id="ptmText" type="color" value="#6c3100"></div><div><small>Accent</small><input id="ptmAccent" type="color" value="#c88728"></div><div><small>Border</small><input id="ptmBorder" type="color" value="#9b5a12"></div></div></div>
 <div class="ptm-field"><label for="ptmCurrency">Currency</label><select id="ptmCurrency"><option value="Rs.">PKR (Rs.)</option><option value="$">$ USD</option><option value="€">€ EUR</option><option value="£">£ GBP</option><option value="₹">₹ INR</option><option value="AED">AED</option><option value="SAR">SAR</option></select></div>
 </div>
@@ -196,35 +203,35 @@ case 8: s+=rect(18,18,564,344,0,safeBg,safeBorder,5); for(let x=38;x<580;x+=36)s
 case 9: s+=rect(18,18,564,344,14,safeBg,safeBorder,5); s+=circle(300,190,165,"none",safeAccent,3); s+=circle(300,190,150,"none",safeBorder,1); break;
 }
 const headerY=variation%2===0?107:105;
-const storeSize=Math.max(13,Math.min(21,420/(store.length*.62)));
-s+=svgText(store,300,headerY,storeSize,(family===2?safeBg:safeAccent),"800","middle",'textLength="430" lengthAdjust="spacingAndGlyphs"');
+const storeSize=Number(val("ptmStoreSize"));
+s+=svgText(store,300,headerY,storeSize,val("ptmStoreColor"),"800","middle",'textLength="430" lengthAdjust="spacingAndGlyphs"');
 s+=line(92,139,508,139,safeAccent,2);
 const productY=185;
-const productSize=Math.max(16,Math.min(29,430/(product.length*.58)));
-s+=svgText(product,300,productY,productSize,safeInk,"700","middle",'textLength="430" lengthAdjust="spacingAndGlyphs"');
+const productSize=Number(val("ptmProductSize"));
+s+=svgText(product,300,productY,productSize,val("ptmProductColor"),"700","middle",'textLength="430" lengthAdjust="spacingAndGlyphs"');
 if(oldText){
- s+=svgText(oldText,300,222,19,safeAccent,"600","middle",'text-decoration="line-through" textLength="210" lengthAdjust="spacingAndGlyphs"');
+ s+=svgText(oldText,300,222,Number(val("ptmOldSize")),val("ptmOldColor"),"600","middle",'text-decoration="line-through" textLength="210" lengthAdjust="spacingAndGlyphs"');
 }else{
  s+=svgText("REGULAR PRICE",300,222,13,safeAccent,"600","middle",'letter-spacing="2"');
 }
 s+=rect(92,238,416,76,12,safeAccent,safeAccent,0);
-const priceSize=Math.max(25,Math.min(52,360/(priceText.length*.56)));
-s+=svgText(priceText,300,291,priceSize,safeBg,"900","middle",'textLength="360" lengthAdjust="spacingAndGlyphs"');
+const priceSize=Number(val("ptmPriceSize"));
+s+=svgText(priceText,300,291,priceSize,val("ptmPriceColor"),"900","middle",'textLength="360" lengthAdjust="spacingAndGlyphs"');
 const offerText=discount||"SPECIAL OFFER";
 const offerWidth=Math.max(124,Math.min(300,offerText.length*11+48));
 const offerX=(600-offerWidth)/2;
 s+=rect(offerX,326,offerWidth,34,17,safeInk,safeInk,0);
-const offerSize=Math.max(11,Math.min(16,offerWidth/(offerText.length*.65)));
-s+=svgText(offerText,300,349,offerSize,safeBg,"900","middle",'textLength="'+(offerWidth-26)+'" lengthAdjust="spacingAndGlyphs"');
+const offerSize=Number(val("ptmOfferSize"));
+s+=svgText(offerText,300,349,offerSize,val("ptmOfferColor"),"900","middle",'textLength="'+(offerWidth-26)+'" lengthAdjust="spacingAndGlyphs"');
 s+='</svg>';
 $("ptmPreview").innerHTML=s;
 $("ptmDesignName").textContent="Design "+String(state.design+1).padStart(2,"0")+" · "+designs[state.design][0];
 document.querySelectorAll(".ptm-design").forEach((b,i)=>b.classList.toggle("active",i===state.design));
 }
 function buildDesigns(){const box=$("ptmDesigns");designs.forEach((d,i)=>{const b=document.createElement("button");b.type="button";b.className="ptm-design";b.textContent=String(i+1).padStart(2,"0")+" · "+d[0];b.addEventListener("click",()=>{state.design=i;render();});box.appendChild(b);});}
-["ptmStore","ptmProduct","ptmOldPrice","ptmPrice","ptmDiscount","ptmBg","ptmText","ptmAccent","ptmBorder","ptmCurrency"].forEach(id=>$(id).addEventListener("input",render));
+["ptmStore","ptmProduct","ptmOldPrice","ptmPrice","ptmDiscount","ptmBg","ptmText","ptmAccent","ptmBorder","ptmCurrency","ptmStoreSize","ptmStoreColor","ptmProductSize","ptmProductColor","ptmOldSize","ptmOldColor","ptmPriceSize","ptmPriceColor","ptmOfferSize","ptmOfferColor"].forEach(id=>$(id).addEventListener("input",render));
 $("ptmDownload").addEventListener("click",()=>{const svg=$("ptmPreview").querySelector("svg");if(!svg)return;const source=new XMLSerializer().serializeToString(svg);const blob=new Blob([source],{type:"image/svg+xml;charset=utf-8"});const url=URL.createObjectURL(blob);const img=new Image();img.onload=()=>{const canvas=document.createElement("canvas");canvas.width=1200;canvas.height=760;const ctx=canvas.getContext("2d");ctx.clearRect(0,0,1200,760);ctx.drawImage(img,0,0,1200,760);URL.revokeObjectURL(url);canvas.toBlob(png=>{if(!png){$("ptmStatus").textContent="PNG export failed. Please try again.";return;}const a=document.createElement("a");a.href=URL.createObjectURL(png);a.download="price-tag.png";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);$("ptmStatus").textContent="PNG downloaded.";}, "image/png");};img.onerror=()=>{$("ptmStatus").textContent="Could not create PNG. Please try again.";URL.revokeObjectURL(url);};img.src=url;});
-$("ptmReset").addEventListener("click",()=>{["ptmStore","ptmProduct","ptmOldPrice","ptmPrice","ptmDiscount"].forEach(id=>$(id).value="");$("ptmBg").value="#fff0d5";$("ptmText").value="#6c3100";$("ptmAccent").value="#c88728";$("ptmBorder").value="#9b5a12";$("ptmCurrency").value="Rs.";state.design=0;render();$("ptmStatus").textContent="Reset complete.";});
+$("ptmReset").addEventListener("click",()=>{["ptmStore","ptmProduct","ptmOldPrice","ptmPrice","ptmDiscount"].forEach(id=>$(id).value="");$("ptmBg").value="#fff0d5";$("ptmText").value="#6c3100";$("ptmAccent").value="#c88728";$("ptmBorder").value="#9b5a12";$("ptmCurrency").value="Rs."; $("ptmStoreSize").value=20; $("ptmStoreColor").value="#c88728"; $("ptmProductSize").value=25; $("ptmProductColor").value="#6c3100"; $("ptmOldSize").value=19; $("ptmOldColor").value="#c88728"; $("ptmPriceSize").value=52; $("ptmPriceColor").value="#fff0d5"; $("ptmOfferSize").value=16; $("ptmOfferColor").value="#fff0d5"; state.design=0;render();$("ptmStatus").textContent="Reset complete.";});
 const menuButton=$("menuButton"),menuPanel=$("menuPanel");
 menuButton.addEventListener("click",()=>{menuPanel.hidden=!menuPanel.hidden;menuButton.setAttribute("aria-expanded",String(!menuPanel.hidden));});
 document.addEventListener("click",e=>{if(!menuPanel.hidden&&!menuPanel.contains(e.target)&&!menuButton.contains(e.target)){menuPanel.hidden=true;menuButton.setAttribute("aria-expanded","false");}});
