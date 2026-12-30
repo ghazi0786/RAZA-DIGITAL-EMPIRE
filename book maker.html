@@ -25,7 +25,15 @@
 .book-btn.primary{background:linear-gradient(145deg,#f5d987,#e8bd55);color:#061e50}
 .book-btn:disabled{opacity:.5;cursor:not-allowed}
 .book-hint{color:#e0e8f7;font-size:13px;line-height:1.5;margin:10px 0 0}
-.cover-options,.style-options,.toc-options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.cover-options,.style-options,.toc-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.design-accordion{padding:0;overflow:hidden}
+.design-accordion-toggle{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;padding:17px 18px;border:0;background:transparent;color:#fff0b5;text-align:left;font:inherit;font-size:18px;font-weight:700;cursor:pointer}
+.design-accordion-toggle:after{content:"＋";flex:0 0 auto;color:#f5d987;font-size:24px;line-height:1}
+.design-accordion-toggle[aria-expanded="true"]:after{content:"−"}
+.design-accordion-content{padding:0 16px 16px}
+.design-accordion-content[hidden]{display:none!important}
+.design-accordion .book-hint{margin-top:12px}
+@media(max-width:420px){.design-accordion-toggle{font-size:16px;padding:15px 13px}.design-accordion-content{padding:0 10px 13px}}
 .choice{border:1px solid #e8bd55;border-radius:9px;padding:8px;background:#08265f;color:#fff;cursor:pointer;text-align:center;min-width:0}
 .choice[aria-pressed=true]{outline:3px solid #fff0b5;background:#164b9c}
 .cover-sample{height:72px;border:1px solid #e8bd55;border-radius:5px;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;padding:7px;font-family:Georgia,serif;font-weight:700;font-size:12px}
@@ -210,32 +218,40 @@
 <div class="book-field full"><label for="bookAuthor">Author Name (Optional)</label><input id="bookAuthor" maxlength="160" placeholder="Enter author name"></div>
 </div>
 </section>
-<section class="book-panel">
-<h3>2. Original Cover Designs — Choose One</h3>
+<section class="book-panel design-accordion">
+<button class="design-accordion-toggle" type="button" aria-expanded="false" aria-controls="coverDesignContent">2. Original Cover Designs — Choose One</button>
+<div class="design-accordion-content" id="coverDesignContent" hidden>
 <div class="cover-options" id="coverOptions">
 <button class="choice" type="button" data-cover="1" aria-pressed="true"><span class="cover-sample c1">BOOK TITLE</span><small>Cover 1</small></button><button class="choice" type="button" data-cover="2" aria-pressed="false"><span class="cover-sample c2">BOOK TITLE</span><small>Cover 2</small></button><button class="choice" type="button" data-cover="3" aria-pressed="false"><span class="cover-sample c3">BOOK TITLE</span><small>Cover 3</small></button><button class="choice" type="button" data-cover="4" aria-pressed="false"><span class="cover-sample c4">BOOK TITLE</span><small>Cover 4</small></button><button class="choice" type="button" data-cover="5" aria-pressed="false"><span class="cover-sample c5">BOOK TITLE</span><small>Cover 5</small></button><button class="choice" type="button" data-cover="6" aria-pressed="false"><span class="cover-sample c6">BOOK TITLE</span><small>Cover 6</small></button><button class="choice" type="button" data-cover="7" aria-pressed="false"><span class="cover-sample c7">BOOK TITLE</span><small>Cover 7</small></button><button class="choice" type="button" data-cover="8" aria-pressed="false"><span class="cover-sample c8">BOOK TITLE</span><small>Cover 8</small></button><button class="choice" type="button" data-cover="9" aria-pressed="false"><span class="cover-sample c9">BOOK TITLE</span><small>Cover 9</small></button><button class="choice" type="button" data-cover="10" aria-pressed="false"><span class="cover-sample c10">BOOK TITLE</span><small>Cover 10</small></button>
 </div>
 <p class="book-hint">Cover layouts use only the information you enter. Empty optional details will not appear.</p>
+</div>
 </section>
-<section class="book-panel">
-<h3>3. Cover Font Styles — 10 Choices</h3>
+<section class="book-panel design-accordion">
+<button class="design-accordion-toggle" type="button" aria-expanded="false" aria-controls="fontDesignContent">3. Cover Font Styles — 10 Choices</button>
+<div class="design-accordion-content" id="fontDesignContent" hidden>
 <div class="style-options" id="fontOptions">
 <button class="choice" type="button" data-font="0" aria-pressed="true"><span style="font-family:'Georgia',serif;font-size:18px">Aa</span><small>Georgia</small></button><button class="choice" type="button" data-font="1" aria-pressed="false"><span style="font-family:'Arial',serif;font-size:18px">Aa</span><small>Arial</small></button><button class="choice" type="button" data-font="2" aria-pressed="false"><span style="font-family:'Times New Roman',serif;font-size:18px">Aa</span><small>Times New Roman</small></button><button class="choice" type="button" data-font="3" aria-pressed="false"><span style="font-family:'Verdana',serif;font-size:18px">Aa</span><small>Verdana</small></button><button class="choice" type="button" data-font="4" aria-pressed="false"><span style="font-family:'Trebuchet MS',serif;font-size:18px">Aa</span><small>Trebuchet MS</small></button><button class="choice" type="button" data-font="5" aria-pressed="false"><span style="font-family:'Garamond',serif;font-size:18px">Aa</span><small>Garamond</small></button><button class="choice" type="button" data-font="6" aria-pressed="false"><span style="font-family:'Palatino Linotype',serif;font-size:18px">Aa</span><small>Palatino Linotype</small></button><button class="choice" type="button" data-font="7" aria-pressed="false"><span style="font-family:'Tahoma',serif;font-size:18px">Aa</span><small>Tahoma</small></button><button class="choice" type="button" data-font="8" aria-pressed="false"><span style="font-family:'Courier New',serif;font-size:18px">Aa</span><small>Courier New</small></button><button class="choice" type="button" data-font="9" aria-pressed="false"><span style="font-family:'Impact',serif;font-size:18px">Aa</span><small>Impact</small></button>
 </div>
+</div>
 </section>
-<section class="book-panel">
-<h3>4. Page Design — Choose One of 5</h3>
+<section class="book-panel design-accordion">
+<button class="design-accordion-toggle" type="button" aria-expanded="false" aria-controls="pageDesignContent">4. Page Design — Choose One of 5</button>
+<div class="design-accordion-content" id="pageDesignContent" hidden>
 <div class="style-options" id="pageOptions">
 <button class="choice" type="button" data-page-design="1" aria-pressed="true"><span class="cover-sample c1">Aa<br>Text</span><small>Lined Page</small></button><button class="choice" type="button" data-page-design="2" aria-pressed="false"><span class="cover-sample c2">Aa<br>Text</span><small>Plain Page</small></button><button class="choice" type="button" data-page-design="3" aria-pressed="false"><span class="cover-sample c3">Aa<br>Text</span><small>Margin Page</small></button><button class="choice" type="button" data-page-design="4" aria-pressed="false"><span class="cover-sample c4">Aa<br>Text</span><small>Classic Book</small></button><button class="choice" type="button" data-page-design="5" aria-pressed="false"><span class="cover-sample c5">Aa<br>Text</span><small>Double Margin</small></button>
 </div>
 <p class="book-hint">All pages stay white and all writing stays black. Text wraps within the page area.</p>
+</div>
 </section>
-<section class="book-panel">
-<h3>5. Table of Contents — 5 Designs</h3>
+<section class="book-panel design-accordion">
+<button class="design-accordion-toggle" type="button" aria-expanded="false" aria-controls="tocDesignContent">5. Table of Contents — 5 Designs</button>
+<div class="design-accordion-content" id="tocDesignContent" hidden>
 <div class="toc-options" id="tocOptions">
 <button class="choice" type="button" data-toc-design="1" aria-pressed="true"><span class="cover-sample c1">Contents<br>Chapter 1 …… 1</span><small>Dotted Leaders</small></button><button class="choice" type="button" data-toc-design="2" aria-pressed="false"><span class="cover-sample c2">Contents<br>Chapter 1 …… 1</span><small>Clean List</small></button><button class="choice" type="button" data-toc-design="3" aria-pressed="false"><span class="cover-sample c3">Contents<br>Chapter 1 …… 1</span><small>Numbered Chapters</small></button><button class="choice" type="button" data-toc-design="4" aria-pressed="false"><span class="cover-sample c4">Contents<br>Chapter 1 …… 1</span><small>Indented Sections</small></button><button class="choice" type="button" data-toc-design="5" aria-pressed="false"><span class="cover-sample c5">Contents<br>Chapter 1 …… 1</span><small>Framed Contents</small></button>
 </div>
 <label class="book-label" style="display:block;margin-top:12px"><input type="checkbox" id="includeToc" checked> Include table of contents</label>
+</div>
 </section>
 <section class="book-panel">
 <h3>6. Write Your Book</h3>
@@ -275,6 +291,14 @@ const pageNames=["Lined Page","Plain Page","Margin Page","Classic Book","Double 
 const tocNames=["Dotted Leaders","Clean List","Numbered Chapters","Indented Sections","Framed Contents"];
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function status(s){$("bookStatus").textContent=s}
+document.querySelectorAll(".design-accordion-toggle").forEach(button=>button.addEventListener("click",()=>{
+ const opening=button.getAttribute("aria-expanded")!=="true";
+ document.querySelectorAll(".design-accordion-toggle").forEach(other=>{
+  other.setAttribute("aria-expanded","false");
+  const panel=$(other.getAttribute("aria-controls"));if(panel)panel.hidden=true;
+ });
+ if(opening){button.setAttribute("aria-expanded","true");const panel=$(button.getAttribute("aria-controls"));if(panel)panel.hidden=false}
+}));
 function choose(group,attr,value){document.querySelectorAll("["+attr+"]").forEach(b=>b.setAttribute("aria-pressed",String(b.getAttribute(attr)===String(value))));state[group]=Number(value)}
 $("coverOptions").addEventListener("click",e=>{const b=e.target.closest("[data-cover]");if(b)choose("cover","data-cover",b.dataset.cover)});
 $("fontOptions").addEventListener("click",e=>{const b=e.target.closest("[data-font]");if(b)choose("font","data-font",b.dataset.font)});
