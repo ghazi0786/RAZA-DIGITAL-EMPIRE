@@ -231,7 +231,7 @@ const offerText=discount||"SPECIAL OFFER";
 const offerWidth=Math.max(124,Math.min(300,offerText.length*11+48));
 const offerX=(600-offerWidth)/2;
 s+=rect(offerX,326,offerWidth,34,17,safeInk,safeInk,0);
-const offerSize=Number(val("ptmOfferSize));
+const offerSize=Number(val("ptmOfferSize"));
 s+=svgText(offerText,300,349,offerSize,val("ptmOfferColor"),"900","middle",'style="font-family:'+font+';font-style:'+(italic?'italic':'normal')+';font-weight:900;letter-spacing:'+Math.min(2,spacing)+'px" textLength="'+(offerWidth-26)+'" lengthAdjust="spacingAndGlyphs"');
 s+='</svg>';
 $("ptmPreview").innerHTML=s;
