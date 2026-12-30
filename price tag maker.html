@@ -136,7 +136,6 @@
 </div>
 <div class="ptm-field"><label for="ptmDiscount">Discount Label (optional)</label><input id="ptmDiscount" maxlength="18" placeholder="SPECIAL OFFER"></div>
 <div class="ptm-field"><label>Custom Colors</label><div class="ptm-color-row"><div><small>Background</small><input id="ptmBg" type="color" value="#fff0d5"></div><div><small>Text</small><input id="ptmText" type="color" value="#6c3100"></div><div><small>Accent</small><input id="ptmAccent" type="color" value="#c88728"></div><div><small>Border</small><input id="ptmBorder" type="color" value="#9b5a12"></div></div></div>
-<div class="ptm-field"><label for="ptmLogo">Add Store Logo (optional)</label><label class="ptm-upload">＋ Choose Logo<input id="ptmLogo" type="file" accept="image/*"></label></div>
 <div class="ptm-field"><label for="ptmCurrency">Currency</label><select id="ptmCurrency"><option value="Rs.">PKR (Rs.)</option><option value="$">$ USD</option><option value="€">€ EUR</option><option value="£">£ GBP</option><option value="₹">₹ INR</option><option value="AED">AED</option><option value="SAR">SAR</option></select></div>
 </div>
 <div class="ptm-preview-wrap"><div class="ptm-preview-title"><span>LIVE PREVIEW</span><span id="ptmDesignName">Design 01</span></div><div id="ptmPreview" aria-live="polite"></div><div class="ptm-actions"><button class="ptm-btn primary" id="ptmDownload" type="button">Download PNG</button><button class="ptm-btn" id="ptmReset" type="button">Reset</button></div><p class="ptm-status" id="ptmStatus" role="status">Your design is created on this device.</p></div>
@@ -149,7 +148,7 @@
 (() => {
 "use strict";
 const $=id=>document.getElementById(id);
-const state={design:0,logo:""};
+const state={design:0};
 const designs=[
 ["Classic Retail","classic"],["Luxury Boutique","luxury"],["Grocery Shelf","grocery"],["Fashion Label","fashion"],["Electronics Tech","tech"],
 ["Jewellery Premium","jewel"],["Sale Burst","burst"],["Minimal Modern","minimal"],["Vintage Market","vintage"],["Pharmacy Clean","medical"],
@@ -176,7 +175,6 @@ const priceBlock=(y=255,size=62)=>svgText(priceText,300,y,size,ink,"900");
 const productText=(y=180)=>svgText(product,300,y,25,ink,"700");
 const storeText=(y=66)=>svgText(store,300,y,20,accent,"800");
 const offer=discount?svgText(discount,300,330,19,accent,"900"): "";
-const logo=state.logo?'<image href="'+state.logo+'" x="260" y="12" width="80" height="56" preserveAspectRatio="xMidYMid meet"/>':"";
 switch(kind){
 case"classic":s+=rect(24,24,552,332,18,bg);s+=storeText()+line(65,91,535,91)+productText(160)+priceBlock(260,66)+line(110,290,490,290)+svgText(oldText,300,326,22,accent,"600")+offer;break;
 case"luxury":s+='<rect x="18" y="18" width="564" height="344" rx="4" fill="'+bg+'" stroke="'+border+'" stroke-width="3"/><rect x="31" y="31" width="538" height="318" rx="2" fill="none" stroke="'+accent+'" stroke-width="2"/>'+circle(300,190,122,"none",accent,2)+storeText(83)+productText(160)+priceBlock(248,58)+svgText(oldText,300,291,20,accent,"600")+offer;break;
@@ -229,16 +227,15 @@ case"notch":s+='<path d="M20 20H260L300 55L340 20H580V360H340L300 325L260 360H20
 case"bold":s+=rect(20,20,560,340,0,accent,accent,0)+rect(32,32,536,316,0,bg,border,4)+svgText(store,300,90,22,accent,"900","middle",'letter-spacing="2"')+svgText(product,300,175,26,ink,"900")+svgText(priceText,300,270,76,ink,"900")+svgText(oldText,300,320,20,accent,"700");break;
 case"signature":s+='<rect x="25" y="25" width="550" height="330" rx="3" fill="'+bg+'" stroke="'+border+'" stroke-width="2"/>'+line(70,90,530,90,accent,1)+svgText(store,300,75,18,accent,"500","middle",'letter-spacing="5"')+svgText(product,300,180,27,ink,"500","middle",'font-style="italic"')+svgText(priceText,300,270,62,ink,"800")+svgText(oldText,300,320,18,accent,"500");break;
 }
-s+=logo+ '</svg>';
+s+='</svg>';
 $("ptmPreview").innerHTML=s;
 $("ptmDesignName").textContent="Design "+String(state.design+1).padStart(2,"0")+" · "+designs[state.design][0];
 document.querySelectorAll(".ptm-design").forEach((b,i)=>b.classList.toggle("active",i===state.design));
 }
 function buildDesigns(){const box=$("ptmDesigns");designs.forEach((d,i)=>{const b=document.createElement("button");b.type="button";b.className="ptm-design";b.textContent=String(i+1).padStart(2,"0")+" · "+d[0];b.addEventListener("click",()=>{state.design=i;render();});box.appendChild(b);});}
 ["ptmStore","ptmProduct","ptmOldPrice","ptmPrice","ptmDiscount","ptmBg","ptmText","ptmAccent","ptmBorder","ptmCurrency"].forEach(id=>$(id).addEventListener("input",render));
-$("ptmLogo").addEventListener("change",e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(!file.type.startsWith("image/")){$("ptmStatus").textContent="Please choose an image file.";return;}const reader=new FileReader();reader.onload=()=>{state.logo=reader.result;render();};reader.readAsDataURL(file);});
-$("ptmDownload").addEventListener("click",()=>{const svg=$("ptmPreview").querySelector("svg");if(!svg)return;const source=new XMLSerializer().serializeToString(svg);const blob=new Blob([source],{type:"image/svg+xml;charset=utf-8"});const url=URL.createObjectURL(blob);const img=new Image();img.onload=()=>{const canvas=document.createElement("canvas");canvas.width=1200;canvas.height=760;const ctx=canvas.getContext("2d");ctx.clearRect(0,0,1200,760);ctx.drawImage(img,0,0,1200,760);URL.revokeObjectURL(url);canvas.toBlob(png=>{if(!png){$("ptmStatus").textContent="PNG export failed. Please try again.";return;}const a=document.createElement("a");a.href=URL.createObjectURL(png);a.download="price-tag.png";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);$("ptmStatus").textContent="PNG downloaded.";}, "image/png");};img.onerror=()=>{$("ptmStatus").textContent="Could not create PNG. Please try another logo image.";URL.revokeObjectURL(url);};img.src=url;});
-$("ptmReset").addEventListener("click",()=>{["ptmStore","ptmProduct","ptmOldPrice","ptmPrice","ptmDiscount"].forEach(id=>$(id).value="");$("ptmBg").value="#fff0d5";$("ptmText").value="#6c3100";$("ptmAccent").value="#c88728";$("ptmBorder").value="#9b5a12";$("ptmCurrency").value="Rs."; $("ptmLogo").value="";state.logo="";state.design=0;render();$("ptmStatus").textContent="Reset complete.";});
+$("ptmDownload").addEventListener("click",()=>{const svg=$("ptmPreview").querySelector("svg");if(!svg)return;const source=new XMLSerializer().serializeToString(svg);const blob=new Blob([source],{type:"image/svg+xml;charset=utf-8"});const url=URL.createObjectURL(blob);const img=new Image();img.onload=()=>{const canvas=document.createElement("canvas");canvas.width=1200;canvas.height=760;const ctx=canvas.getContext("2d");ctx.clearRect(0,0,1200,760);ctx.drawImage(img,0,0,1200,760);URL.revokeObjectURL(url);canvas.toBlob(png=>{if(!png){$("ptmStatus").textContent="PNG export failed. Please try again.";return;}const a=document.createElement("a");a.href=URL.createObjectURL(png);a.download="price-tag.png";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);$("ptmStatus").textContent="PNG downloaded.";}, "image/png");};img.onerror=()=>{$("ptmStatus").textContent="Could not create PNG. Please try again.";URL.revokeObjectURL(url);};img.src=url;});
+$("ptmReset").addEventListener("click",()=>{["ptmStore","ptmProduct","ptmOldPrice","ptmPrice","ptmDiscount"].forEach(id=>$(id).value="");$("ptmBg").value="#fff0d5";$("ptmText").value="#6c3100";$("ptmAccent").value="#c88728";$("ptmBorder").value="#9b5a12";$("ptmCurrency").value="Rs.";state.design=0;render();$("ptmStatus").textContent="Reset complete.";});
 const menuButton=$("menuButton"),menuPanel=$("menuPanel");
 menuButton.addEventListener("click",()=>{menuPanel.hidden=!menuPanel.hidden;menuButton.setAttribute("aria-expanded",String(!menuPanel.hidden));});
 document.addEventListener("click",e=>{if(!menuPanel.hidden&&!menuPanel.contains(e.target)&&!menuButton.contains(e.target)){menuPanel.hidden=true;menuButton.setAttribute("aria-expanded","false");}});
