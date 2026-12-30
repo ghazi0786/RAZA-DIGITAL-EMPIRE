@@ -215,7 +215,13 @@
 <div class="book-grid">
 <div class="book-field full"><label for="bookTitle">Book Title</label><input id="bookTitle" maxlength="250" placeholder="Enter your book title"></div>
 <div class="book-field full"><label for="bookAbout">About the Book (Optional)</label><textarea id="bookAbout" placeholder="Write what this book is about..."></textarea></div>
-<div class="book-field full"><label for="bookAuthor">Author Name (Optional)</label><input id="bookAuthor" maxlength="160" placeholder="Enter author name"></div>
+<div class="book-field full"><label for="bookAuthor" data-ui="authorLabel">Author Name (Optional)</label><input id="bookAuthor" maxlength="160" placeholder="Enter author name"></div>
+<div class="book-field full"><label for="coverImage" data-ui="coverImageLabel">Upload Your Cover Photo (Optional)</label><input id="coverImage" type="file" accept="image/*"><img id="coverImagePreview" alt="Cover preview" hidden style="max-width:180px;max-height:220px;object-fit:contain;border:1px solid #e8bd55;border-radius:8px;padding:4px;background:#fff"></div>
+<div class="book-field full"><label for="backCoverText" data-ui="backCoverLabel">Back Cover Text (Optional)</label><textarea id="backCoverText" placeholder="Write a short description for the back cover..."></textarea></div>
+<div class="book-field full"><label for="dedicationText" data-ui="dedicationLabel">Dedication (Optional)</label><textarea id="dedicationText" placeholder="Dedicate this book..."></textarea></div>
+<div class="book-field full"><label for="prefaceText" data-ui="prefaceLabel">Preface / Our Presentation (Optional)</label><textarea id="prefaceText" placeholder="Write how and why you prepared this book..."></textarea></div>
+<div class="book-field full"><label for="copyrightText" data-ui="copyrightLabel">Copyright Notice (Optional)</label><input id="copyrightText" placeholder="Copyright information"></div>
+<div class="book-field full"><label for="bioText" data-ui="bioLabel">About the Author (Optional)</label><textarea id="bioText" placeholder="Write a short author biography..."></textarea></div>
 </div>
 </section>
 <section class="book-panel design-accordion">
@@ -285,12 +291,12 @@
 (()=>{
 "use strict";
 const $=id=>document.getElementById(id);
-const state={cover:1,font:0,pageDesign:1,tocDesign:1,chapters:[{title:"Chapter 1",pages:[""]}]};
+const state={cover:1,font:0,pageDesign:1,tocDesign:1,coverImage:"",chapters:[{title:"Chapter 1",pages:[""]}]};
 const fonts=["Georgia","Arial","Times New Roman","Verdana","Trebuchet MS","Garamond","Palatino Linotype","Tahoma","Courier New","Impact"];
 const pageNames=["Lined Page","Plain Page","Margin Page","Classic Book","Double Margin"];
 const tocNames=["Dotted Leaders","Clean List","Numbered Chapters","Indented Sections","Framed Contents"];
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-function status(s){$("bookStatus").textContent=s}
+function status(s){$("bookStatus").textContent=language==="ur"?({ "Project file downloaded to your device.":"پروجیکٹ فائل آپ کے آلے میں ڈاؤن لوڈ ہوگئی۔","Project opened. You can continue editing.":"پروجیکٹ کھل گیا۔ آپ ترمیم جاری رکھ سکتے ہیں۔","This project file could not be opened.":"یہ پروجیکٹ فائل نہیں کھل سکی۔","Please enter the book title first.":"براہِ کرم پہلے کتاب کا نام لکھیں۔","Please add at least one page to every chapter.":"ہر باب میں کم از کم ایک صفحہ شامل کریں۔","Your PDF book has been downloaded.":"آپ کی کتاب کی PDF ڈاؤن لوڈ ہوگئی۔","Creating your PDF file…":"آپ کی PDF تیار کی جا رہی ہے…","Print dialog opened.":"پرنٹ کا ڈائیلاگ کھول دیا گیا۔"}[s]||s):s}
 document.querySelectorAll(".design-accordion-toggle").forEach(button=>button.addEventListener("click",()=>{
  const opening=button.getAttribute("aria-expanded")!=="true";
  document.querySelectorAll(".design-accordion-toggle").forEach(other=>{
@@ -305,27 +311,28 @@ $("fontOptions").addEventListener("click",e=>{const b=e.target.closest("[data-fo
 $("pageOptions").addEventListener("click",e=>{const b=e.target.closest("[data-page-design]");if(b){choose("pageDesign","data-page-design",b.dataset.pageDesign);renderPages()}});
 $("tocOptions").addEventListener("click",e=>{const b=e.target.closest("[data-toc-design]");if(b)choose("tocDesign","data-toc-design",b.dataset.tocDesign)});
 function renderPages(){
-const root=$("bookPages");root.replaceChildren();
+const root=$("bookPages");root.replaceChildren();let globalPage=1;
 state.chapters.forEach((ch,ci)=>{
 const block=document.createElement("section");block.className="chapter-block";
 const head=document.createElement("div");head.className="chapter-head";
-const label=document.createElement("strong");label.textContent="Chapter "+(ci+1);
-const title=document.createElement("input");title.className="chapter-title-input";title.value=ch.title;title.placeholder="Chapter title";title.setAttribute("aria-label","Chapter "+(ci+1)+" title");title.addEventListener("input",()=>ch.title=title.value);
-const remove=document.createElement("button");remove.className="book-btn";remove.type="button";remove.textContent="Remove Chapter";remove.disabled=state.chapters.length===1;remove.addEventListener("click",()=>{state.chapters.splice(ci,1);renderPages()});
+const label=document.createElement("strong");label.textContent=(language==="ur"?"باب ":"Chapter ")+(language==="ur"?["اوّل","دوم","سوم","چہارم","پنجم","ششم","ہفتم","ہشتم","نہم","دہم"][ci]||String(ci+1):String(ci+1));
+const title=document.createElement("input");title.className="chapter-title-input";title.value=ch.title;title.placeholder=language==="ur"?"باب کا عنوان":"Chapter title";title.setAttribute("aria-label",(language==="ur"?"باب ":"Chapter ")+(ci+1)+" title");title.addEventListener("input",()=>ch.title=title.value);
+const remove=document.createElement("button");remove.className="book-btn";remove.type="button";remove.textContent=language==="ur"?"باب حذف کریں":"Remove Chapter";remove.disabled=state.chapters.length===1;remove.addEventListener("click",()=>{state.chapters.splice(ci,1);renderPages()});
 head.append(label,remove);block.append(head,title);
 ch.pages.forEach((text,pi)=>{
 const page=document.createElement("div");page.className="page-card design-"+state.pageDesign;
-const editor=document.createElement("textarea");editor.className="page-editor";editor.value=text;editor.placeholder="Write your book here...";editor.setAttribute("aria-label","Chapter "+(ci+1)+", page "+(pi+1));editor.addEventListener("input",()=>ch.pages[pi]=editor.value);
-const num=document.createElement("div");num.className="page-number";num.textContent="Chapter "+(ci+1)+" · Page "+(pi+1);
-page.append(editor,num);block.append(page);
+const editor=document.createElement("textarea");editor.className="page-editor";editor.value=text;editor.placeholder=language==="ur"?"یہاں اپنی کتاب لکھیں...":"Write your book here...";editor.setAttribute("aria-label",(language==="ur"?"باب ":"Chapter ")+(ci+1)+", "+(language==="ur"?"صفحہ ":"page ")+(pi+1));editor.addEventListener("input",()=>ch.pages[pi]=editor.value);
+const num=document.createElement("div");num.className="page-number";num.textContent=(language==="ur"?"باب ":"Chapter ")+(ci+1)+" · "+(language==="ur"?"صفحہ ":"Page ")+globalPage;
+page.append(editor,num);block.append(page);globalPage++;
 });
 const actions=document.createElement("div");actions.className="book-actions";
-const add=document.createElement("button");add.type="button";add.className="book-btn";add.textContent="+ Add Page to Chapter";add.addEventListener("click",()=>{ch.pages.push("");renderPages()});actions.append(add);block.append(actions);root.append(block);
+const add=document.createElement("button");add.type="button";add.className="book-btn";add.textContent=language==="ur"?"＋ باب میں صفحہ شامل کریں":"+ Add Page to Chapter";add.addEventListener("click",()=>{ch.pages.push("");renderPages()});actions.append(add);block.append(actions);root.append(block);
 });
 }
-$("addChapter").addEventListener("click",()=>{state.chapters.push({title:"Chapter "+(state.chapters.length+1),pages:[""]});renderPages()});
+$("addChapter").addEventListener("click",()=>{const n=state.chapters.length+1;state.chapters.push({title:(language==="ur"?"باب ":"Chapter ")+n,pages:[""]});renderPages()});
 $("addPage").addEventListener("click",()=>{state.chapters[state.chapters.length-1].pages.push("");renderPages()});
-function snapshot(){return {format:"RDE-BOOK-PROJECT",version:1,details:{title:$("bookTitle").value,about:$("bookAbout").value,author:$("bookAuthor").value,includeToc:$("includeToc").checked},design:{cover:state.cover,font:state.font,pageDesign:state.pageDesign,tocDesign:state.tocDesign},chapters:state.chapters}}
+$("coverImage").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(!f.type.startsWith("image/")){status(language==="ur"?"براہِ کرم تصویر منتخب کریں۔":"Please choose an image file.");return}const reader=new FileReader();reader.onload=()=>{state.coverImage=String(reader.result||"");$("coverImagePreview").src=state.coverImage;$("coverImagePreview").hidden=false};reader.readAsDataURL(f)});
+function snapshot(){return {format:"RDE-BOOK-PROJECT",version:2,details:{title:$("bookTitle").value,about:$("bookAbout").value,author:$("bookAuthor").value,backCover:$("backCoverText").value,dedication:$("dedicationText").value,preface:$("prefaceText").value,copyright:$("copyrightText").value,bio:$("bioText").value,includeToc:$("includeToc").checked},design:{cover:state.cover,font:state.font,pageDesign:state.pageDesign,tocDesign:state.tocDesign,coverImage:state.coverImage},chapters:state.chapters}}
 $("saveProject").addEventListener("click",()=>{
 const blob=new Blob([JSON.stringify(snapshot())],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=(($("bookTitle").value.trim()||"book").replace(/[^a-z0-9-_ ]/gi,"").trim().replace(/\s+/g,"-"))+".rdebook";a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);status("Project file downloaded to your device.");
 });
@@ -333,38 +340,39 @@ $("openProject").addEventListener("click",()=>$("projectFile").click());
 $("projectFile").addEventListener("change",async e=>{
 const file=e.target.files[0];if(!file)return;
 try{const data=JSON.parse(await file.text());if(data.format!=="RDE-BOOK-PROJECT"||!Array.isArray(data.chapters)||!data.chapters.length||data.chapters.some(ch=>!ch||typeof ch.title!=="string"||!Array.isArray(ch.pages)||ch.pages.some(p=>typeof p!=="string")))throw new Error("Invalid project");
-$("bookTitle").value=data.details?.title||"";$("bookAbout").value=data.details?.about||"";$("bookAuthor").value=data.details?.author||"";$("includeToc").checked=data.details?.includeToc!==false;
+$("bookTitle").value=data.details?.title||"";$("bookAbout").value=data.details?.about||"";$("bookAuthor").value=data.details?.author||"";$("backCoverText").value=data.details?.backCover||"";$("dedicationText").value=data.details?.dedication||"";$("prefaceText").value=data.details?.preface||"";$("copyrightText").value=data.details?.copyright||"";$("bioText").value=data.details?.bio||"";$("includeToc").checked=data.details?.includeToc!==false;state.coverImage=data.design?.coverImage||"";if(state.coverImage){$("coverImagePreview").src=state.coverImage;$("coverImagePreview").hidden=false}else{$("coverImagePreview").hidden=true}
 Object.assign(state,{cover:data.design?.cover||1,font:data.design?.font||0,pageDesign:data.design?.pageDesign||1,tocDesign:data.design?.tocDesign||1,chapters:data.chapters});
 for(const [attr,key] of [["data-cover","cover"],["data-font","font"],["data-page-design","pageDesign"],["data-toc-design","tocDesign"]])document.querySelectorAll("["+attr+"]").forEach(b=>b.setAttribute("aria-pressed",String(b.getAttribute(attr)===String(state[key]))));
 renderPages();status("Project opened. You can continue editing.");
 }catch{status("This project file could not be opened.");}e.target.value="";
 });
 function buildPrint(){
-const d={title:$("bookTitle").value.trim(),about:$("bookAbout").value.trim(),author:$("bookAuthor").value.trim()};
+const d={title:$("bookTitle").value.trim(),about:$("bookAbout").value.trim(),author:$("bookAuthor").value.trim(),backCover:$("backCoverText").value.trim(),dedication:$("dedicationText").value.trim(),preface:$("prefaceText").value.trim(),copyright:$("copyrightText").value.trim(),bio:$("bioText").value.trim()};
 if(!d.title){status("Please enter the book title first.");$("bookTitle").focus();return false}
 if(!state.chapters.length||state.chapters.some(ch=>!Array.isArray(ch.pages)||!ch.pages.length)){status("Please add at least one page to every chapter.");return false}
 const root=$("printBook");root.replaceChildren();
 const cover=document.createElement("section");cover.className="print-cover cover-"+state.cover;cover.style.fontFamily="'"+fonts[state.font]+"',serif";
+if(state.coverImage){const img=document.createElement("img");img.src=state.coverImage;img.alt="Book cover photograph";img.style.cssText="display:block;max-width:125mm;max-height:150mm;object-fit:contain;margin:0 auto 14mm";cover.append(img)}
 const title=document.createElement("h1");title.textContent=d.title;cover.append(title);
 if(d.author){const p=document.createElement("p");p.textContent=d.author;p.style.marginTop="24mm";cover.append(p)}
 root.append(cover);
-if(d.about){const sec=document.createElement("section");sec.className="print-about";const h=document.createElement("h2");h.textContent="About This Book";const p=document.createElement("div");p.textContent=d.about;sec.append(h,p);root.append(sec)}
+const preliminaries=[["About This Book",d.about],["Dedication",d.dedication],["Preface",d.preface],["Copyright",d.copyright],["About the Author",d.bio]].filter(x=>x[1]);preliminaries.forEach(([heading,body])=>{const sec=document.createElement("section");sec.className="print-about";const h=document.createElement("h2");h.textContent=heading;const p=document.createElement("div");p.textContent=body;sec.append(h,p);root.append(sec)});
 const includeToc=$("includeToc").checked;
-const chapterStartPage=2+(d.about?1:0)+(includeToc?1:0);
+const chapterStartPage=2+preliminaries.length+(includeToc?1:0);
 let nextPage=chapterStartPage;
 const entries=state.chapters.map((ch,ci)=>{const entry={title:(ch.title||("Chapter "+(ci+1))).trim()||("Chapter "+(ci+1)),page:nextPage};nextPage+=ch.pages.length;return entry});
 if(includeToc){
  const toc=document.createElement("section");toc.className="print-toc toc-"+state.tocDesign;
- const h=document.createElement("h2");h.textContent="Contents";toc.append(h);
+ const h=document.createElement("h2");h.textContent=language==="ur"?"فہرستِ مضامین":"Contents";toc.append(h);
  entries.forEach((entry,i)=>{const row=document.createElement("div");row.className="print-toc-row";const name=document.createElement("span");name.textContent=entry.title;const dots=document.createElement("span");dots.className="dots";const n=document.createElement("span");n.textContent=String(entry.page);row.append(name,dots,n);toc.append(row)});
  root.append(toc);
 }
-let actual=chapterStartPage;
+let actual=1;
 state.chapters.forEach((ch,ci)=>{
  const chapterTitle=(ch.title||("Chapter "+(ci+1))).trim()||("Chapter "+(ci+1));
  ch.pages.forEach((text,pi)=>{
   const page=document.createElement("section");page.className="print-page design-"+state.pageDesign;page.style.fontFamily="'"+fonts[state.font]+"',serif";
-  if(pi===0){const h=document.createElement("h2");h.className="print-chapter-title";h.textContent=chapterTitle;page.append(h)}
+  const running=document.createElement("div");running.className="print-running-header";running.textContent=chapterTitle;running.style.cssText="font-size:9pt;text-align:center;border-bottom:1px solid #aaa;margin-bottom:8mm;padding-bottom:3mm";page.append(running);if(pi===0){const h=document.createElement("h2");h.className="print-chapter-title";h.textContent=(language==="ur"?"باب ":"Chapter ")+(ci+1)+" — "+chapterTitle;page.append(h)}
   const content=document.createElement("div");content.className="print-page-content";content.textContent=text;page.append(content);
   const n=document.createElement("span");n.className="print-page-number";n.textContent=String(actual++);page.append(n);
   root.append(page);
@@ -429,8 +437,9 @@ const menuButton=$("menuButton"),menuPanel=$("menuPanel");
 menuButton.addEventListener("click",()=>{menuPanel.hidden=!menuPanel.hidden;menuButton.setAttribute("aria-expanded",String(!menuPanel.hidden))});
 document.addEventListener("click",e=>{if(!menuPanel.hidden&&!menuPanel.contains(e.target)&&!menuButton.contains(e.target)){menuPanel.hidden=true;menuButton.setAttribute("aria-expanded","false")}});
 const words={en:{back:"Back",home:"Home",games:"Games",apps:"Apps",wallpapers:"Images",tools:"Tools",islamic:"Islamic",about:"About Us",privacy:"Privacy Policy",share:"Share Website",contact:"Contact Us",language:"Language: English",bookMaker:"Book Maker"},ur:{back:"واپس",home:"ہوم",games:"گیمز",apps:"ایپس",wallpapers:"تصاویر",tools:"ٹولز",islamic:"اسلامی",about:"ہمارے بارے میں",privacy:"رازداری کی پالیسی",share:"ویب سائٹ شیئر کریں",contact:"رابطہ کریں",language:"زبان: اردو",bookMaker:"کتاب بنانے والا"}};
+const uiWords={en:{authorLabel:"Author Name (Optional)",coverImageLabel:"Upload Your Cover Photo (Optional)",backCoverLabel:"Back Cover Text (Optional)",dedicationLabel:"Dedication (Optional)",prefaceLabel:"Preface / Our Presentation (Optional)",copyrightLabel:"Copyright Notice (Optional)",bioLabel:"About the Author (Optional)",details:"1. Book Details",bookTitle:"Book Title",aboutBook:"About the Book (Optional)",cover:"2. Original Cover Designs — Choose One",font:"3. Cover Font Styles — 10 Choices",pageDesign:"4. Page Design — Choose One of 5",toc:"5. Table of Contents — 5 Designs",write:"6. Write Your Book",save:"7. Save, Reopen or Download",addChapter:"+ Add Chapter",addPage:"+ Add Page",saveProject:"Save Project",openProject:"Open Project",download:"Download Book PDF",print:"Print Book",includeToc:"Include table of contents"},ur:{authorLabel:"مصنف کا نام (اختیاری)",coverImageLabel:"کتاب کے سرورق کے لیے اپنی تصویر اپ لوڈ کریں (اختیاری)",backCoverLabel:"پچھلے سرورق کی تحریر (اختیاری)",dedicationLabel:"انتساب (اختیاری)",prefaceLabel:"پیش لفظ / ہماری پیشکش (اختیاری)",copyrightLabel:"حقوقِ اشاعت (اختیاری)",bioLabel:"مصنف کا تعارف (اختیاری)",details:"۱۔ کتاب کی تفصیلات",bookTitle:"کتاب کا نام",aboutBook:"کتاب کے بارے میں (اختیاری)",cover:"۲۔ کتاب کے اصل سرورق کے ڈیزائن",font:"۳۔ سرورق کے فونٹ کے ۱۰ انداز",pageDesign:"۴۔ اندرونی صفحات کے ۵ ڈیزائن",toc:"۵۔ فہرستِ مضامین کے ۵ ڈیزائن",write:"۶۔ اپنی کتاب لکھیں",save:"۷۔ محفوظ کریں، دوبارہ کھولیں یا ڈاؤن لوڈ کریں",addChapter:"＋ نیا باب شامل کریں",addPage:"＋ نیا صفحہ شامل کریں",saveProject:"پروجیکٹ محفوظ کریں",openProject:"پروجیکٹ کھولیں",download:"کتاب کی PDF ڈاؤن لوڈ کریں",print:"کتاب پرنٹ کریں",includeToc:"فہرستِ مضامین شامل کریں"}};
 let language="en";try{language=localStorage.getItem("rde-language")==="ur"?"ur":"en"}catch{}
-function applyLanguage(){document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=words[language][el.dataset.i18n]||el.textContent);const heading=document.querySelector("[data-book-heading]");if(heading)heading.textContent=words[language].bookMaker;document.title=(language==="ur"?"کتاب بنانے والا":"Book Maker")+" | RAZA DIGITAL EMPIRE";document.querySelectorAll("[data-nav]").forEach(el=>el.textContent=words[language][el.dataset.nav]||el.textContent);document.querySelectorAll("[data-menu]").forEach(el=>el.textContent=words[language][el.dataset.menu]||el.textContent);$("languageButton").textContent=words[language].language;document.documentElement.lang=language}
+function applyLanguage(){document.querySelectorAll("[data-ui]").forEach(el=>{const k=el.dataset.ui;if(uiWords[language][k])el.textContent=uiWords[language][k]});const panels=document.querySelectorAll(".book-main > .book-panel");const headings=["details","cover","font","pageDesign","toc","write","save"];panels.forEach((p,i)=>{const h=p.querySelector("h3,.design-accordion-toggle");if(h&&uiWords[language][headings[i]])h.textContent=uiWords[language][headings[i]]});const labels=[...document.querySelectorAll(".book-field label")];const labelKeys=["bookTitle","aboutBook","authorLabel","coverImageLabel","backCoverLabel","dedicationLabel","prefaceLabel","copyrightLabel","bioLabel"];labels.forEach((el,i)=>{if(uiWords[language][labelKeys[i]])el.textContent=uiWords[language][labelKeys[i]]});$("addChapter").textContent=uiWords[language].addChapter;$("addPage").textContent=uiWords[language].addPage;$("saveProject").textContent=uiWords[language].saveProject;$("openProject").textContent=uiWords[language].openProject;$("downloadPdf").textContent=uiWords[language].download;$("printBookButton").textContent=uiWords[language].print;const tocLabel=document.querySelector("label[for=\"includeToc\"]");if(tocLabel)tocLabel.lastChild.textContent=" "+uiWords[language].includeToc;document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=words[language][el.dataset.i18n]||el.textContent);const heading=document.querySelector("[data-book-heading]");if(heading)heading.textContent=words[language].bookMaker;document.title=(language==="ur"?"کتاب بنانے والا":"Book Maker")+" | RAZA DIGITAL EMPIRE";document.querySelectorAll("[data-nav]").forEach(el=>el.textContent=words[language][el.dataset.nav]||el.textContent);document.querySelectorAll("[data-menu]").forEach(el=>el.textContent=words[language][el.dataset.menu]||el.textContent);$("languageButton").textContent=words[language].language;document.documentElement.lang=language}
 $("languageButton").addEventListener("click",()=>{language=language==="en"?"ur":"en";try{localStorage.setItem("rde-language",language)}catch{}applyLanguage();menuPanel.hidden=true;menuButton.setAttribute("aria-expanded","false")});
 $("shareButton").addEventListener("click",async()=>{try{if(navigator.share)await navigator.share({title:"Book Maker",url:location.href});else await navigator.clipboard.writeText(location.href)}catch{}menuPanel.hidden=true});
 renderPages();applyLanguage();
