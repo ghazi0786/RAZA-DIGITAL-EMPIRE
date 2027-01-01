@@ -66,6 +66,8 @@
     pages: []
   });
 
+  const juzStartSurah = [1,2,2,3,4,4,5,6,7,8,9,11,12,15,17,18,21,23,25,27,29,33,36,39,41,46,51,58,67,78];
+
   function renderQuranDirectory(area, lang) {
     area.innerHTML = `
       <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:18px">
@@ -74,29 +76,32 @@
       </div>
       <input id="rdeQuranSearch" type="search" autocomplete="off" placeholder="${lang === "ur" ? "سورت یا پارہ تلاش کریں" : "Search Surah or Para"}" style="box-sizing:border-box;width:100%;max-width:520px;padding:12px;border:1px solid #e8bd55;border-radius:8px;margin-bottom:15px">
       <div id="rdeQuranList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px;margin-bottom:16px"></div>
-      <div id="rdeQuranReader" style="display:none">
-        <div style="display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:10px">
-          <button type="button" id="rdeQuranPrev">${lang === "ur" ? "پچھلا صفحہ" : "Previous page"}</button>
-          <label for="rdeQuranPageNumber">${lang === "ur" ? "صفحہ نمبر" : "Page"}</label>
-          <input id="rdeQuranPageNumber" type="number" min="1" value="1" style="width:82px;padding:9px;border:1px solid #e8bd55;border-radius:7px">
-          <button type="button" id="rdeQuranGo">${lang === "ur" ? "کھولیں" : "Go"}</button>
-          <button type="button" id="rdeQuranNext">${lang === "ur" ? "اگلا صفحہ" : "Next page"}</button>
+      <div id="rdeQuranReader" style="display:none;padding:14px;border:1px solid #c99b38;border-radius:8px;text-align:center">
+        <p id="rdeQuranSelected" style="font-weight:700;margin:0 0 12px"></p>
+        <label for="rdeQuranPageNumber">${lang === "ur" ? "دعوتِ اسلامی کے منتخب پارے کا صفحہ نمبر:" : "Page number in selected Dawat-e-Islami Juz:"}</label>
+        <div style="display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:10px 0">
+          <input id="rdeQuranPageNumber" type="number" min="1" value="1" style="width:90px;padding:10px;border:1px solid #e8bd55;border-radius:7px">
+          <button type="button" id="rdeQuranOpen">${lang === "ur" ? "اصل قرآن کا صفحہ کھولیں" : "Open original Quran page"}</button>
         </div>
-        <iframe id="rdeQuranFrame" title="Dawat-e-Islami Mushaf-ul-Madina Quran" style="width:100%;height:78vh;min-height:520px;border:1px solid #c99b38;border-radius:8px;background:#fff" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-        <p style="font-size:13px;text-align:center">${lang === "ur" ? "قرآن کا اصل صفحہ دعوتِ اسلامی کی ویب سائٹ سے دکھایا جا رہا ہے۔" : "Original Quran page is displayed from Dawat-e-Islami."}</p>
+        <p style="font-size:13px;margin:8px 0">${lang === "ur" ? "اصل عربی صفحہ دعوتِ اسلامی کی ویب سائٹ پر کھلے گا۔" : "The original Arabic page opens on Dawat-e-Islami's website."}</p>
       </div>`;
     const search = area.querySelector("#rdeQuranSearch");
     const list = area.querySelector("#rdeQuranList");
     const reader = area.querySelector("#rdeQuranReader");
     const pageInput = area.querySelector("#rdeQuranPageNumber");
-    const frame = area.querySelector("#rdeQuranFrame");
+    const selectedLabel = area.querySelector("#rdeQuranSelected");
     let tab = "surah";
     let selectedPara = 1;
-    function loadPage(page) {
-      const n = Math.max(1, Math.min(100, Number(page) || 1));
-      pageInput.value = n;
-      frame.src = "https://www.dawateislami.net/bookslibrary/ar/al-quran-ul-kareem-mushaf-ul-madina-juz-" + selectedPara + "/page-" + n;
+    function showSelection(para, label) {
+      selectedPara = para;
+      pageInput.value = 1;
+      selectedLabel.textContent = label;
       reader.style.display = "block";
+    }
+    function openSourcePage() {
+      const page = Math.max(1, Math.floor(Number(pageInput.value) || 1));
+      const url = "https://www.dawateislami.net/bookslibrary/ar/al-quran-ul-kareem-mushaf-ul-madina-juz-" + selectedPara + "/page-" + page;
+      window.open(url, "_blank", "noopener");
     }
     function render() {
       const q = search.value.trim().toLocaleLowerCase();
@@ -108,13 +113,11 @@
         b.style.cssText = "padding:12px 8px;border:1px solid #e8bd55;border-radius:8px;background:#061e50;color:#fff;cursor:pointer";
         b.textContent = tab === "surah" ? x.number + ". " + x.arabic + " — " + x.english : x.number + ". " + x.arabic;
         b.addEventListener("click", () => {
-          if (tab === "para") {
-            selectedPara = x.number;
-            loadPage(1);
-          } else {
-            const linkedPara = Math.ceil(x.number / 4);
-            selectedPara = Math.min(30, linkedPara);
-            loadPage(1);
+          if (tab === "para") showSelection(x.number, (lang === "ur" ? "پارہ " : "Juz ") + x.number + " — " + x.arabic);
+          else {
+            let juz = 1;
+            for (let i = 0; i < juzStartSurah.length; i++) if (juzStartSurah[i] <= x.number) juz = i + 1;
+            showSelection(juz, (lang === "ur" ? "سورۃ " : "Surah ") + x.number + " — " + x.arabic + " (" + (lang === "ur" ? "متعلقہ پارہ" : "containing Juz") + " " + juz + ")");
           }
         });
         list.appendChild(b);
@@ -124,10 +127,8 @@
       tab = b.dataset.qtab; search.value = ""; reader.style.display = "none"; render();
     }));
     search.addEventListener("input", render);
-    area.querySelector("#rdeQuranGo").addEventListener("click", () => loadPage(pageInput.value));
-    area.querySelector("#rdeQuranPrev").addEventListener("click", () => loadPage(Math.max(1, Number(pageInput.value) - 1)));
-    area.querySelector("#rdeQuranNext").addEventListener("click", () => loadPage(Number(pageInput.value) + 1));
-    pageInput.addEventListener("keydown", event => { if (event.key === "Enter") loadPage(pageInput.value); });
+    area.querySelector("#rdeQuranOpen").addEventListener("click", openSourcePage);
+    pageInput.addEventListener("keydown", event => { if (event.key === "Enter") openSourcePage(); });
     render();
   }
   window.RDEQuranData.renderDirectory = renderQuranDirectory;
