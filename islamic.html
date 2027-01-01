@@ -535,7 +535,20 @@ function showActiveCard(){
    try{
     const pdfjs=await import("https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.mjs");
     pdfjs.GlobalWorkerOptions.workerSrc="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.mjs";
-    const loadingTask=pdfjs.getDocument({url:"quran.pdf"});
+    const loadingTask=pdfjs.getDocument({
+     url:"quran.pdf",
+     rangeChunkSize:65536,
+     disableAutoFetch:true,
+     disableStream:true
+    });
+    loadingTask.onProgress=({loaded,total})=>{
+     if(total){
+      const percent=Math.min(99,Math.round(loaded/total*100));
+      status.textContent=lang==="ur"
+       ?"قرآن پاک لوڈ ہو رہا ہے... "+percent+"٪"
+       :"Loading Quran... "+percent+"%";
+     }
+    };
     const pdf=await loadingTask.promise;
     status.textContent=lang==="ur"?"کل صفحات: "+pdf.numPages:"Pages: "+pdf.numPages;
     const observer=new IntersectionObserver(entries=>{
@@ -547,15 +560,18 @@ function showActiveCard(){
        holder.textContent=lang==="ur"?"یہ صفحہ لوڈ نہیں ہو سکا۔":"This page could not be loaded.";
       });
      });
-    },{rootMargin:"1200px 0px"});
+    },{rootMargin:"900px 0px"});
+    const holders=[];
     for(let pageNo=1;pageNo<=pdf.numPages;pageNo++){
      const holder=document.createElement("div");
      holder.dataset.page=String(pageNo);
      holder.style.cssText="width:100%;min-height:120px;margin:0 auto 10px;background:#fff;display:flex;align-items:center;justify-content:center;color:#777;";
      viewer.appendChild(holder);
-     observer.observe(holder);
+     holders.push(holder);
+     if(pageNo>1)observer.observe(holder);
     }
     status.remove();
+    await renderPage(1,holders[0],pdf);
    }catch(error){
     status.textContent=lang==="ur"?"PDF لوڈ نہیں ہو سکی۔ نیچے کھولیں۔":"PDF could not be displayed. Open it below.";
     const link=document.createElement("a");
