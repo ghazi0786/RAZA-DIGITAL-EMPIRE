@@ -497,6 +497,7 @@ body main section{
 </footer>
 
 <script src="Kalimas.js?v=20270101-4"></script>
+<script src="Hadith.js?v=20270101-1"></script>
 <script>
 let lang=localStorage.getItem("rde-language")||"en";
 
@@ -615,6 +616,14 @@ function showIslamicCardContent(){
    window.RDEKalimas.render(area,lang);
   }else{
    area.textContent=lang==="ur"?"کلمے لوڈ نہیں ہو سکے۔":"Kalimas could not be loaded.";
+  }
+  return;
+ }
+ if(activeCard.id==="hadith"){
+  if(window.RDEHadith){
+   window.RDEHadith.render(area,lang);
+  }else{
+   area.textContent=lang==="ur"?"احادیث لوڈ نہیں ہو سکیں۔":"Hadith could not be loaded.";
   }
   return;
  }
