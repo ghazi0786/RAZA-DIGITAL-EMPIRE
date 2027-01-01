@@ -63,7 +63,8 @@
     surahs,
     paras: paraNames,
     pageCount: null,
-    pages: []
+    pages: [],
+    renderDirectory: renderQuranDirectory
   });
 
   const juzStartSurah = [1,2,2,3,4,4,5,6,7,8,9,11,12,15,17,18,21,23,25,27,29,33,36,39,41,46,51,58,67,78];
@@ -139,5 +140,4 @@
     pageInput.addEventListener("keydown", event => { if (event.key === "Enter") openSourcePage(); });
     render();
   }
-  window.RDEQuranData.renderDirectory = renderQuranDirectory;
 })();
