@@ -89,9 +89,13 @@
     style.textContent = `
       .rde-kalimas-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 auto 16px;max-width:850px;align-items:start}
       .rde-kalima-item{min-width:0}
-      .rde-kalima-button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;max-width:760px;box-sizing:border-box;margin:0 auto;padding:19px 18px;border:2px solid #e8bd55;border-radius:11px;background:linear-gradient(145deg,#164b9c,#061e50);color:#f4d98c;font-family:inherit;font-size:20px;font-weight:700;line-height:1.7;cursor:pointer;text-align:start;box-shadow:0 3px 0 rgba(232,189,85,.22);transition:filter .15s ease}
+      .rde-kalima-button{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:760px;box-sizing:border-box;margin:0 auto;padding:19px 42px 19px 18px;border:2px solid #e8bd55;border-radius:11px;background:linear-gradient(145deg,#164b9c,#061e50);color:#f4d98c;font-family:inherit;font-size:20px;font-weight:700;line-height:1.7;cursor:pointer;text-align:center;box-shadow:0 3px 0 rgba(232,189,85,.22);transition:filter .15s ease}
+      .rde-kalima-button-titles{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+      .rde-kalima-title-ur{display:block;color:#f4d98c;text-align:center}
+      .rde-kalima-title-en{display:block;color:#fff;text-align:center}
+
       .rde-kalima-button:focus-visible{outline:3px solid #fff;outline-offset:3px}.rde-kalima-button:active{filter:brightness(1.18)}
-      .rde-kalima-arrow{font-size:24px;line-height:1;color:#fff;flex:0 0 auto}
+      .rde-kalima-arrow{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:24px;line-height:1;color:#fff;flex:0 0 auto}
       .rde-kalima-detail{display:none;background:transparent;color:#fff;text-align:center;padding:10px 0 0;border:0}
       .rde-kalima-detail.is-open{display:block}
       .rde-kalima-text-panel{background:#fff!important;color:#000!important;text-align:center;padding:18px 12px;border-radius:8px;box-sizing:border-box}
@@ -109,9 +113,12 @@
       const itemBox = make("div", "rde-kalima-item");
       const button = make("button", "rde-kalima-button");
       button.type = "button";
-      button.append(make("span", "", item[lang]));
+      const titles = make("span", "rde-kalima-button-titles");
+      titles.append(make("span", "rde-kalima-title-ur", item.ur));
+      titles.append(make("span", "rde-kalima-title-en", item.en));
+      button.append(titles);
       button.append(make("span", "rde-kalima-arrow", "‹"));
-      button.setAttribute("aria-label", item[lang]);
+      button.setAttribute("aria-label", item.ur + " — " + item.en);
       button.setAttribute("aria-expanded", "false");
 
       const detail = make("section", "rde-kalima-detail");
