@@ -79,7 +79,7 @@
       .rde-hadith-arabic{direction:rtl;unicode-bidi:plaintext;font-family:serif;font-size:clamp(23px,4vw,31px);line-height:2.1;color:#000;margin:16px 0 22px}
       .rde-hadith-translation{direction:rtl;unicode-bidi:plaintext;color:#000;font-size:17px;line-height:1.9;margin:12px 0;text-align:right}
       .rde-hadith-reference{direction:rtl;unicode-bidi:plaintext;color:#000;font-size:15px;line-height:1.8;margin:12px 0;text-align:right}
-      @media(max-width:520px){.rde-hadith-list{grid-template-columns:1fr}.rde-hadith-title-ur{font-size:18px}.rde-hadith-title-en{font-size:12px}}
+      @media(min-width:601px){#detail:has(.rde-hadith-list){padding:25px 5% !important}#contentArea:has(.rde-hadith-list){padding-left:4px!important;padding-right:4px!important}}\n      @media(max-width:520px){.rde-hadith-list{grid-template-columns:1fr}.rde-hadith-title-ur{font-size:18px}.rde-hadith-title-en{font-size:12px}}
     `;
     container.appendChild(style);
 
