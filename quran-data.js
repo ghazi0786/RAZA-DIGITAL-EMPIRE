@@ -65,4 +65,83 @@
     pageCount: null,
     pages: []
   });
+
+  function installQuranDirectory() {
+    if (typeof window.showActiveCard !== "function") return;
+    const originalShowActiveCard = window.showActiveCard;
+    window.showActiveCard = function () {
+      const card = window.activeCard;
+      if (!card || card.id !== "holy-quran") {
+        originalShowActiveCard();
+        return;
+      }
+
+      const lang = localStorage.getItem("rde-language") || "en";
+      const title = document.getElementById("detailTitle");
+      const area = document.getElementById("contentArea");
+      if (!title || !area) return;
+      title.textContent = lang === "ur" ? "قرآن پاک" : "Holy Quran";
+      title.classList.toggle("urdu-text", lang === "ur");
+
+      area.innerHTML = `
+        <div class="rde-quran-tabs" role="tablist" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:18px">
+          <button type="button" data-qtab="surah">${lang === "ur" ? "سورتیں" : "Surahs"}</button>
+          <button type="button" data-qtab="para">${lang === "ur" ? "پارے" : "Paras"}</button>
+        </div>
+        <input id="rdeQuranSearch" type="search" autocomplete="off"
+          placeholder="${lang === "ur" ? "سورت یا پارہ تلاش کریں" : "Search Surah or Para"}"
+          style="box-sizing:border-box;width:100%;max-width:520px;padding:12px;border:1px solid #e8bd55;border-radius:8px;margin-bottom:15px">
+        <div id="rdeQuranList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px"></div>
+        <p style="margin-top:18px;font-size:14px;opacity:.9">${lang === "ur" ? "اصل عربی متن اور صفحہ وار ترتیب کی تصدیق کے بعد شامل کی جائے گی۔" : "The Arabic text and page-by-page navigation will be added after source verification."}</p>
+      `;
+
+      const buttons = area.querySelectorAll("[data-qtab]");
+      const search = area.querySelector("#rdeQuranSearch");
+      const list = area.querySelector("#rdeQuranList");
+      let currentTab = "surah";
+
+      function render() {
+        const query = search.value.trim().toLocaleLowerCase();
+        const items = currentTab === "surah" ? surahs : paraNames;
+        list.innerHTML = "";
+        items.filter(item => {
+          const number = String(item.number);
+          const arabic = item.arabic.toLocaleLowerCase();
+          const english = (item.english || "").toLocaleLowerCase();
+          return !query || number.includes(query) || arabic.includes(query) || english.includes(query);
+        }).forEach(item => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.style.cssText = "padding:12px 8px;border:1px solid #e8bd55;border-radius:8px;background:#061e50;color:#fff;cursor:pointer";
+          button.textContent = currentTab === "surah"
+            ? item.number + ". " + item.arabic + " — " + item.english
+            : item.number + ". " + item.arabic;
+          button.addEventListener("click", () => {
+            const note = lang === "ur"
+              ? "اس سورت/پارے کا اصل متن اور درست صفحہ نمبر ابھی شامل نہیں کیا گیا۔"
+              : "The verified Arabic text and exact page mapping for this selection have not been added yet.";
+            let status = area.querySelector("#rdeQuranSelection");
+            if (!status) {
+              status = document.createElement("p");
+              status.id = "rdeQuranSelection";
+              status.style.cssText = "margin:16px 0 0;color:#e8bd55;font-weight:700";
+              area.appendChild(status);
+            }
+            status.textContent = note;
+          });
+          list.appendChild(button);
+        });
+      }
+
+      buttons.forEach(button => button.addEventListener("click", () => {
+        currentTab = button.dataset.qtab;
+        search.value = "";
+        render();
+      }));
+      search.addEventListener("input", render);
+      render();
+    };
+  }
+
+  installQuranDirectory();
 })();
