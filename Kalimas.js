@@ -90,8 +90,9 @@
       .rde-kalima-button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;max-width:760px;box-sizing:border-box;margin:0 auto;padding:19px 18px;border:2px solid #e8bd55;border-radius:11px;background:linear-gradient(145deg,#164b9c,#061e50);color:#f4d98c;font-family:inherit;font-size:20px;font-weight:700;line-height:1.7;cursor:pointer;text-align:start;box-shadow:0 3px 0 rgba(232,189,85,.22);transition:filter .15s ease}
       .rde-kalima-button:focus-visible{outline:3px solid #fff;outline-offset:3px}.rde-kalima-button:active{filter:brightness(1.18)}
       .rde-kalima-arrow{font-size:24px;line-height:1;color:#fff;flex:0 0 auto}
-      .rde-kalima-detail{display:none;background:#fff;color:#000;text-align:center;padding:18px 12px;border:1px solid #d6ad42;border-radius:10px}
+      .rde-kalima-detail{display:none;background:transparent;color:#fff;text-align:center;padding:0;border:0}
       .rde-kalima-detail.is-open{display:block}
+      .rde-kalima-text-panel{background:#fff!important;color:#000!important;text-align:center;padding:18px 12px;border-radius:8px;box-sizing:border-box}
       .rde-kalima-detail h3{color:#111;margin:0 0 18px}
       .rde-kalima-arabic{direction:rtl;unicode-bidi:plaintext;font-family:serif;font-size:clamp(23px,4vw,31px);line-height:2.1;color:#000;margin:16px 0 22px}
       .rde-kalima-translation{color:#000;font-size:17px;line-height:1.9;margin:12px 0;text-align:start}
@@ -116,7 +117,9 @@
       detail.classList.remove("is-open");
       list.hidden = false;
     });
-    detail.append(heading, arabic, urduLabel, urdu, englishLabel, english, back);
+    const textPanel = make("div", "rde-kalima-text-panel");
+    textPanel.append(heading, arabic, urduLabel, urdu, englishLabel, english);
+    detail.append(textPanel, back);
 
     items.forEach((item) => {
       const button = make("button", "rde-kalima-button");
@@ -130,8 +133,6 @@
         urdu.textContent = item.urdu;
         english.textContent = item.english;
         list.hidden = true;
-        detail.style.setProperty("background", "#fff", "important");
-        detail.style.setProperty("color", "#000", "important");
         detail.classList.add("is-open");
       });
       list.appendChild(button);
