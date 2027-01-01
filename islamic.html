@@ -496,6 +496,7 @@ body main section{
  <p class="copyright">© 2026 RAZA DIGITAL EMPIRE. All Rights Reserved.</p>
 </footer>
 
+<script src="Kalimas.js?v=20270101-1"></script>
 <script>
 let lang=localStorage.getItem("rde-language")||"en";
 
@@ -607,6 +608,14 @@ function showIslamicCardContent(){
     viewer.appendChild(link);
    }
   })();
+  return;
+ }
+ if(activeCard.id==="kalimas"){
+  if(window.RDEKalimas){
+   window.RDEKalimas.render(area,lang);
+  }else{
+   area.textContent=lang==="ur"?"کلمے لوڈ نہیں ہو سکے۔":"Kalimas could not be loaded.";
+  }
   return;
  }
  area.innerHTML='<p id="contentMessage">'+(lang==="ur"?"اس حصے کا مواد جلد شامل کیا جائے گا۔":"Content will be added here.")+'</p>';
