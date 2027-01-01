@@ -81,9 +81,11 @@
         <label for="rdeQuranPageNumber">${lang === "ur" ? "دعوتِ اسلامی کے منتخب پارے کا صفحہ نمبر:" : "Page number in selected Dawat-e-Islami Juz:"}</label>
         <div style="display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:10px 0">
           <input id="rdeQuranPageNumber" type="number" min="1" value="1" style="width:90px;padding:10px;border:1px solid #e8bd55;border-radius:7px">
-          <button type="button" id="rdeQuranOpen">${lang === "ur" ? "اصل قرآن کا صفحہ کھولیں" : "Open original Quran page"}</button>
+          <button type="button" id="rdeQuranOpen">${lang === "ur" ? "صفحہ دکھائیں" : "Show page"}</button>
+          <button type="button" id="rdeQuranExternal">${lang === "ur" ? "نئی ونڈو میں کھولیں" : "Open in new tab"}</button>
         </div>
-        <p style="font-size:13px;margin:8px 0">${lang === "ur" ? "اصل عربی صفحہ دعوتِ اسلامی کی ویب سائٹ پر کھلے گا۔" : "The original Arabic page opens on Dawat-e-Islami's website."}</p>
+        <iframe id="rdeQuranFrame" title="Dawat-e-Islami Mushaf-ul-Madina Quran page" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" style="display:block;width:100%;height:75vh;min-height:480px;border:0;border-radius:8px;background:#fff"></iframe>
+        <p style="font-size:13px;margin:8px 0">${lang === "ur" ? "یہ اصل عربی صفحہ دعوتِ اسلامی کی لائبریری سے دکھایا جاتا ہے۔ اگر صفحہ یہاں نہ کھلے تو نئی ونڈو والا بٹن استعمال کریں۔" : "This is the original Arabic page from Dawat-e-Islami's library. If it cannot be embedded, use Open in new tab."}</p>
       </div>`;
     const search = area.querySelector("#rdeQuranSearch");
     const list = area.querySelector("#rdeQuranList");
@@ -98,10 +100,15 @@
       selectedLabel.textContent = label;
       reader.style.display = "block";
     }
-    function openSourcePage() {
+    function sourcePageUrl() {
       const page = Math.max(1, Math.floor(Number(pageInput.value) || 1));
-      const url = "https://www.dawateislami.net/bookslibrary/ar/al-quran-ul-kareem-mushaf-ul-madina-juz-" + selectedPara + "/page-" + page;
-      window.open(url, "_blank", "noopener");
+      return "https://www.dawateislami.net/bookslibrary/ar/al-quran-ul-kareem-mushaf-ul-madina-juz-" + selectedPara + "/page-" + page;
+    }
+    function openSourcePage() {
+      area.querySelector("#rdeQuranFrame").src = sourcePageUrl();
+    }
+    function openSourceExternal() {
+      window.open(sourcePageUrl(), "_blank", "noopener");
     }
     function render() {
       const q = search.value.trim().toLocaleLowerCase();
@@ -128,6 +135,7 @@
     }));
     search.addEventListener("input", render);
     area.querySelector("#rdeQuranOpen").addEventListener("click", openSourcePage);
+    area.querySelector("#rdeQuranExternal").addEventListener("click", openSourceExternal);
     pageInput.addEventListener("keydown", event => { if (event.key === "Enter") openSourcePage(); });
     render();
   }
