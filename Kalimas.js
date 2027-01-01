@@ -83,13 +83,13 @@
     if (!container) return;
     const lang = language === "ur" ? "ur" : "en";
     container.replaceChildren();
-    container.style.cssText += ";background:#fff!important;color:#000!important;padding:16px;box-sizing:border-box;text-align:center;";
+    container.style.cssText += ";background:#08265f!important;color:#fff!important;padding:16px;box-sizing:border-box;text-align:center;";
     const style = document.createElement("style");
     style.textContent = `
       .rde-kalimas-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 auto 16px;max-width:850px}
-      .rde-kalima-button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:13px 14px;border:1px solid #d6ad42;border-radius:9px;background:#fff;color:#111;font-family:inherit;font-size:16px;font-weight:600;cursor:pointer;text-align:start}
-      .rde-kalima-button:focus-visible{outline:2px solid #111;outline-offset:2px}
-      .rde-kalima-arrow{font-size:24px;line-height:1;color:#111;flex:0 0 auto}
+      .rde-kalima-button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;max-width:760px;box-sizing:border-box;margin:0 auto;padding:19px 18px;border:2px solid #e8bd55;border-radius:11px;background:linear-gradient(145deg,#164b9c,#061e50);color:#f4d98c;font-family:inherit;font-size:20px;font-weight:700;line-height:1.7;cursor:pointer;text-align:start;box-shadow:0 3px 0 rgba(232,189,85,.22);transition:filter .15s ease}
+      .rde-kalima-button:focus-visible{outline:3px solid #fff;outline-offset:3px}.rde-kalima-button:active{filter:brightness(1.18)}
+      .rde-kalima-arrow{font-size:24px;line-height:1;color:#fff;flex:0 0 auto}
       .rde-kalima-detail{display:none;background:#fff;color:#000;text-align:center;padding:18px 12px;border:1px solid #d6ad42;border-radius:10px}
       .rde-kalima-detail.is-open{display:block}
       .rde-kalima-detail h3{color:#111;margin:0 0 18px}
@@ -97,7 +97,7 @@
       .rde-kalima-translation{color:#000;font-size:17px;line-height:1.9;margin:12px 0;text-align:start}
       .rde-kalima-translation.urdu{direction:rtl;unicode-bidi:plaintext;text-align:right}
       .rde-kalima-back{border:1px solid #d6ad42;border-radius:8px;background:#fff;color:#111;padding:9px 16px;font-size:15px;cursor:pointer}
-      @media(max-width:520px){.rde-kalimas-list{grid-template-columns:1fr}.rde-kalima-button{font-size:15px}}
+      @media(max-width:520px){.rde-kalimas-list{grid-template-columns:1fr}.rde-kalima-button{font-size:17px}}
     `;
     container.appendChild(style);
 
