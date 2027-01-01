@@ -518,6 +518,8 @@ function showActiveCard(){
  title.classList.toggle("urdu-text",lang==="ur");
 
  if(activeCard.id==="holy-quran"){
+  const message=document.getElementById("contentMessage");
+  if(message)message.textContent="";
   const area=document.getElementById("contentArea");
   area.innerHTML="";
   area.style.padding="10px";
