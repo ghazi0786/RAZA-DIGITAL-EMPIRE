@@ -86,59 +86,64 @@
     container.style.cssText += ";background:#08265f!important;color:#fff!important;padding:16px;box-sizing:border-box;text-align:center;";
     const style = document.createElement("style");
     style.textContent = `
-      .rde-kalimas-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 auto 16px;max-width:850px}
+      .rde-kalimas-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 auto 16px;max-width:850px;align-items:start}
+      .rde-kalima-item{min-width:0}
       .rde-kalima-button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;max-width:760px;box-sizing:border-box;margin:0 auto;padding:19px 18px;border:2px solid #e8bd55;border-radius:11px;background:linear-gradient(145deg,#164b9c,#061e50);color:#f4d98c;font-family:inherit;font-size:20px;font-weight:700;line-height:1.7;cursor:pointer;text-align:start;box-shadow:0 3px 0 rgba(232,189,85,.22);transition:filter .15s ease}
       .rde-kalima-button:focus-visible{outline:3px solid #fff;outline-offset:3px}.rde-kalima-button:active{filter:brightness(1.18)}
       .rde-kalima-arrow{font-size:24px;line-height:1;color:#fff;flex:0 0 auto}
-      .rde-kalima-detail{display:none;background:transparent;color:#fff;text-align:center;padding:0;border:0}
+      .rde-kalima-detail{display:none;background:transparent;color:#fff;text-align:center;padding:10px 0 0;border:0}
       .rde-kalima-detail.is-open{display:block}
       .rde-kalima-text-panel{background:#fff!important;color:#000!important;text-align:center;padding:18px 12px;border-radius:8px;box-sizing:border-box}
       .rde-kalima-detail h3{color:#111;margin:0 0 18px}
       .rde-kalima-arabic{direction:rtl;unicode-bidi:plaintext;font-family:serif;font-size:clamp(23px,4vw,31px);line-height:2.1;color:#000;margin:16px 0 22px}
       .rde-kalima-translation{color:#000;font-size:17px;line-height:1.9;margin:12px 0;text-align:start}
       .rde-kalima-translation.urdu{direction:rtl;unicode-bidi:plaintext;text-align:right}
-      .rde-kalima-back{border:1px solid #d6ad42;border-radius:8px;background:#fff;color:#111;padding:9px 16px;font-size:15px;cursor:pointer}
+      .rde-kalima-back{display:block;margin:10px auto 0;border:1px solid #e8bd55;border-radius:8px;background:#e8bd55;color:#061e50;padding:9px 20px;font-size:15px;font-weight:700;cursor:pointer}
       @media(max-width:520px){.rde-kalimas-list{grid-template-columns:1fr}.rde-kalima-button{font-size:17px}}
     `;
     container.appendChild(style);
 
     const list = make("div", "rde-kalimas-list");
-    const detail = make("section", "rde-kalima-detail");
-    detail.setAttribute("aria-live", "polite");
-    const heading = make("h3");
-    const arabic = make("p", "rde-kalima-arabic");
-    const urduLabel = make("strong", "", lang === "ur" ? "اردو ترجمہ" : "Urdu Translation");
-    const urdu = make("p", "rde-kalima-translation urdu");
-    const englishLabel = make("strong", "", "English Translation");
-    const english = make("p", "rde-kalima-translation");
-    const back = make("button", "rde-kalima-back", lang === "ur" ? "واپس" : "Back");
-    back.type = "button";
-    back.addEventListener("click", () => {
-      detail.classList.remove("is-open");
-      list.hidden = false;
-    });
-    const textPanel = make("div", "rde-kalima-text-panel");
-    textPanel.append(heading, arabic, urduLabel, urdu, englishLabel, english);
-    detail.append(textPanel, back);
 
     items.forEach((item) => {
+      const itemBox = make("div", "rde-kalima-item");
       const button = make("button", "rde-kalima-button");
       button.type = "button";
       button.append(make("span", "", item[lang]));
       button.append(make("span", "rde-kalima-arrow", "‹"));
       button.setAttribute("aria-label", item[lang]);
+      button.setAttribute("aria-expanded", "false");
+
+      const detail = make("section", "rde-kalima-detail");
+      detail.setAttribute("aria-live", "polite");
+      const textPanel = make("div", "rde-kalima-text-panel");
+      const heading = make("h3", "", item[lang]);
+      const arabic = make("p", "rde-kalima-arabic", item.ar);
+      const urduLabel = make("strong", "", lang === "ur" ? "اردو ترجمہ" : "Urdu Translation");
+      const urdu = make("p", "rde-kalima-translation urdu", item.urdu);
+      const englishLabel = make("strong", "", "English Translation");
+      const english = make("p", "rde-kalima-translation", item.english);
+      const back = make("button", "rde-kalima-back", lang === "ur" ? "واپس" : "Back");
+      back.type = "button";
+
+      textPanel.append(heading, arabic, urduLabel, urdu, englishLabel, english);
+      detail.append(textPanel, back);
+
       button.addEventListener("click", () => {
-        heading.textContent = item[lang];
-        arabic.textContent = item.ar;
-        urdu.textContent = item.urdu;
-        english.textContent = item.english;
-        list.hidden = true;
-        detail.classList.add("is-open");
+        const willOpen = !detail.classList.contains("is-open");
+        detail.classList.toggle("is-open", willOpen);
+        button.setAttribute("aria-expanded", String(willOpen));
       });
-      list.appendChild(button);
+      back.addEventListener("click", () => {
+        detail.classList.remove("is-open");
+        button.setAttribute("aria-expanded", "false");
+      });
+
+      itemBox.append(button, detail);
+      list.appendChild(itemBox);
     });
 
-    container.append(list, detail);
+    container.appendChild(list);
   }
 
   window.RDEKalimas = { render: render, items: items };
