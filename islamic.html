@@ -497,6 +497,10 @@ function showActiveCard(){
  title.textContent=lang==="ur"?label.dataset.ur:label.dataset.en;
  title.classList.toggle("urdu-text",lang==="ur");
 
+ if(activeCard.id==="holy-quran" && window.RDEQuranData){
+  window.RDEQuranData.renderDirectory(document.getElementById("contentArea"),lang);
+  return;
+ }
  document.getElementById("contentMessage").textContent=
   lang==="ur"
    ?"اس حصے کا مواد جلد شامل کیا جائے گا۔"
