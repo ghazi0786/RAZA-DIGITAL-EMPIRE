@@ -644,6 +644,15 @@ window.RDE99Names = [
   const virtuesToggle=document.getElementById("names99VirtuesToggle");
   const virtuesPanel=document.getElementById("names99VirtuesPanel");
   virtuesPanel.textContent=names99VirtuesText;
+  const closeVirtuesButton=document.createElement("button");
+  closeVirtuesButton.type="button";
+  closeVirtuesButton.textContent="بند کریں";
+  closeVirtuesButton.style.cssText="display:block;margin:18px auto 0;padding:8px 22px;border:1px solid #e8bd55;border-radius:7px;background:linear-gradient(145deg,#e8bd55,#c99525);color:#061e50;font-size:15px;font-weight:700;cursor:pointer;";
+  closeVirtuesButton.addEventListener("click",function(){
+   virtuesPanel.hidden=true;
+   virtuesToggle.setAttribute("aria-expanded","false");
+  });
+  virtuesPanel.appendChild(closeVirtuesButton);
   virtuesToggle.addEventListener("click",function(){
    const isOpen=!virtuesPanel.hidden;
    virtuesPanel.hidden=isOpen;
