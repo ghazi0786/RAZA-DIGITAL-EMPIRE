@@ -73,15 +73,31 @@
         <button type="button" data-qtab="para">${lang === "ur" ? "پارے" : "Paras"}</button>
       </div>
       <input id="rdeQuranSearch" type="search" autocomplete="off" placeholder="${lang === "ur" ? "سورت یا پارہ تلاش کریں" : "Search Surah or Para"}" style="box-sizing:border-box;width:100%;max-width:520px;padding:12px;border:1px solid #e8bd55;border-radius:8px;margin-bottom:15px">
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin-bottom:15px">
-        <label for="rdeQuranPageNumber">${lang === "ur" ? "پارے کے اندر صفحہ نمبر:" : "Page number within selected Para:"}</label>
-        <input id="rdeQuranPageNumber" type="number" min="1" max="999" value="1" aria-label="Page number" style="box-sizing:border-box;width:110px;padding:10px;border:1px solid #e8bd55;border-radius:8px">
-      </div>
-      <div id="rdeQuranList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px"></div>
-      <p style="margin-top:18px;font-size:14px;opacity:.9">${lang === "ur" ? "اصل عربی متن اور صفحہ وار ترتیب کی تصدیق کے بعد شامل کی جائے گی۔" : "Arabic text and page navigation will be added after source verification."}</p>`;
+      <div id="rdeQuranList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px;margin-bottom:16px"></div>
+      <div id="rdeQuranReader" style="display:none">
+        <div style="display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:10px">
+          <button type="button" id="rdeQuranPrev">${lang === "ur" ? "پچھلا صفحہ" : "Previous page"}</button>
+          <label for="rdeQuranPageNumber">${lang === "ur" ? "صفحہ نمبر" : "Page"}</label>
+          <input id="rdeQuranPageNumber" type="number" min="1" value="1" style="width:82px;padding:9px;border:1px solid #e8bd55;border-radius:7px">
+          <button type="button" id="rdeQuranGo">${lang === "ur" ? "کھولیں" : "Go"}</button>
+          <button type="button" id="rdeQuranNext">${lang === "ur" ? "اگلا صفحہ" : "Next page"}</button>
+        </div>
+        <iframe id="rdeQuranFrame" title="Dawat-e-Islami Mushaf-ul-Madina Quran" style="width:100%;height:78vh;min-height:520px;border:1px solid #c99b38;border-radius:8px;background:#fff" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        <p style="font-size:13px;text-align:center">${lang === "ur" ? "قرآن کا اصل صفحہ دعوتِ اسلامی کی ویب سائٹ سے دکھایا جا رہا ہے۔" : "Original Quran page is displayed from Dawat-e-Islami."}</p>
+      </div>`;
     const search = area.querySelector("#rdeQuranSearch");
     const list = area.querySelector("#rdeQuranList");
+    const reader = area.querySelector("#rdeQuranReader");
+    const pageInput = area.querySelector("#rdeQuranPageNumber");
+    const frame = area.querySelector("#rdeQuranFrame");
     let tab = "surah";
+    let selectedPara = 1;
+    function loadPage(page) {
+      const n = Math.max(1, Math.min(100, Number(page) || 1));
+      pageInput.value = n;
+      frame.src = "https://www.dawateislami.net/bookslibrary/ar/al-quran-ul-kareem-mushaf-ul-madina-juz-" + selectedPara + "/page-" + n;
+      reader.style.display = "block";
+    }
     function render() {
       const q = search.value.trim().toLocaleLowerCase();
       const items = tab === "surah" ? surahs : paraNames;
@@ -93,21 +109,25 @@
         b.textContent = tab === "surah" ? x.number + ". " + x.arabic + " — " + x.english : x.number + ". " + x.arabic;
         b.addEventListener("click", () => {
           if (tab === "para") {
-            const pageField = area.querySelector("#rdeQuranPageNumber");
-            const page = Math.max(1, Math.min(999, Number(pageField.value) || 1));
-            const sourceUrl = "https://www.dawateislami.net/bookslibrary/ar/al-quran-ul-kareem-mushaf-ul-madina-juz-" + x.number + "/page-" + page;
-            window.open(sourceUrl, "_blank", "noopener");
-            return;
+            selectedPara = x.number;
+            loadPage(1);
+          } else {
+            const linkedPara = Math.ceil(x.number / 4);
+            selectedPara = Math.min(30, linkedPara);
+            loadPage(1);
           }
-          let note = area.querySelector("#rdeQuranSelection");
-          if (!note) { note = document.createElement("p"); note.id = "rdeQuranSelection"; note.style.cssText = "margin:16px 0 0;color:#e8bd55;font-weight:700"; area.appendChild(note); }
-          note.textContent = lang === "ur" ? "اس سورت کا مستند صفحہ وار ربط اگلے مرحلے میں شامل ہوگا۔" : "The verified page link for this Surah will be added in the next step.";
         });
         list.appendChild(b);
       });
     }
-    area.querySelectorAll("[data-qtab]").forEach(b => b.addEventListener("click", () => { tab = b.dataset.qtab; search.value = ""; render(); }));
+    area.querySelectorAll("[data-qtab]").forEach(b => b.addEventListener("click", () => {
+      tab = b.dataset.qtab; search.value = ""; reader.style.display = "none"; render();
+    }));
     search.addEventListener("input", render);
+    area.querySelector("#rdeQuranGo").addEventListener("click", () => loadPage(pageInput.value));
+    area.querySelector("#rdeQuranPrev").addEventListener("click", () => loadPage(Math.max(1, Number(pageInput.value) - 1)));
+    area.querySelector("#rdeQuranNext").addEventListener("click", () => loadPage(Number(pageInput.value) + 1));
+    pageInput.addEventListener("keydown", event => { if (event.key === "Enter") loadPage(pageInput.value); });
     render();
   }
   window.RDEQuranData.renderDirectory = renderQuranDirectory;
