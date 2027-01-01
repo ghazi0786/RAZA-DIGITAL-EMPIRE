@@ -83,7 +83,8 @@
     if (!container) return;
     const lang = language === "ur" ? "ur" : "en";
     container.replaceChildren();
-    container.style.cssText += ";background:#08265f!important;color:#fff!important;padding:16px;box-sizing:border-box;text-align:center;";
+    container.style.cssText += ";background:#08265f!important;color:#fff!important;padding:10px;box-sizing:border-box;text-align:center;";
+    if (container.parentElement) container.parentElement.style.padding = "25px 9px";
     const style = document.createElement("style");
     style.textContent = `
       .rde-kalimas-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 auto 16px;max-width:850px;align-items:start}
