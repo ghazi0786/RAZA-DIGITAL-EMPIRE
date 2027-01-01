@@ -602,6 +602,8 @@ window.RDE99Names = [
 (function(){
  const style = document.createElement("style");
  style.textContent = `
+ #detail:has(#names99List){padding:25px 9px} 
+ #contentArea:has(#names99List){width:min(620px,100%);box-sizing:border-box;margin-left:auto;margin-right:auto;padding:25px 8px}
  #names99VirtuesToggle{display:block;width:100%;max-width:760px;box-sizing:border-box;margin:0 auto 16px;padding:19px 18px;border:2px solid #e8bd55;border-radius:11px;background:linear-gradient(145deg,#164b9c,#061e50);color:#f4d98c;font-size:20px;font-weight:700;line-height:1.7;cursor:pointer;text-align:center;box-shadow:0 3px 0 rgba(232,189,85,.22);transition:filter .15s ease}
  #names99VirtuesToggle::after{content:"⌄  پڑھنے کے لیے کلک کریں";display:block;margin-top:3px;color:#fff;font-size:13px;font-weight:500;line-height:1.5}
  #names99VirtuesToggle[aria-expanded="true"]::after{content:"⌃  بند کرنے کے لیے کلک کریں"}
