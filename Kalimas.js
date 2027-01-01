@@ -98,7 +98,6 @@
       .rde-kalima-arabic{direction:rtl;unicode-bidi:plaintext;font-family:serif;font-size:clamp(23px,4vw,31px);line-height:2.1;color:#000;margin:16px 0 22px}
       .rde-kalima-translation{color:#000;font-size:17px;line-height:1.9;margin:12px 0;text-align:start}
       .rde-kalima-translation.urdu{direction:rtl;unicode-bidi:plaintext;text-align:right}
-      .rde-kalima-back{display:block;margin:10px auto 0;border:1px solid #e8bd55;border-radius:8px;background:#e8bd55;color:#061e50;padding:9px 20px;font-size:15px;font-weight:700;cursor:pointer}
       @media(max-width:520px){.rde-kalimas-list{grid-template-columns:1fr}.rde-kalima-button{font-size:17px}}
     `;
     container.appendChild(style);
@@ -123,22 +122,14 @@
       const urdu = make("p", "rde-kalima-translation urdu", item.urdu);
       const englishLabel = make("strong", "", "English Translation");
       const english = make("p", "rde-kalima-translation", item.english);
-      const back = make("button", "rde-kalima-back", lang === "ur" ? "واپس" : "Back");
-      back.type = "button";
-
       textPanel.append(heading, arabic, urduLabel, urdu, englishLabel, english);
-      detail.append(textPanel, back);
+      detail.appendChild(textPanel);
 
       button.addEventListener("click", () => {
         const willOpen = !detail.classList.contains("is-open");
         detail.classList.toggle("is-open", willOpen);
         button.setAttribute("aria-expanded", String(willOpen));
       });
-      back.addEventListener("click", () => {
-        detail.classList.remove("is-open");
-        button.setAttribute("aria-expanded", "false");
-      });
-
       itemBox.append(button, detail);
       list.appendChild(itemBox);
     });
