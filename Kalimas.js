@@ -87,7 +87,7 @@
     if (container.parentElement) container.parentElement.style.padding = "25px 9px";
     const style = document.createElement("style");
     style.textContent = `
-      .rde-kalimas-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 auto 16px;max-width:850px;align-items:start}
+      .rde-kalimas-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 auto 16px;align-items:start}
       .rde-kalima-item{min-width:0}
       .rde-kalima-button{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:760px;box-sizing:border-box;margin:0 auto;padding:19px 42px 19px 18px;border:2px solid #e8bd55;border-radius:11px;background:linear-gradient(145deg,#164b9c,#061e50);color:#f4d98c;font-family:inherit;font-size:20px;font-weight:700;line-height:1.7;cursor:pointer;text-align:center;box-shadow:0 3px 0 rgba(232,189,85,.22);transition:filter .15s ease}
       .rde-kalima-button-titles{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;text-align:center}
