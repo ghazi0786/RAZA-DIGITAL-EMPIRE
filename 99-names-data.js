@@ -603,11 +603,11 @@ window.RDE99Names = [
  const style = document.createElement("style");
  style.textContent = `
  #names99VirtuesToggle{display:block;width:100%;max-width:760px;box-sizing:border-box;margin:0 auto 16px;padding:19px 18px;border:2px solid #e8bd55;border-radius:11px;background:linear-gradient(145deg,#164b9c,#061e50);color:#f4d98c;font-size:20px;font-weight:700;line-height:1.7;cursor:pointer;text-align:center;box-shadow:0 3px 0 rgba(232,189,85,.22);transition:filter .15s ease}
- #names99VirtuesToggle::after{content:"⌄  پڑھنے کے لیے کلک کریں";display:block;margin-top:3px;color:#000000;font-size:13px;font-weight:500;line-height:1.5}
+ #names99VirtuesToggle::after{content:"⌄  پڑھنے کے لیے کلک کریں";display:block;margin-top:3px;color:#fff;font-size:13px;font-weight:500;line-height:1.5}
  #names99VirtuesToggle[aria-expanded="true"]::after{content:"⌃  بند کرنے کے لیے کلک کریں"}
  #names99VirtuesToggle:focus-visible{outline:3px solid #fff;outline-offset:3px}
  #names99VirtuesToggle:active{filter:brightness(1.18)}
- #names99VirtuesPanel{max-width:760px;margin:0 auto 18px;padding:16px;border:1px solid #e8bd55;border-radius:9px;background:#FFFFFF;color:#fff;direction:rtl;text-align:right;white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:2}
+ #names99VirtuesPanel{max-width:760px;margin:0 auto 18px;padding:16px;border:1px solid #e8bd55;border-radius:9px;background:#FFFFFF;color:#000000;direction:rtl;text-align:right;white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:2}
  #names99VirtuesPanel[hidden]{display:none}
  #names99Tools{max-width:760px;margin:0 auto 18px}
  #names99Search{width:100%;box-sizing:border-box;padding:13px 15px;border:1px solid #e8bd55;border-radius:9px;background:#061e50;color:#fff;font-size:16px;outline:none}
