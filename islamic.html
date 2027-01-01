@@ -516,11 +516,11 @@ function showIslamicCardContent(){
 
  title.textContent=lang==="ur"?label.dataset.ur:label.dataset.en;
  title.classList.toggle("urdu-text",lang==="ur");
+ const area=document.getElementById("contentArea");
 
  if(activeCard.id==="holy-quran"){
   const message=document.getElementById("contentMessage");
   if(message)message.textContent="";
-  const area=document.getElementById("contentArea");
   area.innerHTML="";
   area.style.padding="10px";
   area.style.background="#ffffff";
