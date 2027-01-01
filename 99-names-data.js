@@ -653,7 +653,7 @@ window.RDE99Names = [
    area.innerHTML='<p id="contentMessage">'+(lang==="ur"?"اس حصے کا مواد جلد شامل کیا جائے گا۔":"Content will be added here.")+'</p>';
    return;
   }
-  area.innerHTML='<button type="button" id="names99VirtuesToggle" aria-expanded="false">اسماء الحسنیٰ پڑھنے کے فضائل</button><div id="names99VirtuesPanel" hidden></div><div id="names99Tools"><input id="names99Search" type="search" autocomplete="off" placeholder="'+(lang==="ur"?"عربی نام، اردو معنی یا English Name تلاش کریں":"Search Arabic name, Urdu meaning or English name")+'"><div id="names99Count"></div></div><div id="names99List"></div>';
+  area.innerHTML='<button type="button" id="names99VirtuesToggle" aria-expanded="false">اسماء الحسنیٰ پڑھنے کے فضائل</button><div id="names99VirtuesPanel" hidden></div><div id="names99Tools"><input id="names99Search" type="search" autocomplete="off" placeholder="'+(lang==="ur"?"نام تلاش کریں":"Search Names")+'"><div id="names99Count"></div></div><div id="names99List"></div>';
   const virtuesToggle=document.getElementById("names99VirtuesToggle");
   const virtuesPanel=document.getElementById("names99VirtuesPanel");
   virtuesPanel.textContent=names99VirtuesText;
