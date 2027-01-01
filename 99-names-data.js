@@ -611,6 +611,7 @@ window.RDE99Names = [
  .name99-number{font-size:13px;color:#e8bd55;margin-bottom:8px}
  .name99-arabic{font-family:serif;font-size:27px;line-height:1.8;color:#fff;direction:rtl}
  .name99-urdu{font-size:16px;line-height:1.8;color:#f4d98c;direction:rtl}
+ .name99-english{font-size:14px;line-height:1.6;color:#fff;letter-spacing:.2px;margin-top:5px;direction:ltr}
  #names99Empty{grid-column:1/-1;padding:20px;color:#fff}
  @media(max-width:480px){#names99List{grid-template-columns:1fr}.name99-card{padding:13px 8px}.name99-arabic{font-size:25px}}
  `;
