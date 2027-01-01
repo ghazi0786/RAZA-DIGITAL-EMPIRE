@@ -508,7 +508,7 @@ async function renderPage(pageNo,holder,pdf){
  page.cleanup();
 }
 
-function showActiveCard(){
+function showIslamicCardContent(){
  if(!activeCard)return;
 
  const label=activeCard.querySelector("[data-en][data-ur]");
@@ -587,10 +587,15 @@ function showActiveCard(){
   })();
   return;
  }
- document.getElementById("contentMessage").textContent=
-  lang==="ur"
-   ?"اس حصے کا مواد جلد شامل کیا جائے گا۔"
-   :"Content will be added here.";
+ area.innerHTML='<p id="contentMessage">'+(lang==="ur"?"اس حصے کا مواد جلد شامل کیا جائے گا۔":"Content will be added here.")+'</p>';
+}
+
+function refreshActiveCard(){
+ if(activeCard && activeCard.id==="99-names-of-allah" && typeof window.showActiveCard==="function"){
+  window.refreshActiveCard();
+  return;
+ }
+ showIslamicCardContent();
 }
 
 function openCard(card,addHistory=true){
@@ -603,7 +608,7 @@ function openCard(card,addHistory=true){
  document.getElementById("detail").style.display="block";
  window.scrollTo({top:0,behavior:"smooth"});
 
- showActiveCard();
+ refreshActiveCard();
  if(addHistory){
   const nextState={islamicCard:card.id};
   if(alreadyOnCard){
@@ -644,7 +649,7 @@ function translate(){
   el.classList.toggle("urdu-text",lang==="ur");
  });
 
- showActiveCard();
+ refreshActiveCard();
 }
 
 cards.forEach(card=>{
