@@ -73,6 +73,7 @@
         <button type="button" data-qtab="para">${lang === "ur" ? "پارے" : "Paras"}</button>
       </div>
       <input id="rdeQuranSearch" type="search" autocomplete="off" placeholder="${lang === "ur" ? "سورت یا پارہ تلاش کریں" : "Search Surah or Para"}" style="box-sizing:border-box;width:100%;max-width:520px;padding:12px;border:1px solid #e8bd55;border-radius:8px;margin-bottom:15px">
+      <input id="rdeQuranPageNumber" type="number" min="1" max="999" value="1" aria-label="Page number" placeholder="${lang === "ur" ? "صفحہ نمبر" : "Page number"}" style="box-sizing:border-box;width:100%;max-width:180px;padding:10px;border:1px solid #e8bd55;border-radius:8px;margin-bottom:15px;margin-inline-start:8px">
       <div id="rdeQuranList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px"></div>
       <p style="margin-top:18px;font-size:14px;opacity:.9">${lang === "ur" ? "اصل عربی متن اور صفحہ وار ترتیب کی تصدیق کے بعد شامل کی جائے گی۔" : "Arabic text and page navigation will be added after source verification."}</p>`;
     const search = area.querySelector("#rdeQuranSearch");
@@ -88,9 +89,16 @@
         b.style.cssText = "padding:12px 8px;border:1px solid #e8bd55;border-radius:8px;background:#061e50;color:#fff;cursor:pointer";
         b.textContent = tab === "surah" ? x.number + ". " + x.arabic + " — " + x.english : x.number + ". " + x.arabic;
         b.addEventListener("click", () => {
+          if (tab === "para") {
+            const pageField = area.querySelector("#rdeQuranPageNumber");
+            const page = Math.max(1, Math.min(999, Number(pageField.value) || 1));
+            const sourceUrl = "https://www.dawateislami.net/bookslibrary/ar/al-quran-ul-kareem-mushaf-ul-madina-juz-" + x.number + "/page-" + page;
+            window.open(sourceUrl, "_blank", "noopener");
+            return;
+          }
           let note = area.querySelector("#rdeQuranSelection");
           if (!note) { note = document.createElement("p"); note.id = "rdeQuranSelection"; note.style.cssText = "margin:16px 0 0;color:#e8bd55;font-weight:700"; area.appendChild(note); }
-          note.textContent = lang === "ur" ? "اصل متن اور صفحہ وار ترتیب کی تصدیق کے بعد شامل ہوگی۔" : "Verified Quran text and page navigation will be connected after source verification.";
+          note.textContent = lang === "ur" ? "اس سورت کا مستند صفحہ وار ربط اگلے مرحلے میں شامل ہوگا۔" : "The verified page link for this Surah will be added in the next step.";
         });
         list.appendChild(b);
       });
