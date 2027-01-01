@@ -488,7 +488,27 @@ function closeMenu(){
  menuButton.setAttribute("aria-expanded","false");
 }
 
-\nasync function renderPage(pageNo,holder,pdf){\n const page=await pdf.getPage(pageNo);\n const base=page.getViewport({scale:1});\n const width=Math.max(260,holder.clientWidth||document.getElementById("contentArea").clientWidth-20);\n const scale=width/base.width;\n const viewport=page.getViewport({scale});\n const canvas=document.createElement("canvas");\n const context=canvas.getContext("2d",{alpha:false});\n const ratio=Math.min(window.devicePixelRatio||1,1.5);\n canvas.width=Math.floor(viewport.width*ratio);\n canvas.height=Math.floor(viewport.height*ratio);\n canvas.style.cssText="display:block;width:100%;height:auto;background:#fff;";\n holder.style.minHeight="0";\n holder.style.display="block";\n holder.replaceChildren(canvas);\n await page.render({canvasContext:context,viewport,transform:ratio===1?null:[ratio,0,0,ratio,0,0]}).promise;\n page.cleanup();\n}\n\nfunction showActiveCard(){
+
+async function renderPage(pageNo,holder,pdf){
+ const page=await pdf.getPage(pageNo);
+ const base=page.getViewport({scale:1});
+ const width=Math.max(260,holder.clientWidth||document.getElementById("contentArea").clientWidth-20);
+ const scale=width/base.width;
+ const viewport=page.getViewport({scale});
+ const canvas=document.createElement("canvas");
+ const context=canvas.getContext("2d",{alpha:false});
+ const ratio=Math.min(window.devicePixelRatio||1,1.5);
+ canvas.width=Math.floor(viewport.width*ratio);
+ canvas.height=Math.floor(viewport.height*ratio);
+ canvas.style.cssText="display:block;width:100%;height:auto;background:#fff;";
+ holder.style.minHeight="0";
+ holder.style.display="block";
+ holder.replaceChildren(canvas);
+ await page.render({canvasContext:context,viewport,transform:ratio===1?null:[ratio,0,0,ratio,0,0]}).promise;
+ page.cleanup();
+}
+
+function showActiveCard(){
  if(!activeCard)return;
 
  const label=activeCard.querySelector("[data-en][data-ur]");
