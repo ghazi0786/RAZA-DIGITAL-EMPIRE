@@ -87,7 +87,7 @@
     const style = document.createElement("style");
     style.textContent = `
       .rde-kalimas-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 auto 16px;max-width:850px}
-      .rde-kalima-button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:13px 14px;border:1px solid #d6ad42;border-radius:9px;background:#fff;color:#111;font:600 16px inherit;cursor:pointer;text-align:start}
+      .rde-kalima-button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:13px 14px;border:1px solid #d6ad42;border-radius:9px;background:#fff;color:#111;font-family:inherit;font-size:16px;font-weight:600;cursor:pointer;text-align:start}
       .rde-kalima-button:focus-visible{outline:2px solid #111;outline-offset:2px}
       .rde-kalima-arrow{font-size:24px;line-height:1;color:#111;flex:0 0 auto}
       .rde-kalima-detail{display:none;background:#fff;color:#000;text-align:center;padding:18px 12px;border:1px solid #d6ad42;border-radius:10px}
