@@ -488,7 +488,7 @@ function closeMenu(){
  menuButton.setAttribute("aria-expanded","false");
 }
 
-function showActiveCard(){
+\nasync function renderPage(pageNo,holder,pdf){\n const page=await pdf.getPage(pageNo);\n const base=page.getViewport({scale:1});\n const width=Math.max(260,holder.clientWidth||document.getElementById("contentArea").clientWidth-20);\n const scale=width/base.width;\n const viewport=page.getViewport({scale});\n const canvas=document.createElement("canvas");\n const context=canvas.getContext("2d",{alpha:false});\n const ratio=Math.min(window.devicePixelRatio||1,1.5);\n canvas.width=Math.floor(viewport.width*ratio);\n canvas.height=Math.floor(viewport.height*ratio);\n canvas.style.cssText="display:block;width:100%;height:auto;background:#fff;";\n holder.style.minHeight="0";\n holder.style.display="block";\n holder.replaceChildren(canvas);\n await page.render({canvasContext:context,viewport,transform:ratio===1?null:[ratio,0,0,ratio,0,0]}).promise;\n page.cleanup();\n}\n\nfunction showActiveCard(){
  if(!activeCard)return;
 
  const label=activeCard.querySelector("[data-en][data-ur]");
@@ -500,13 +500,53 @@ function showActiveCard(){
  if(activeCard.id==="holy-quran"){
   const area=document.getElementById("contentArea");
   area.innerHTML="";
-  const pdf=document.createElement("iframe");
-  pdf.src="quran.pdf";
-  pdf.title="Holy Quran";
-  pdf.loading="lazy";
-  pdf.style.cssText="display:block;width:100%;height:80vh;min-height:600px;border:0;border-radius:8px;background:#ffffff;";
-  pdf.setAttribute("allow","fullscreen");
-  area.appendChild(pdf);
+  area.style.padding="10px";
+  area.style.background="#ffffff";
+  area.style.textAlign="left";
+  const viewer=document.createElement("div");
+  viewer.id="quranPdfViewer";
+  viewer.style.cssText="width:100%;max-width:900px;margin:0 auto;background:#ffffff;";
+  const status=document.createElement("p");
+  status.textContent=lang==="ur"?"قرآن پاک لوڈ ہو رہا ہے...":"Loading Quran...";
+  status.style.cssText="padding:18px;text-align:center;color:#333;font-size:16px;";
+  viewer.appendChild(status);
+  area.appendChild(viewer);
+  (async()=>{
+   try{
+    const pdfjs=await import("https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs");
+    pdfjs.GlobalWorkerOptions.workerSrc="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs";
+    const loadingTask=pdfjs.getDocument({url:"quran.pdf"});
+    const pdf=await loadingTask.promise;
+    status.textContent=lang==="ur"?"کل صفحات: "+pdf.numPages:"Pages: "+pdf.numPages;
+    const observer=new IntersectionObserver(entries=>{
+     entries.forEach(entry=>{
+      if(!entry.isIntersecting)return;
+      const holder=entry.target;
+      observer.unobserve(holder);
+      renderPage(Number(holder.dataset.page),holder,pdf).catch(()=>{
+       holder.textContent=lang==="ur"?"یہ صفحہ لوڈ نہیں ہو سکا۔":"This page could not be loaded.";
+      });
+     });
+    },{rootMargin:"1200px 0px"});
+    for(let pageNo=1;pageNo<=pdf.numPages;pageNo++){
+     const holder=document.createElement("div");
+     holder.dataset.page=String(pageNo);
+     holder.style.cssText="width:100%;min-height:120px;margin:0 auto 10px;background:#fff;display:flex;align-items:center;justify-content:center;color:#777;";
+     viewer.appendChild(holder);
+     observer.observe(holder);
+    }
+    status.remove();
+   }catch(error){
+    status.textContent=lang==="ur"?"PDF لوڈ نہیں ہو سکی۔ نیچے کھولیں۔":"PDF could not be displayed. Open it below.";
+    const link=document.createElement("a");
+    link.href="quran.pdf";
+    link.target="_blank";
+    link.rel="noopener";
+    link.textContent=lang==="ur"?"قرآن پاک PDF کھولیں":"Open Quran PDF";
+    link.style.cssText="display:block;text-align:center;padding:16px;color:#0645ad;font-size:18px;";
+    viewer.appendChild(link);
+   }
+  })();
   return;
  }
  document.getElementById("contentMessage").textContent=
