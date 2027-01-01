@@ -607,8 +607,8 @@ window.RDE99Names = [
  #names99VirtuesToggle[aria-expanded="true"]::after{content:"⌃  بند کرنے کے لیے کلک کریں"}
  #names99VirtuesToggle:focus-visible{outline:3px solid #fff;outline-offset:3px}
  #names99VirtuesToggle:active{filter:brightness(1.18)}
- #names99VirtuesPanel{max-width:760px;margin:0 auto 18px;padding:16px;border:1px solid #e8bd55;border-radius:9px;background:#FFFFFF;color:#000000;direction:rtl;text-align:right;white-space:pre-wrap;overflow-wrap:anywhere;font-size:16.64px;line-height:2}
- @media(max-width:480px){#names99VirtuesPanel{font-size:16.32px}}
+ #names99VirtuesPanel{max-width:760px;margin:0 auto 18px;padding:16px;border:1px solid #e8bd55;border-radius:9px;background:#FFFFFF;color:#000000;direction:rtl;text-align:right;white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px;line-height:2}
+ @media(max-width:480px){#names99VirtuesPanel{font-size:16.50px}}
  #names99VirtuesPanel[hidden]{display:none}
  #names99Tools{max-width:760px;margin:0 auto 18px}
  #names99Search{width:100%;box-sizing:border-box;padding:13px 15px;border:1px solid #e8bd55;border-radius:9px;background:#061e50;color:#fff;font-size:16px;outline:none}
