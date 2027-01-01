@@ -115,8 +115,6 @@
     back.addEventListener("click", () => {
       detail.classList.remove("is-open");
       list.hidden = false;
-      container.style.setProperty("background", "#08265f", "important");
-      container.style.setProperty("color", "#fff", "important");
     });
     detail.append(heading, arabic, urduLabel, urdu, englishLabel, english, back);
 
@@ -132,8 +130,8 @@
         urdu.textContent = item.urdu;
         english.textContent = item.english;
         list.hidden = true;
-        container.style.setProperty("background", "#fff", "important");
-        container.style.setProperty("color", "#000", "important");
+        detail.style.setProperty("background", "#fff", "important");
+        detail.style.setProperty("color", "#000", "important");
         detail.classList.add("is-open");
       });
       list.appendChild(button);
