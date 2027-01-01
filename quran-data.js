@@ -73,7 +73,10 @@
         <button type="button" data-qtab="para">${lang === "ur" ? "پارے" : "Paras"}</button>
       </div>
       <input id="rdeQuranSearch" type="search" autocomplete="off" placeholder="${lang === "ur" ? "سورت یا پارہ تلاش کریں" : "Search Surah or Para"}" style="box-sizing:border-box;width:100%;max-width:520px;padding:12px;border:1px solid #e8bd55;border-radius:8px;margin-bottom:15px">
-      <input id="rdeQuranPageNumber" type="number" min="1" max="999" value="1" aria-label="Page number" placeholder="${lang === "ur" ? "صفحہ نمبر" : "Page number"}" style="box-sizing:border-box;width:100%;max-width:180px;padding:10px;border:1px solid #e8bd55;border-radius:8px;margin-bottom:15px;margin-inline-start:8px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin-bottom:15px">
+        <label for="rdeQuranPageNumber">${lang === "ur" ? "پارے کے اندر صفحہ نمبر:" : "Page number within selected Para:"}</label>
+        <input id="rdeQuranPageNumber" type="number" min="1" max="999" value="1" aria-label="Page number" style="box-sizing:border-box;width:110px;padding:10px;border:1px solid #e8bd55;border-radius:8px">
+      </div>
       <div id="rdeQuranList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px"></div>
       <p style="margin-top:18px;font-size:14px;opacity:.9">${lang === "ur" ? "اصل عربی متن اور صفحہ وار ترتیب کی تصدیق کے بعد شامل کی جائے گی۔" : "Arabic text and page navigation will be added after source verification."}</p>`;
     const search = area.querySelector("#rdeQuranSearch");
