@@ -629,6 +629,8 @@ window.RDE99Names = [
  #names99Empty{grid-column:1/-1;padding:20px;color:#fff}
  @media(max-width:480px){#names99List{grid-template-columns:1fr}.name99-card{padding:13px 8px}.name99-arabic{font-size:25px}}
  @media(min-width:601px){
+  #contentArea:has(#names99List){padding-left:4px;padding-right:4px}
+  #names99VirtuesToggle{width:100%;max-width:none}
   #names99VirtuesPanel{width:100%;max-width:none;box-sizing:border-box}
   #names99Tools{width:100%;max-width:none}
  }
