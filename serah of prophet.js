@@ -109,6 +109,15 @@ const names = [
 const style = document.createElement("style");
 style.textContent = `
 #seerahNamesRoot{width:100%;direction:rtl}
+#seerahWiladatButton{position:relative;display:block;width:100%;max-width:760px;box-sizing:border-box;margin:0 auto 16px;padding:19px 42px 19px 18px;border:2px solid #e8bd55;border-radius:11px;background:linear-gradient(145deg,#164b9c,#061e50);color:#f4d98c;font-size:20px;font-weight:700;line-height:1.7;cursor:pointer;text-align:center;box-shadow:0 3px 0 rgba(232,189,85,.22);transition:filter .15s ease}
+#seerahWiladatButton .seerah-wiladat-english{display:block;color:#fff;font-size:14px;font-weight:500;direction:ltr}
+#seerahWiladatButton .seerah-wiladat-arrow{position:absolute;right:16px;top:50%;transform:translateY(-50%);display:block;font-size:24px;line-height:1;color:#fff;font-weight:400;direction:ltr}
+#seerahWiladatButton:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#seerahWiladatButton:active{filter:brightness(1.18)}
+#seerahWiladatMessage{max-width:760px;margin:0 auto 18px;padding:16px;border:1px solid #e8bd55;border-radius:9px;background:#08265f;color:#fff;direction:rtl;text-align:center;font-size:17px;line-height:2}
+#seerahWiladatMessage[hidden]{display:none}
+@media(min-width:601px){#seerahWiladatButton{width:100%;max-width:none}#seerahWiladatMessage{width:100%;max-width:none;box-sizing:border-box}}
+@media(max-width:600px){#seerahWiladatButton .seerah-wiladat-urdu{font-size:17px;white-space:nowrap}#seerahWiladatButton .seerah-wiladat-english{font-size:12px}}
 #seerahNamesMainButton{position:relative;display:block;width:100%;max-width:760px;box-sizing:border-box;margin:0 auto 16px;padding:19px 42px 19px 18px;border:2px solid #e8bd55;border-radius:11px;background:linear-gradient(145deg,#164b9c,#061e50);color:#f4d98c;font-size:20px;font-weight:700;line-height:1.7;cursor:pointer;text-align:center;box-shadow:0 3px 0 rgba(232,189,85,.22);transition:filter .15s ease}
  @media(min-width:601px){#seerahNamesMainButton{width:100%;max-width:none}}
 #seerahNamesMainButton .seerah-title-urdu{display:block;color:#f4d98c;font-size:20px;font-weight:700;line-height:1.7}
@@ -130,9 +139,14 @@ document.head.appendChild(style);
 window.renderSeerahNames = function(target){
  const root = typeof target==="string" ? document.querySelector(target) : target;
  if(!root)return;
- root.innerHTML='<div id="seerahNamesRoot"><button id="seerahNamesMainButton" type="button"><span class="seerah-title-urdu">حضور پاک ﷺ کے صفاتی نام مبارک</span><span class="seerah-title-english">Blessed Attributes of Prophet Muhammad ﷺ</span><span class="seerah-kalima-arrow" aria-hidden="true">‹</span></button><div id="seerahNamesGrid" hidden></div></div>';
+ root.innerHTML='<div id="seerahNamesRoot"><button id="seerahNamesMainButton" type="button"><span class="seerah-title-urdu">حضور پاک ﷺ کے صفاتی نام مبارک</span><span class="seerah-title-english">Blessed Attributes of Prophet Muhammad ﷺ</span><span class="seerah-kalima-arrow" aria-hidden="true">‹</span></button><div id="seerahNamesGrid" hidden></div><button id="seerahWiladatButton" type="button"><span class="seerah-wiladat-urdu">ولادتِ مصطفیٰ ﷺ</span><span class="seerah-wiladat-english">Birth of Prophet Muhammad ﷺ</span><span class="seerah-wiladat-arrow" aria-hidden="true">‹</span></button><div id="seerahWiladatMessage" hidden>اس حصے کا مواد ان شاء اللہ جلد شامل کیا جائے گا۔</div></div>';
  const btn=root.querySelector("#seerahNamesMainButton");
  const grid=root.querySelector("#seerahNamesGrid");
+ const wiladatButton=root.querySelector("#seerahWiladatButton");
+ const wiladatMessage=root.querySelector("#seerahWiladatMessage");
+ wiladatButton.addEventListener("click",function(){
+  wiladatMessage.hidden=!wiladatMessage.hidden;
+ });
  btn.addEventListener("click",function(){
   grid.hidden=!grid.hidden;
   if(!grid.dataset.rendered){
