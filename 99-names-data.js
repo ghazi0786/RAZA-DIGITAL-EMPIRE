@@ -608,9 +608,9 @@ window.RDE99Names = [
   #detail:has(#names99List){padding:25px 5%}
   #contentArea:has(#names99List){width:auto;max-width:none}
  }
- #names99VirtuesToggle{display:block;width:100%;max-width:760px;box-sizing:border-box;margin:0 auto 16px;padding:19px 18px;border:2px solid #e8bd55;border-radius:11px;background:linear-gradient(145deg,#164b9c,#061e50);color:#f4d98c;font-size:20px;font-weight:700;line-height:1.7;cursor:pointer;text-align:center;box-shadow:0 3px 0 rgba(232,189,85,.22);transition:filter .15s ease}
- #names99VirtuesToggle::after{content:"⌄  پڑھنے کے لیے کلک کریں";display:block;margin-top:3px;color:#fff;font-size:13px;font-weight:500;line-height:1.5}
- #names99VirtuesToggle[aria-expanded="true"]::after{content:"⌃  بند کرنے کے لیے کلک کریں"}
+ #names99VirtuesToggle{position:relative;display:block;width:100%;max-width:760px;box-sizing:border-box;margin:0 auto 16px;padding:19px 42px 19px 18px;border:2px solid #e8bd55;border-radius:11px;background:linear-gradient(145deg,#164b9c,#061e50);color:#f4d98c;font-size:20px;font-weight:700;line-height:1.7;cursor:pointer;text-align:center;box-shadow:0 3px 0 rgba(232,189,85,.22);transition:filter .15s ease}
+ #names99VirtuesToggle .names99-virtues-english{display:block;color:#fff;font-size:14px;font-weight:500;direction:ltr}
+ #names99VirtuesToggle .names99-virtues-arrow{position:absolute;right:16px;top:50%;transform:translateY(-50%);display:block;font-size:24px;line-height:1;color:#fff;font-weight:400;direction:ltr}
  #names99VirtuesToggle:focus-visible{outline:3px solid #fff;outline-offset:3px}
  #names99VirtuesToggle:active{filter:brightness(1.18)}
  #names99VirtuesPanel{max-width:760px;margin:0 auto 18px;padding:16px;border:1px solid #e8bd55;border-radius:9px;background:#FFFFFF;color:#000000;direction:rtl;text-align:right;white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px;line-height:2}
@@ -653,7 +653,7 @@ window.RDE99Names = [
    area.innerHTML='<p id="contentMessage">'+(lang==="ur"?"اس حصے کا مواد جلد شامل کیا جائے گا۔":"Content will be added here.")+'</p>';
    return;
   }
-  area.innerHTML='<button type="button" id="names99VirtuesToggle" aria-expanded="false">اسماء الحسنیٰ پڑھنے کے فضائل</button><div id="names99VirtuesPanel" hidden></div><div id="names99Tools"><input id="names99Search" type="search" autocomplete="off" placeholder="'+(lang==="ur"?"نام تلاش کریں":"Search Names")+'"><div id="names99Count"></div></div><div id="names99List"></div>';
+  area.innerHTML='<button type="button" id="names99VirtuesToggle" aria-expanded="false">اسماء الحسنیٰ پڑھنے کے فضائل<span class="names99-virtues-english">Virtues of Reciting Asma-ul-Husna</span><span class="names99-virtues-arrow" aria-hidden="true">‹</span></button><div id="names99VirtuesPanel" hidden></div><div id="names99Tools"><input id="names99Search" type="search" autocomplete="off" placeholder="'+(lang==="ur"?"نام تلاش کریں":"Search Names")+'"><div id="names99Count"></div></div><div id="names99List"></div>';
   const virtuesToggle=document.getElementById("names99VirtuesToggle");
   const virtuesPanel=document.getElementById("names99VirtuesPanel");
   virtuesPanel.textContent=names99VirtuesText;
