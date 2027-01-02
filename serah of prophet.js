@@ -109,7 +109,7 @@ const names = [
 const style = document.createElement("style");
 style.textContent = `
 #seerahNamesRoot{width:100%;direction:rtl}
-#seerahNamesMainButton{position:relative;display:block;width:100%;box-sizing:border-box;margin:0 auto 16px;padding:19px 42px 19px 18px;border:2px solid #e8bd55;border-radius:11px;background:linear-gradient(145deg,#164b9c,#061e50);color:#f4d98c;font-size:20px;font-weight:700;line-height:1.7;cursor:pointer;text-align:center}
+#seerahNamesMainButton{position:relative;display:block;width:100%;max-width:760px;box-sizing:border-box;margin:0 auto 16px;padding:19px 42px 19px 18px;border:2px solid #e8bd55;border-radius:11px;background:linear-gradient(145deg,#164b9c,#061e50);color:#f4d98c;font-size:20px;font-weight:700;line-height:1.7;cursor:pointer;text-align:center}
 #seerahNamesMainButton span{display:block;color:#fff;font-size:14px;font-weight:500;direction:ltr}
 #seerahNamesMainButton .seerah-kalima-arrow{position:absolute;right:16px;top:50%;transform:translateY(-50%);display:block;font-size:24px;line-height:1;color:#fff;font-weight:400;direction:ltr}
 #seerahNamesGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
