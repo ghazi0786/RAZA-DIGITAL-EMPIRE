@@ -112,6 +112,7 @@ style.textContent = `
 #seerahNamesMainButton{display:block;width:100%;box-sizing:border-box;margin:0 auto 16px;padding:19px 18px;border:2px solid #e8bd55;border-radius:11px;background:linear-gradient(145deg,#164b9c,#061e50);color:#f4d98c;font-size:20px;font-weight:700;line-height:1.7;cursor:pointer;text-align:center}
 #seerahNamesMainButton span{display:block;color:#fff;font-size:14px;font-weight:500;direction:ltr}
 #seerahNamesGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#seerahNamesGrid[hidden]{display:none}
 .seerah-name-card{padding:17px 10px;background:linear-gradient(145deg,#164b9c,#061e50);border:1px solid #e8bd55;border-radius:11px;min-width:0;text-align:center}
 .seerah-name-ar{font-family:serif;font-size:27px;line-height:1.8;color:#fff}
 .seerah-name-ur{font-size:16px;line-height:1.8;color:#f4d98c}
