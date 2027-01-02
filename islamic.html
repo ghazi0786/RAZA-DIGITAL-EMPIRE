@@ -498,6 +498,7 @@ body main section{
 
 <script src="Kalimas.js?v=20270102-2"></script>
 <script src="Hadith.js?v=20270101-1"></script>
+<script src="serah%20of%20prophet.js?v=20270102-1"></script>
 <script>
 let lang=localStorage.getItem("rde-language")||"en";
 
@@ -628,7 +629,11 @@ function showIslamicCardContent(){
   return;
  }
  if(activeCard.id==="seerah-of-prophet"){
-  area.innerHTML="";
+  if(window.renderSeerahNames){
+   window.renderSeerahNames(area);
+  }else{
+   area.textContent=lang==="ur"?"مواد لوڈ نہیں ہو سکا۔":"Content could not be loaded.";
+  }
   return;
  }
  area.innerHTML='<p id="contentMessage">'+(lang==="ur"?"اس حصے کا مواد جلد شامل کیا جائے گا۔":"Content will be added here.")+'</p>';
