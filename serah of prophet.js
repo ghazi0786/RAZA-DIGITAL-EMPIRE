@@ -117,9 +117,6 @@ style.textContent = `
  #seerahNamesMainButton .seerah-title-english{font-size:12px}
 }
 #seerahNamesMainButton .seerah-kalima-arrow{position:absolute;right:16px;top:50%;transform:translateY(-50%);display:block;font-size:24px;line-height:1;color:#fff;font-weight:400;direction:ltr}
-@media(max-width:600px){
- #seerahNamesRoot{width:calc(100% + 32px);margin-left:-16px}
-}
 #seerahNamesGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 #seerahNamesGrid[hidden]{display:none}
 .seerah-name-card{padding:17px 10px;background:linear-gradient(145deg,#164b9c,#061e50);border:1px solid #e8bd55;border-radius:11px;min-width:0;text-align:center}
