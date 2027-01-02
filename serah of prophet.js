@@ -110,7 +110,12 @@ const style = document.createElement("style");
 style.textContent = `
 #seerahNamesRoot{width:100%;direction:rtl}
 #seerahNamesMainButton{position:relative;display:block;width:100%;max-width:760px;box-sizing:border-box;margin:0 auto 16px;padding:19px 42px 19px 18px;border:2px solid #e8bd55;border-radius:11px;background:linear-gradient(145deg,#164b9c,#061e50);color:#f4d98c;font-size:20px;font-weight:700;line-height:1.7;cursor:pointer;text-align:center;box-shadow:0 3px 0 rgba(232,189,85,.22);transition:filter .15s ease}
-#seerahNamesMainButton span{display:block;color:#fff;font-size:14px;font-weight:500;direction:ltr}
+#seerahNamesMainButton .seerah-title-urdu{display:block;color:#f4d98c;font-size:20px;font-weight:700;line-height:1.7}
+#seerahNamesMainButton .seerah-title-english{display:block;color:#fff;font-size:14px;font-weight:500;direction:ltr;white-space:nowrap}
+@media(max-width:600px){
+ #seerahNamesMainButton .seerah-title-urdu{font-size:17px;white-space:nowrap}
+ #seerahNamesMainButton .seerah-title-english{font-size:12px}
+}
 #seerahNamesMainButton .seerah-kalima-arrow{position:absolute;right:16px;top:50%;transform:translateY(-50%);display:block;font-size:24px;line-height:1;color:#fff;font-weight:400;direction:ltr}
 @media(max-width:600px){
  #seerahNamesRoot{width:calc(100% + 32px);margin-left:-16px}
@@ -127,7 +132,7 @@ document.head.appendChild(style);
 window.renderSeerahNames = function(target){
  const root = typeof target==="string" ? document.querySelector(target) : target;
  if(!root)return;
- root.innerHTML='<div id="seerahNamesRoot"><button id="seerahNamesMainButton" type="button">حضور پاک ﷺ کے صفاتی نام مبارک<span>Blessed Attributes of Prophet Muhammad ﷺ</span><span class="seerah-kalima-arrow" aria-hidden="true">‹</span></button><div id="seerahNamesGrid" hidden></div></div>';
+ root.innerHTML='<div id="seerahNamesRoot"><button id="seerahNamesMainButton" type="button"><span class="seerah-title-urdu">حضور پاک ﷺ کے صفاتی نام مبارک</span><span class="seerah-title-english">Blessed Attributes of Prophet Muhammad ﷺ</span><span class="seerah-kalima-arrow" aria-hidden="true">‹</span></button><div id="seerahNamesGrid" hidden></div></div>';
  const btn=root.querySelector("#seerahNamesMainButton");
  const grid=root.querySelector("#seerahNamesGrid");
  btn.addEventListener("click",function(){
