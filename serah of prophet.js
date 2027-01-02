@@ -110,6 +110,7 @@ const style = document.createElement("style");
 style.textContent = `
 #seerahNamesRoot{width:100%;direction:rtl}
 #seerahNamesMainButton{position:relative;display:block;width:100%;max-width:760px;box-sizing:border-box;margin:0 auto 16px;padding:19px 42px 19px 18px;border:2px solid #e8bd55;border-radius:11px;background:linear-gradient(145deg,#164b9c,#061e50);color:#f4d98c;font-size:20px;font-weight:700;line-height:1.7;cursor:pointer;text-align:center;box-shadow:0 3px 0 rgba(232,189,85,.22);transition:filter .15s ease}
+ @media(min-width:601px){#seerahNamesMainButton{width:100%;max-width:none}}
 #seerahNamesMainButton .seerah-title-urdu{display:block;color:#f4d98c;font-size:20px;font-weight:700;line-height:1.7}
 #seerahNamesMainButton .seerah-title-english{display:block;color:#fff;font-size:14px;font-weight:500;direction:ltr;white-space:nowrap}
 @media(max-width:600px){
