@@ -114,7 +114,7 @@ style.textContent = `
 #seerahWiladatButton .seerah-wiladat-arrow{position:absolute;right:16px;top:50%;transform:translateY(-50%);display:block;font-size:24px;line-height:1;color:#fff;font-weight:400;direction:ltr}
 #seerahWiladatButton:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #seerahWiladatButton:active{filter:brightness(1.18)}
-#seerahWiladatMessage{max-width:760px;margin:0 auto 18px;padding:16px;border:1px solid #e8bd55;border-radius:9px;background:#08265f;color:#fff;direction:rtl;text-align:center;font-size:17px;line-height:2}
+#seerahWiladatMessage{max-width:760px;margin:0 auto 18px;padding:16px;border:1px solid #e8bd55;border-radius:9px;background:#fff;color:#000;direction:rtl;text-align:center;font-size:17px;line-height:2}
 #seerahWiladatMessage[hidden]{display:none}
 @media(min-width:601px){#seerahWiladatButton{width:100%;max-width:none}#seerahWiladatMessage{width:100%;max-width:none;box-sizing:border-box}}
 @media(max-width:600px){#seerahWiladatButton .seerah-wiladat-urdu{font-size:17px;white-space:nowrap}#seerahWiladatButton .seerah-wiladat-english{font-size:12px}}
